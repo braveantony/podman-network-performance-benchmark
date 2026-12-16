@@ -1,164 +1,186 @@
-# Podman 網路效能基準測試計劃
+# Podman 網路效能基準測試計劃（專家版）
 
-## 1. 目標
+> 方法論參考 Cilium 的 CNI Performance Benchmark 與 `cilium connectivity perf`（資料來源：DeepWiki cilium/cilium），以及 active benchmarking 和 Flent/bufferbloat 社群的量測慣例。
 
-1. 量測各種 Podman network 上 container 之間的**頻寬**（throughput）與**延遲**（latency）。
-2. 在同一種 network 上，比較 **rootful** 與 **rootless** 的差距。
-3. 以 **host network** 為基準，所有結果都換算成「相對 host 的百分比」。
-4. 除了數字，也記錄每種情境的 **CPU 成本**，用來解釋差異（例如 pasta 是 user-space 轉發）。
+## 1. 要回答的問題
 
-## 2. 測試環境（2026-12-15 實測）
+1. 各種 Podman network 上，container 之間的**頻寬**、**請求／回應速率**、**連線建立速率**和**延遲分佈**，與 host network 相比差多少？
+2. 在同一種 network 上，**rootful 和 rootless** 差多少？差在哪裡？
+3. 每個差異的**原因**是什麼（瓶頸在哪一顆 CPU、哪個行程、哪段 kernel 路徑）？
+4. **滿載時**延遲會惡化多少？
+5. 每處理 1 Gbit/s 或每筆交易，要花多少 **CPU**？
 
-| 項目 | 值 |
-|---|---|
-| OS | Ubuntu 24.04.5 LTS，KVM 虛擬機 |
-| CPU / RAM | 4 vCPU / 7 GiB |
-| Podman 版本 | 兩台都是 **podman 6.2.1**、**crun 1.31**、**conmon 2.2.1**（2026-12-16 從 GitHub 最新 release 原始碼編譯），**netavark 和 aardvark-dns 2.1.0**（GitHub release 官方執行檔，已驗 sha256），pasta 2026_12_04.a39d958（passt.top 上游原始碼編譯）。Ubuntu 的舊套件（podman、crun、conmon、netavark、aardvark-dns、passt）已經全部 purge，新版一律放在 `/usr/local` |
-| Rootless 網路 | `pasta`（/usr/local/bin/pasta）；Podman 6 已移除 slirp4netns |
-| NIC | `ens18` 198.18.6.22/16（預設路由）、`ens19` 198.19.1.31/24、`tailscale0` |
-| 第二台主機 | `host-b`（198.18.6.99/16，只有 `ens18` 一張網卡）：Ubuntu 24.04.5、4 vCPU / 7 GiB、KVM、kernel 6.8.0-136（本機是 6.8.0-155）、sudo 可用。Podman 堆疊直接複製 .22 編好的執行檔，並加上 `/etc/apparmor.d/usr.local.bin.podman`，否則 rootless 會失敗 |
-| CPU governor | 沒有 cpufreq（VM），無法調整 |
-| sudo | 可用（rootful 測試需要） |
-| 主機上的量測工具 | 都沒安裝，一律放進測試 image |
+原則：**每個數字都要附上它的瓶頸**。只有數字、沒有原因的結果不放進結論。
 
-> VM 的 CPU 會被 hypervisor 上的其他負載影響，所以每項測試都要重複多次，並且報告變異量。
+## 2. 測試環境
+
+| 項目 | host-a（198.18.6.22） | host-b（198.18.6.99） |
+|---|---|---|
+| 角色 | 單機測試的 client 與 server；跨主機測試的 server | 跨主機測試的 client |
+| OS／kernel | Ubuntu 24.04.5／6.8.0-155 | Ubuntu 24.04.5／6.8.0-136 |
+| CPU／RAM | 4 vCPU／7 GiB（KVM on Proxmox） | 4 vCPU／7 GiB（KVM on Proxmox） |
+| NIC | `ens18` 198.18.6.22/16、`ens19` 198.19.1.31/24、`tailscale0` | `ens18` 198.18.6.99/16 |
+| Podman 堆疊 | podman 6.2.1、crun 1.31、conmon 2.2.1、netavark／aardvark-dns 2.1.0、pasta 2026_12_04.a39d958 | 同左 |
+
+- Podman 堆疊由 `host-setup/` 腳本安裝，過程錄在 `casts/`。
+- Ubuntu 的 Podman 相關套件已全部 purge，新版都在 `/usr/local`。
+- `containers.conf` 設定了 `ping_group_range=0 0`，讓 rootless container 不需 NET_RAW 也能 ping。
+- 規則：**所有量測工具都在 podman container 裡執行**，主機上不安裝量測工具。
 
 ## 3. 測試矩陣
 
-### 3.1 網路情境
+### 3.1 單機情境（client 和 server 都在 host-a）
 
-| ID | 網路 | rootful | rootless | container 之間的流量路徑 |
+| ID | 網路 | rootful | rootless | 流量路徑 |
 |---|---|---|---|---|
-| `host` | `--network host` | ✔（**基準**） | ✔ | host loopback |
-| `bridge` | 自建 netavark bridge（`bench-br`） | ✔ | ✔ | veth → bridge → veth（rootless 在 rootless-netns 裡） |
-| `pasta` | `--network pasta` | ✘ 不支援 | ✔ | client ns → pasta → host socket → pasta → server ns |
-| `macvlan` | macvlan，parent `ens19` | ✔ | ✘ 不支援 | macvlan 子介面之間 |
-| `ipvlan` | ipvlan L2，parent `ens19` | ✔ | ✘ 不支援 | ipvlan 子介面之間 |
-| `bridge-j` | 自建 bridge，`--opt mtu=9000` | ✔ | ✔ | 同 `bridge`，只改 MTU |
+| `host` | `--network host` | ✔ **基準** | ✔ | host loopback |
+| `bridge` | netavark bridge，MTU 1500 | ✔ | ✔ | veth → bridge → veth（rootless 在 rootless-netns 裡） |
+| `bridge-j` | netavark bridge，`--opt mtu=9000` | ✔ | ✔ | 同上，只改 MTU |
+| `pasta` | `--network pasta`，server 用 `-p` 發布 port | ✘ 不支援 | ✔ | client ns → pasta → host socket → pasta → server ns |
+| `macvlan` | parent `ens19` | ✔ | ✘ 不支援 | macvlan 子介面之間 |
+| `ipvlan` | L2，parent `ens19` | ✔ | ✘ 不支援 | ipvlan 子介面之間 |
 
-說明：
+- **基準**：Cilium 用「拿掉 Kubernetes 的 host-to-host」當上限。我們依規則一律用 container，所以基準是 rootful `--network host` container。它和主機共用 network namespace，網路路徑相同。
+- 能比較 rootful 和 rootless 的情境只有 `host`、`bridge`、`bridge-j`。`pasta` 只有 rootless（Podman 6.2.1 實測）；`macvlan` 和 `ipvlan` 只有 rootful。
 
-- **基準**是 rootful `host`。所有量測工具一律在 podman container 裡執行，主機上不安裝量測工具。
-- `macvlan` 和 `ipvlan` 只有 rootful 可用；`pasta` 只有 rootless 可用（Podman 6.2.1 rootful 會回報 `pasta networking is only supported for rootless mode`，2026-12-16 實測）。這三種都不能拿來做 rootful 與 rootless 的比較。
-- macvlan 的 host 無法和自己的子介面通訊，所以兩端都必須是 container。parent 選 `ens19`，避免影響管理用的 `ens18`。
-- 在 `pasta` 情境裡，server 用 `-p` 發布 port，client 連 host IP，這是 pasta container 互連的實際路徑。
-- 每個情境都記錄 **MTU**。pasta 預設 MTU 是 65520，bridge 是 1500，這會大幅影響 TCP 頻寬，報告裡要另外標註。`bridge-j`（MTU 9000）就是用來分開「MTU 的影響」和「網路類型的影響」。
-
-### 3.2 跨主機情境（server 在 .22，client 在 .99）
-
-流量會實際經過 `ens18` 和 Proxmox bridge。基準是兩台主機都用 `host` network。
+### 3.2 跨主機情境（server 在 host-a，client 在 host-b）
 
 | ID | rootful | rootless | 做法 |
 |---|---|---|---|
-| `x-host` | ✔（**跨主機基準**） | ✔ | server 用 `--network host` |
-| `x-bridge` | ✔ | ✔ | server 在 bridge 上並 `-p` 發布 port；rootful 走 netavark DNAT，rootless 走 pasta 的 port forwarding |
+| `x-host` | ✔ **跨主機基準** | ✔ | server 用 `--network host` |
+| `x-bridge` | ✔ | ✔ | server 在 bridge 上並 `-p` 發布 port（rootful 走 netavark DNAT，rootless 走 pasta port forwarding） |
 | `x-pasta` | ✘ | ✔ | server 用 `--network pasta -p` |
-| `x-macvlan` | ✔ | ✘ | parent 用 `ens18`（兩台主機只有這個網段互通），`--subnet 198.18.0.0/16 --gateway 198.18.0.254 --ip-range 198.18.6.128/26` |
+| `x-macvlan` | ✔ | ✘ | parent `ens18`，`--subnet 198.18.0.0/16 --gateway 198.18.0.254 --ip-range 198.18.6.128/26` |
 
-client 端固定用 .99 上的 rootful `--network host` container，這樣差異只來自 server 端的網路類型。兩台使用同一個 image digest（用 `podman save` 和 `podman load` 複製到 .99）。
+- client 固定用 host-b 上的 rootful `--network host` container，所以差異只來自 server 端。
+- macvlan 的 IP：使用者指定 `198.18.6.128/25`。2026-12-16 掃描時只有 `.254` 有回應，所以限定在 `.128/26`（.128–.191）。
 
-跨主機只跑 TCP 單流、TCP 反向、TCP_RR 和 ping，控制總時間。
+### 3.3 測項（借用 Cilium 的三大類，再補上延遲）
 
-### 3.3 量測項目
-
-| 類別 | 工具 | 參數 | 指標 |
+| 類別 | 工具與模式 | 參數掃描 | 主要指標 |
 |---|---|---|---|
-| TCP 頻寬，單流 | iperf3 | `-t 30 -O 3 -J` | Gbit/s，retransmits |
-| TCP 頻寬，反向 | iperf3 | `-R` | Gbit/s |
-| TCP 頻寬，多流 | iperf3 | `-P 4` | Gbit/s |
-| UDP 頻寬與丟包 | iperf3 | `-u -b {1G,5G,max} -l 1400` | Gbit/s、loss %、jitter |
-| TCP 請求／回應延遲 | netperf | `TCP_RR -o P50_LATENCY,P90_LATENCY,P99_LATENCY,MEAN_LATENCY` | µs |
-| UDP 請求／回應延遲 | netperf | `UDP_RR`（欄位同上） | µs |
-| 連線建立成本 | netperf | `TCP_CRR` | 每秒交易數 |
-| ICMP RTT | ping | `-c 1000 -i 0.01` | min/avg/max/mdev |
-| CPU 成本 | `pidstat` / `/proc/stat` | 測試期間取樣 | 每 Gbit 用掉的 CPU%，pasta 行程的 CPU |
+| 頻寬 | netperf `TCP_STREAM`；多條連線用 super_netperf | 連線數 1、2、4；訊息大小 64 B、1 KB、16 KB、64 KB | Gbit/s；每 Gbit/s 的 CPU 成本 |
+| 請求／回應 | netperf `TCP_RR`（持續連線） | 請求／回應大小 1 B、1 KB、16 KB；並行 1、4 | 每秒交易數；P50／P90／P99／P99.9 延遲 |
+| 連線建立 | netperf `TCP_CRR`（每筆交易一條新連線） | 並行 1、4 | 每秒連線數 |
+| UDP | netperf `UDP_RR`；iperf3 `-u` 固定速率 | 速率 1、3、5 Gbit/s，以及不限速 | 延遲；丟包率；jitter |
+| 固定速率延遲（開放式迴圈） | sockperf `under-load --mps` | 1 萬、5 萬、10 萬 msg/s | 延遲分佈，避免 coordinated omission |
+| 滿載延遲 | Flent `rrul`（4 上 4 下 TCP 加 ping 和 UDP 延遲） | — | 滿載時延遲上升多少 |
+| 固定負載的 CPU 成本 | iperf3 `-b` 限速在相同 Gbit/s | 1、3 Gbit/s | 所有情境在**相同負載**下的 CPU%（參考 Cilium 把 CPU 正規化到固定頻寬） |
+| 交叉驗證 | iperf3 `TCP` 對照 netperf `TCP_STREAM` | 只用預設大小 | 兩種工具應該在 10% 以內 |
 
-## 4. 方法論（控制變因）
+## 4. 工具清單
 
-1. **同一個 image**：rootful 和 rootless 用同一個 image digest，用 `podman image scp` 或 `podman save | sudo podman load` 複製。
-2. **CPU pinning**：server 用 `--cpuset-cpus=1`，client 用 `--cpuset-cpus=2`，CPU 0 留給系統和 pasta。`host` 情境一樣用 `--cpuset-cpus`。
-3. **資源限制一致**：不設 memory 和 cpu quota，避免 cgroup throttling 干擾。
-4. **重複次數**：每組測 5 次（pilot 先測 3 次），每次 30 秒，前 3 秒 warm-up 不計（`-O 3`）。
-5. **順序隨機化**：每輪打亂情境順序，避免時間漂移的系統性偏差。
-6. **冷卻時間**：兩組測試之間間隔 5 秒。
-7. **環境快照**：每輪開始前記錄 `podman info`、`uname -r`、pasta 版本、`ip -d link`、MTU、loadavg，寫入 `results/<run-id>/env.json`。
-8. **乾淨狀態**：每組測完就刪掉 container；network 每輪開始前重建。
-9. **統計**：報告 median、p25 / p75 與變異係數（CV）。CV > 10% 的數據要標記並重測。
+### 4.1 產生負載與量測
 
-## 5. Repo 結構
+| 工具 | 用途 | 為什麼選它 |
+|---|---|---|
+| **netperf**（`netserver` 加上 netperf） | `TCP_STREAM`、`TCP_RR`、`TCP_CRR`、`UDP_RR`；用 `-o` 輸出 P50／P90／P99 | Cilium 的報告和 `cilium connectivity perf` 都用它，結果可以直接對照 |
+| **super_netperf** | 同時啟動 N 個 netperf，把結果加總 | Cilium 的報告用它做 32 條並行；我們只有 4 vCPU，所以最多 4 條 |
+| **iperf3** | 交叉驗證 TCP 頻寬；UDP 丟包和 jitter；固定速率負載（`-b`） | 通用、輸出 JSON，UDP 統計比 netperf 完整 |
+| **sockperf** | 固定速率的開放式延遲測試（`under-load --mps`） | 避免 RR 類測試在系統變慢時低估尾端延遲 |
+| **Flent** 加 **irtt** | `rrul` 滿載延遲；每個測項的時間序列圖、box plot、延遲 CDF | 業界量測 bufferbloat 和滿載延遲的標準工具，內建多組結果比較圖 |
+| **ping** | ICMP RTT 健全性檢查 | 簡單基準 |
 
-```
-.
-├── PLAN.md
-├── README.md                  # 使用方式與結論摘要
-├── image/
-│   └── Containerfile          # iperf3、netperf、sockperf、iputils、sysstat（版本鎖定）
-├── config/
-│   └── matrix.yaml            # 情境 × 測項 × 重複次數，單一事實來源
-├── scripts/
-│   ├── 00-preflight.sh        # 檢查 podman、sudo、NIC、版本，寫入 env.json
-│   ├── 10-build-image.sh      # build image 並複製到 rootful 的 storage
-│   ├── 20-networks.sh         # create / destroy 各情境的 network（idempotent）
-│   ├── 30-run-case.sh         # 跑一個（情境 × 測項 × 第 N 次），輸出原始 JSON
-│   ├── 40-run-matrix.sh       # 依 matrix.yaml 隨機排序並逐一呼叫 30
-│   └── 90-cleanup.sh
-├── analysis/
-│   ├── parse.py               # 原始 iperf3 / netperf / ping 輸出 → results.csv
-│   └── report.py              # 統計、相對 host 的 %、圖表
-└── results/
-    └── <run-id>/              # raw/、env.json、results.csv、charts/
-```
+### 4.2 觀察瓶頸（active benchmarking）
 
-`30-run-case.sh` 的介面：`--scenario bridge --mode rootless --test tcp_rr --rep 3`。rootful 一律在內部加 `sudo podman`，不要寫兩套腳本。
+| 工具 | 看什麼 |
+|---|---|
+| **mpstat** `-P ALL 1` | 每顆 CPU 的 %usr、%sys、%soft、**%steal**（被 hypervisor 搶走的時間） |
+| **pidstat** `-u -w 1` | pasta、netserver、netperf 等行程的 CPU 和 context switch |
+| **perf stat** | cycles、instructions，換算成**每 byte 或每筆交易用掉多少 cycles** |
+| **perf record** 加 **FlameGraph** | 異常情境的熱點函式（kernel 和 user space，例如 pasta） |
+| **bpftrace** | softirq 延遲分佈、TCP 重傳、封包丟棄的位置 |
+| **nstat** | TCP 重傳、丟包等計數器在測試前後的差值 |
+| **ethtool** `-k`／`-S`、`/proc/interrupts` | offload 設定（GSO、GRO、TSO）、網卡統計、中斷落在哪顆 CPU |
 
-## 6. 執行階段
+觀察工具放在獨立的 observer container 裡執行（`--privileged --pid=host --network=host`）。perf 必須和主機 kernel 版本相符，所以兩台各自 build 對應版本的 `linux-tools`。
+
+### 4.3 分析與報告
+
+| 工具 | 用途 |
+|---|---|
+| **Python**：pandas、SciPy、matplotlib | 解析原始資料；bootstrap 95% 信賴區間、Mann-Whitney U 檢定、Holm 校正；畫總結圖（相對 host 的 %、rootful 和 rootless 的差距、CPU 成本） |
+| **Flent** 繪圖 | 每個測項的時間序列、box plot、CDF，輸出 SVG |
+| **FlameGraph** | 產生互動式 SVG 火焰圖 |
+| **Docusaurus** | 最終報告網站（GitHub Pages），嵌入圖表、火焰圖和 asciinema 錄影 |
+
+## 5. 環境控制（參考 Cilium tuning guide，並依 VM 環境調整）
+
+| 項目 | 做法 | 備註 |
+|---|---|---|
+| CPU governor、C-states | VM 裡沒有 cpufreq，無法調整 | 在報告中說明 |
+| **Proxmox vCPU pinning** | 兩台 VM 的 vCPU 固定在不同實體核心上，測試期間不跑其他重負載 VM | **需要使用者在 Proxmox 上設定** |
+| irqbalance | 測試期間停用，virtio-net 中斷固定在 CPU 0 | 參考 Cilium tuning guide |
+| CPU 配置 | CPU 0：系統、中斷、pasta；CPU 1：server；CPU 2：client；CPU 3：observer | 用 `--cpuset-cpus` 固定 |
+| offload | 記錄 `ethtool -k`，不做修改 | 每輪寫進 `env.json` |
+| MTU | 每個情境都記錄 | pasta 預設 65520，bridge 1500，`bridge-j` 9000 |
+| 防火牆 | 記錄 `nft list ruleset` | tailscale 會加入規則 |
+| 雜訊監控 | 每次測試都記錄 `%steal` | `%steal` 平均超過 2% 的那次作廢重測 |
+
+## 6. 統計方法
+
+1. **雜訊底線（A/A 測試）**：`host` 對 `host` 連續跑 10 次，量出同一情境的自然變異。差異小於這個底線的，一律報告「沒有顯著差異」。
+2. **重複與順序**：每組至少 5 次，正式測量 10 次；每輪打亂情境順序，避免時間漂移造成偏差。
+3. **跨開機變異**：正式測量分兩次開機（兩個 session）執行，比較兩次的結果，確認 VM 配置不同不會改變結論。
+4. **報告方式**：中位數加 bootstrap 95% 信賴區間；延遲看分佈（P50、P90、P99、P99.9），不看平均。
+5. **比較方式**：Mann-Whitney U 檢定加 Holm 多重比較校正，並報告差異大小（相對差 % 和 Cliff's delta）。
+6. **暖機**：每次測試前 3 秒不計（iperf3 `-O 3`，netperf 先跑一次短測試）。
+
+## 7. 執行階段
 
 | 階段 | 工作 | 完成條件 |
 |---|---|---|
-| P0 前置 | 寫 preflight，安裝 sysstat；確認 `ens19` 可以當 macvlan parent | `env.json` 產生成功 |
-| P1 Image | Containerfile、build、複製到 rootful | `podman images` 和 `sudo podman images` 的 digest 相同 |
-| P2 Networks | `20-networks.sh up/down`，涵蓋所有情境 | 每個情境的 client 都 ping 得到 server |
-| P3 Runner | `30-run-case.sh`，單一情境可以跑出 JSON | `host` 情境的 iperf3 JSON 解析成功 |
-| P4 Pilot | 全矩陣，每組 3 次、每次 10 秒 | 全部成功，看 CV 決定正式的重複次數 |
-| P5 正式 | 單機全矩陣，每組 5 次、每次 30 秒（約 4.5 小時，可以放背景跑） | `results.csv` 沒有缺項 |
-| P5b 跨主機 | 見 3.2 節，client 放在 .99 | 跨主機的 `results.csv` 沒有缺項 |
-| P6 分析 | parse 和 report，產生圖表 | 見第 7 節 |
-| P7 報告 | README 寫結論、限制與重現步驟 | 別人照 README 可以重跑 |
+| P0 環境控制 | preflight 腳本：記錄環境、停用 irqbalance、固定中斷；請使用者設定 Proxmox pinning | 兩台都產生 `env.json` |
+| P1 Image | bench image（netperf、iperf3、sockperf、flent、irtt）和 observer image（sysstat、perf、bpftrace、FlameGraph） | rootful 和 rootless 的 image digest 相同；host-b 上的 digest 也相同 |
+| P2 Networks | `20-networks.sh up/down`，涵蓋所有情境 | 每個情境的 client 都能連到 server |
+| P3 Runner | `run-case.sh`：一次跑一組（情境、模式、測項、參數、第幾次），同時啟動 observer | 原始輸出和觀察資料都存進 `results/<run-id>/raw/` |
+| P4 工具驗證 | A/A 雜訊測試；netperf 對照 iperf3；`host` 基準的 CPU 天花板 | 雜訊底線確定；兩種工具差距在 10% 以內 |
+| P5 粗掃 | 所有情境、所有測項，3 次、每次 10 秒 | 找出明顯的差異和異常，列成清單 |
+| P6 深入分析 | 對異常項目做 perf、FlameGraph、bpftrace | 每個異常都寫下瓶頸說明 |
+| P7 正式測量 | 只測有意義的組合，10 次、每次 30 秒，分兩次開機 | 信賴區間夠窄，可以下結論 |
+| P8 跨主機 | 3.2 節的情境，流程同 P5–P7 | 跨主機結果完整 |
+| P9 分析與報告 | 統計、圖表、結論 | 第 8 節的產出都完成 |
+| P10 文件網站 | 用 anthropics/knowledge-work-plugins 的 documentation skills 搭配 Docusaurus 發佈到 GitHub Pages | 網站上線 |
 
-時間估算：單機有 9 個情境組合，約 4.5 小時；跨主機有 6 個組合，只測 TCP 單流、反向、TCP_RR 和 ping，約 1 小時。如果太久，UDP 只保留 `max` 一種速率，或把 TCP_CRR 降為選配。
+所有在 VM 上執行的步驟都寫成腳本，並用 `host-setup/record.sh` 這類 asciinema 包裝錄影，產出帶時間戳記的 `.cast` 和 `.txt`。
 
-## 7. 產出
+**時間估算**：P4 約 1 小時；P5 約 2 小時；P6 視異常數量而定，約 2–4 小時；P7 約 8 小時（分兩次）；P8 約 4 小時。量測合計約 17–19 小時，可以放在背景或夜間執行。
 
-1. **頻寬長條圖**：每個情境的 TCP 單流、多流和反向，rootful 和 rootless 並排，畫一條 host = 100% 的參考線。
-2. **延遲圖**：TCP_RR 的 P50 和 P99，用 box 或點圖呈現。
-3. **rootful vs rootless 差距表**：只列兩種模式都有的情境（host、bridge、bridge-j、x-host、x-bridge）。
-4. **CPU 成本表**：每 Gbit/s 用掉的 CPU%。
-5. **結論**：用一段話回答三個問題：哪種 network 最接近 host、rootless 的代價有多大、代價來自哪裡。
+## 8. 產出
 
-## 8. 預期假設（測完再驗證）
+1. **總覽表**：每個情境、每個測項的中位數、信賴區間、相對 host 的百分比。
+2. **頻寬圖**：連線數和訊息大小的掃描曲線，rootful 和 rootless 並排，畫一條 host = 100% 的參考線。
+3. **延遲圖**：`TCP_RR` 和 sockperf 的延遲 CDF；Flent `rrul` 的滿載延遲。
+4. **CPU 成本圖**：固定負載下的 CPU%，以及每 Gbit/s 或每筆交易的 cycles。
+5. **rootful 和 rootless 差距表**：附顯著性和差異大小。
+6. **火焰圖**：每個主要差異至少一張，說明時間花在哪裡。
+7. **結論**：每一條都包含「差多少」和「為什麼」，並列出限制。
 
-- H1：`host` 的 rootful 和 rootless 沒有顯著差異，兩者都在同一個 network namespace。
-- H2：`bridge` 的 container 互連流量都在 kernel 內，rootful 和 rootless 應該差不多，大約是 host 的 80–95%。
-- H3：`pasta` 經過 user-space 轉發，延遲會明顯較高，CPU 成本也最高。但高 MTU 可能讓單流頻寬不差。
+## 9. 預期假設（測完再驗證）
+
+- H1：`host` 的 rootful 和 rootless 沒有顯著差異（同一個 network namespace）。
+- H2：`bridge` 的流量都在 kernel 內，rootful 和 rootless 差不多，大約是 host 的 80–95%。
+- H3：`pasta` 經過 user-space 轉發，`TCP_RR`、`TCP_CRR` 和滿載延遲會明顯較差，每 Gbit/s 的 CPU 成本最高；但高 MTU 可能讓單條連線的頻寬不差。
 - H4：`macvlan` 和 `ipvlan` 的延遲最接近 host。
-- H5：rootless 的主要代價出現在「經過 pasta 的路徑」，而不是 rootless 本身。
+- H5：rootless 的代價主要出現在「經過 pasta 的路徑」（`pasta`、`x-bridge` rootless），而不是 rootless 本身。
+- H6：單機測試的瓶頸是 CPU；跨主機測試的瓶頸可能是 virtio-net 或 Proxmox bridge。
 
-## 9. 風險與限制
+## 10. 風險與限制
 
-- **VM 雜訊**：hypervisor 搶 CPU 會讓數據不穩定，用重複測量和 CV 門檻處理。
-- **單機與跨主機的意義不同**：單機測的是 namespace 和轉發的開銷；跨主機的瓶頸可能是 VM 的 virtio NIC 或 Proxmox bridge，所以跨主機只和跨主機的 `host` 基準比較。
-- **跨主機 macvlan 會占用 172.20 網段的 IP**：使用者指定 `198.18.6.128/25`。2026-12-16 掃描時只有 `198.18.6.254` 有回應，所以 `--ip-range` 用 `198.18.6.128/26`（.128–.191），避開 .254。
-- **只有 4 vCPU**：`-P 4` 和 pasta 會搶 CPU，報告時要說明。
-- **ping 權限**：rootless container 預設不能 ping。兩台的 `/etc/containers/containers.conf` 都加了 `default_sysctls = ["net.ipv4.ping_group_range=0 0"]`。
-- **tailscale0**：不使用，但可能影響 nftables 規則，preflight 時要記錄防火牆狀態。
+- **VM 雜訊**：用 `%steal` 監控、A/A 雜訊底線和跨開機測量處理。
+- **單機與跨主機的意義不同**：單機測的是 namespace 和轉發的成本；跨主機只和跨主機的 `host` 基準比較。
+- **只有 4 vCPU**：並行最多 4 條，無法像 Cilium 那樣測 32 條。
+- **兩台 kernel 版本不同**（6.8.0-155 和 6.8.0-136）：跨主機時只有 server 端在變，影響有限，但要記錄。
+- **觀察工具本身的開銷**：perf record 只在 P6 深入分析時使用，正式測量（P7）只開低開銷的 mpstat 和 pidstat。
 
-## 10. 待決事項
+## 11. 參考資料
 
-- [x] 加入跨主機測試：第二台主機是 198.18.6.99
-- [x] 單機的 macvlan 和 ipvlan 用 `ens19` 當 parent
-- [x] 加入 MTU 9000 的 bridge 對照組（`bridge-j`）
-- [x] 預設分支改為 `main`
-- [x] 打通到 198.18.6.99 的 SSH key 登入，並確認環境
-- [x] 跨主機 macvlan 使用 198.18.6.128/25 裡的 `198.18.6.128/26`
-- [x] 兩台都升級到 GitHub 最新的 Podman 6.2.1
-- [x] 一律使用 podman container 執行量測工具，主機上不安裝
+- Cilium CNI Performance Benchmark：netperf 的 `TCP_STREAM`、`TCP_RR`、`TCP_CRR`；單一連線和 32 條並行；以 host-to-host 為上限；CPU 正規化到固定頻寬；腳本在 `cilium/cilium-perf-networking`（Terraform、Ansible、kubenetbench）。
+- `cilium connectivity perf`：netperf；預設測 `TCP_STREAM`、多條連線的 `TCP_STREAM` 和 `TCP_RR`；報告 min、mean、max、P50、P90、P99 和 OP/s。
+- Cilium tuning guide：CPU governor 設為 performance、停用 irqbalance、固定網卡中斷。
+- 以上 Cilium 資訊來自 DeepWiki（cilium/cilium）。
+
+## 12. 待決事項
+
+- [ ] 在 Proxmox 上幫兩台 VM 設定 vCPU pinning，並確認測試期間沒有其他重負載 VM（需要使用者處理）
+- [ ] 要不要做兩次開機的跨開機測量（會讓 P7 多花一倍時間）
