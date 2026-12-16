@@ -1,0 +1,177 @@
+
+==== 步驟 0：退回 Ubuntu 套件庫的 Podman ====
+$ echo "host=$(hostname)  user=$(id -un)  date=$(date -Is)"; . /etc/os-release; echo "os=${PRETTY_NAME}  kernel=$(uname -r)"
+host=host-b  user=user  date=2026-12-16T02:17:53+00:00
+os=Ubuntu 24.04.5 LTS  kernel=6.8.0-136-generic
+
+==== 目前的 Podman ====
+$ command -v podman && podman --version || echo "podman: 沒有安裝"
+/usr/local/bin/podman
+podman version 6.2.1
+
+==== 移除先前手動安裝在 /usr/local 的 Podman 堆疊 ====
+$ sudo apparmor_parser -R /etc/apparmor.d/usr.local.bin.podman
+$ sudo rm -f /etc/apparmor.d/usr.local.bin.podman
+$ cd /usr/local/bin && sudo rm -fv podman podman-remote podmansh crun conmon pasta pasta.avx2 passt passt.avx2 passt-repair qrap
+removed 'podman'
+removed 'podman-remote'
+removed 'podmansh'
+removed 'crun'
+removed 'conmon'
+removed 'pasta'
+$ sudo rm -rfv /usr/local/libexec/podman /usr/local/lib/podman
+removed '/usr/local/libexec/podman/quadlet'
+removed '/usr/local/libexec/podman/rootlessport'
+removed '/usr/local/libexec/podman/aardvark-dns'
+removed '/usr/local/libexec/podman/netavark'
+removed directory '/usr/local/libexec/podman'
+$ sudo rm -fv /usr/local/lib/tmpfiles.d/podman.conf /usr/local/lib/libcrun.* /usr/local/include/libcrun.h
+removed '/usr/local/lib/tmpfiles.d/podman.conf'
+$ sudo rm -fv /usr/local/lib/systemd/system/podman* /usr/local/lib/systemd/user/podman* /usr/local/lib/systemd/system-generators/podman-system-generator /usr/local/lib/systemd/user-generators/podman-user-generator
+$ sudo rm -f /usr/local/share/man/man1/podman* /usr/local/share/man/man1/crun.1 /usr/local/share/man/man1/pasta.1 /usr/local/share/man/man1/passt.1 /usr/local/share/man/man1/qrap.1 /usr/local/share/man/man5/podman* /usr/local/share/man/man5/quadlet.5 /usr/local/share/man/man7/podman*; echo "man pages 已刪除"
+man pages 已刪除
+$ rm -rf /home/user/src/podman /home/user/src/crun /home/user/src/conmon /home/user/src/podman-upstream
+
+==== 移除先前手動寫的 /etc/containers 設定（保留 networks/） ====
+$ sudo rm -fv /etc/containers/containers.conf /etc/containers/containers.conf.bak-* /etc/containers/policy.json /etc/containers/registries.conf
+removed '/etc/containers/containers.conf'
+removed '/etc/containers/containers.conf.bak-20261216'
+removed '/etc/containers/policy.json'
+$ ls -la /etc/containers/ 2>/dev/null || echo "/etc/containers 不存在"
+total 12
+drwxr-xr-x  3 root root 4096 Dec 16 02:17 .
+drwxr-xr-x 86 root root 4096 Dec 16 01:56 ..
+drwxr-xr-x  2 root root 4096 Dec 16 02:07 networks
+
+==== 安裝 Ubuntu 套件庫的 Podman ====
+$ sudo apt-get update -qq
+$ sudo apt-get install -y podman
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following additional packages will be installed:
+  aardvark-dns buildah catatonit conmon containernetworking-plugins crun fuse-overlayfs golang-github-containers-common golang-github-containers-image
+  libslirp0 netavark passt slirp4netns
+Suggested packages:
+  containers-storage libwasmedge0 docker-compose
+The following NEW packages will be installed:
+  aardvark-dns buildah catatonit conmon containernetworking-plugins crun fuse-overlayfs golang-github-containers-common golang-github-containers-image
+  libslirp0 netavark passt podman slirp4netns
+0 upgraded, 14 newly installed, 0 to remove and 3 not upgraded.
+Need to get 32.4 MB of archives.
+After this operation, 131 MB of additional disk space will be used.
+Get:1 http://tw.archive.ubuntu.com/ubuntu noble/universe amd64 netavark amd64 1.4.0-4 [1666 kB]
+Get:2 http://tw.archive.ubuntu.com/ubuntu noble/universe amd64 aardvark-dns amd64 1.4.0-5 [881 kB]
+Get:3 http://tw.archive.ubuntu.com/ubuntu noble-updates/universe amd64 containernetworking-plugins amd64 1.1.1+ds1-3ubuntu0.24.04.3 [7203 kB]
+Get:4 http://tw.archive.ubuntu.com/ubuntu noble/universe amd64 golang-github-containers-image all 5.29.2-2 [33.4 kB]
+Get:5 http://tw.archive.ubuntu.com/ubuntu noble-updates/universe amd64 golang-github-containers-common all 0.57.4+ds1-2ubuntu0.2 [39.9 kB]
+Get:6 http://tw.archive.ubuntu.com/ubuntu noble-updates/universe amd64 buildah amd64 1.33.7+ds1-1ubuntu0.24.04.3 [8148 kB]
+Get:7 http://tw.archive.ubuntu.com/ubuntu noble/universe amd64 catatonit amd64 0.1.7-1 [307 kB]
+Get:8 http://tw.archive.ubuntu.com/ubuntu noble/universe amd64 conmon amd64 2.1.10+ds1-1build2 [35.2 kB]
+Get:9 http://tw.archive.ubuntu.com/ubuntu noble/universe amd64 crun amd64 1.14.1-1 [406 kB]
+Get:10 http://tw.archive.ubuntu.com/ubuntu noble/universe amd64 fuse-overlayfs amd64 1.13-1 [45.7 kB]
+Get:11 http://tw.archive.ubuntu.com/ubuntu noble-updates/main amd64 libslirp0 amd64 4.7.0-1ubuntu3.1 [63.8 kB]
+Get:12 http://tw.archive.ubuntu.com/ubuntu noble/universe amd64 passt amd64 0.0~git20240220.1e6f92b-1 [163 kB]
+Get:13 http://tw.archive.ubuntu.com/ubuntu noble-updates/universe amd64 podman amd64 4.9.3+ds1-1ubuntu0.2 [13.4 MB]
+Get:14 http://tw.archive.ubuntu.com/ubuntu noble/universe amd64 slirp4netns amd64 1.2.1-1build2 [34.9 kB]
+Fetched 32.4 MB in 3s (11.5 MB/s)
+debconf: delaying package configuration, since apt-utils is not installed
+Selecting previously unselected package netavark.
+(Reading database ... 112983 files and directories currently installed.)
+Preparing to unpack .../00-netavark_1.4.0-4_amd64.deb ...
+Unpacking netavark (1.4.0-4) ...
+Selecting previously unselected package aardvark-dns.
+Preparing to unpack .../01-aardvark-dns_1.4.0-5_amd64.deb ...
+Unpacking aardvark-dns (1.4.0-5) ...
+Selecting previously unselected package containernetworking-plugins.
+Preparing to unpack .../02-containernetworking-plugins_1.1.1+ds1-3ubuntu0.24.04.3_amd64.deb ...
+Unpacking containernetworking-plugins (1.1.1+ds1-3ubuntu0.24.04.3) ...
+Selecting previously unselected package golang-github-containers-image.
+Preparing to unpack .../03-golang-github-containers-image_5.29.2-2_all.deb ...
+Unpacking golang-github-containers-image (5.29.2-2) ...
+Selecting previously unselected package golang-github-containers-common.
+Preparing to unpack .../04-golang-github-containers-common_0.57.4+ds1-2ubuntu0.2_all.deb ...
+Unpacking golang-github-containers-common (0.57.4+ds1-2ubuntu0.2) ...
+Selecting previously unselected package buildah.
+Preparing to unpack .../05-buildah_1.33.7+ds1-1ubuntu0.24.04.3_amd64.deb ...
+Unpacking buildah (1.33.7+ds1-1ubuntu0.24.04.3) ...
+Selecting previously unselected package catatonit.
+Preparing to unpack .../06-catatonit_0.1.7-1_amd64.deb ...
+Unpacking catatonit (0.1.7-1) ...
+Selecting previously unselected package conmon.
+Preparing to unpack .../07-conmon_2.1.10+ds1-1build2_amd64.deb ...
+Unpacking conmon (2.1.10+ds1-1build2) ...
+Selecting previously unselected package crun.
+Preparing to unpack .../08-crun_1.14.1-1_amd64.deb ...
+Unpacking crun (1.14.1-1) ...
+Selecting previously unselected package fuse-overlayfs.
+Preparing to unpack .../09-fuse-overlayfs_1.13-1_amd64.deb ...
+Unpacking fuse-overlayfs (1.13-1) ...
+Selecting previously unselected package libslirp0:amd64.
+Preparing to unpack .../10-libslirp0_4.7.0-1ubuntu3.1_amd64.deb ...
+Unpacking libslirp0:amd64 (4.7.0-1ubuntu3.1) ...
+Selecting previously unselected package passt.
+Preparing to unpack .../11-passt_0.0~git20240220.1e6f92b-1_amd64.deb ...
+Unpacking passt (0.0~git20240220.1e6f92b-1) ...
+Selecting previously unselected package podman.
+Preparing to unpack .../12-podman_4.9.3+ds1-1ubuntu0.2_amd64.deb ...
+Unpacking podman (4.9.3+ds1-1ubuntu0.2) ...
+Selecting previously unselected package slirp4netns.
+Preparing to unpack .../13-slirp4netns_1.2.1-1build2_amd64.deb ...
+Unpacking slirp4netns (1.2.1-1build2) ...
+Setting up crun (1.14.1-1) ...
+Setting up golang-github-containers-image (5.29.2-2) ...
+Setting up conmon (2.1.10+ds1-1build2) ...
+Setting up containernetworking-plugins (1.1.1+ds1-3ubuntu0.24.04.3) ...
+Setting up catatonit (0.1.7-1) ...
+Setting up netavark (1.4.0-4) ...
+Setting up aardvark-dns (1.4.0-5) ...
+Setting up libslirp0:amd64 (4.7.0-1ubuntu3.1) ...
+Setting up passt (0.0~git20240220.1e6f92b-1) ...
+Setting up fuse-overlayfs (1.13-1) ...
+Setting up golang-github-containers-common (0.57.4+ds1-2ubuntu0.2) ...
+Setting up buildah (1.33.7+ds1-1ubuntu0.24.04.3) ...
+Setting up slirp4netns (1.2.1-1build2) ...
+Setting up podman (4.9.3+ds1-1ubuntu0.2) ...
+Created symlink /etc/systemd/system/default.target.wants/podman-auto-update.service → /usr/lib/systemd/system/podman-auto-update.service.
+Created symlink /etc/systemd/system/timers.target.wants/podman-auto-update.timer → /usr/lib/systemd/system/podman-auto-update.timer.
+Created symlink /etc/systemd/system/default.target.wants/podman-clean-transient.service → /usr/lib/systemd/system/podman-clean-transient.service.
+Created symlink /etc/systemd/system/default.target.wants/podman-restart.service → /usr/lib/systemd/system/podman-restart.service.
+Created symlink /etc/systemd/system/default.target.wants/podman.service → /usr/lib/systemd/system/podman.service.
+Created symlink /etc/systemd/system/sockets.target.wants/podman.socket → /usr/lib/systemd/system/podman.socket.
+Processing triggers for libc-bin (2.39-0ubuntu8.13) ...
+Scanning processes...
+Scanning linux images...
+
+Pending kernel upgrade!
+Running kernel version:
+  6.8.0-136-generic
+Diagnostics:
+  The currently running kernel version is not the expected kernel version 6.8.0-155-generic.
+
+Restarting the system to load the new kernel will not be handled automatically, so you should consider rebooting.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+==== 確認：現在是 Ubuntu 版的 Podman ====
+$ command -v podman; podman --version
+/usr/bin/podman
+podman version 4.9.3
+$ dpkg -l | awk '/^ii/ && $2 ~ /^(podman|crun|runc|conmon|netavark|aardvark-dns|passt|slirp4netns|buildah|catatonit|golang-github-containers-)/ {print $2, $3}'
+aardvark-dns 1.4.0-5
+buildah 1.33.7+ds1-1ubuntu0.24.04.3
+catatonit 0.1.7-1
+conmon 2.1.10+ds1-1build2
+crun 1.14.1-1
+golang-github-containers-common 0.57.4+ds1-2ubuntu0.2
+golang-github-containers-image 5.29.2-2
+netavark 1.4.0-4
+passt 0.0~git20240220.1e6f92b-1
+podman 4.9.3+ds1-1ubuntu0.2
+slirp4netns 1.2.1-1build2

@@ -1,0 +1,92 @@
+
+==== 步驟 1：完全移除 Ubuntu 套件庫的 Podman ====
+$ echo "host=$(hostname)  user=$(id -un)  date=$(date -Is)"; . /etc/os-release; echo "os=${PRETTY_NAME}  kernel=$(uname -r)"
+host=host-b  user=user  date=2026-12-16T02:18:13+00:00
+os=Ubuntu 24.04.5 LTS  kernel=6.8.0-136-generic
+
+==== 移除前：目前安裝的 Ubuntu 套件 ====
+$ command -v podman && podman --version || echo "podman: 沒有安裝"
+/usr/bin/podman
+podman version 4.9.3
+PKG_REGEX=^(podman|podman-[a-z-]+|crun|runc|conmon|netavark|aardvark-dns|passt|slirp4netns|buildah|skopeo|catatonit|tini|dumb-init|fuse-overlayfs|containernetworking-plugins|containers-common|golang-github-containers-[a-z-]+)$
+$ dpkg-query -W -f="\${db:Status-Abbrev} \${Package} \${Version}\n" | awk "\$1 ~ /^(ii|rc)/ {print \$2, \$3}" | grep -E "$PKG_REGEX" || echo "（沒有相關套件）"
+（沒有相關套件）
+
+==== 停止 Podman 的 systemd 單元 ====
+$ sudo systemctl disable --now podman.socket podman.service podman-auto-update.timer podman-restart.service 2>&1 || true
+Removed "/etc/systemd/system/sockets.target.wants/podman.socket".
+Removed "/etc/systemd/system/default.target.wants/podman.service".
+Removed "/etc/systemd/system/default.target.wants/podman-restart.service".
+Removed "/etc/systemd/system/timers.target.wants/podman-auto-update.timer".
+Disabling 'podman.service', but its triggering units are still active:
+podman.socket
+$ systemctl --user disable --now podman.socket podman.service 2>&1 || true
+
+==== purge 所有相關套件 ====
+$ sudo apt-get purge -y aardvark-dns buildah catatonit conmon containernetworking-plugins crun fuse-overlayfs golang-github-containers-common golang-github-containers-image netavark passt podman slirp4netns
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following package was automatically installed and is no longer required:
+  libslirp0
+Use 'sudo apt autoremove' to remove it.
+The following packages will be REMOVED:
+  aardvark-dns* buildah* catatonit* conmon* containernetworking-plugins* crun* fuse-overlayfs* golang-github-containers-common*
+  golang-github-containers-image* netavark* passt* podman* slirp4netns*
+0 upgraded, 0 newly installed, 13 to remove and 3 not upgraded.
+After this operation, 131 MB disk space will be freed.
+(Reading database ... 113484 files and directories currently installed.)
+Removing aardvark-dns (1.4.0-5) ...
+Removing buildah (1.33.7+ds1-1ubuntu0.24.04.3) ...
+Removing catatonit (0.1.7-1) ...
+Removing podman (4.9.3+ds1-1ubuntu0.2) ...
+Removing conmon (2.1.10+ds1-1build2) ...
+Removing golang-github-containers-common (0.57.4+ds1-2ubuntu0.2) ...
+Removing containernetworking-plugins (1.1.1+ds1-3ubuntu0.24.04.3) ...
+Removing crun (1.14.1-1) ...
+Removing fuse-overlayfs (1.13-1) ...
+Removing golang-github-containers-image (5.29.2-2) ...
+Removing netavark (1.4.0-4) ...
+Removing passt (0.0~git20240220.1e6f92b-1) ...
+Removing slirp4netns (1.2.1-1build2) ...
+(Reading database ... 113003 files and directories currently installed.)
+Purging configuration files for podman (4.9.3+ds1-1ubuntu0.2) ...
+dpkg: warning: while removing podman, directory '/lib/systemd/user-generators' not empty so not removed
+dpkg: warning: while removing podman, directory '/lib/systemd/user' not empty so not removed
+dpkg: warning: while removing podman, directory '/lib/systemd/system-generators' not empty so not removed
+Purging configuration files for golang-github-containers-image (5.29.2-2) ...
+Purging configuration files for containernetworking-plugins (1.1.1+ds1-3ubuntu0.24.04.3) ...
+Purging configuration files for passt (0.0~git20240220.1e6f92b-1) ...
+Purging configuration files for golang-github-containers-common (0.57.4+ds1-2ubuntu0.2) ...
+dpkg: warning: while removing golang-github-containers-common, directory '/etc/containers' not empty so not removed
+$ sudo apt-get autoremove --purge -y
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following packages will be REMOVED:
+  libslirp0*
+0 upgraded, 0 newly installed, 1 to remove and 3 not upgraded.
+After this operation, 161 kB disk space will be freed.
+(Reading database ... 112988 files and directories currently installed.)
+Removing libslirp0:amd64 (4.7.0-1ubuntu3.1) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.13) ...
+
+==== 清掉套件留下的目錄 ====
+$ sudo rm -rfv /usr/lib/podman /usr/libexec/podman /usr/share/containers
+
+==== 移除後檢查 ====
+$ dpkg-query -W -f="\${db:Status-Abbrev} \${Package}\n" | awk "\$1 ~ /^(ii|rc)/ {print \$2}" | grep -E "$PKG_REGEX" || echo "OK：已經沒有任何 Ubuntu 的 Podman  相關套件"
+OK：已經沒有任何 Ubuntu 的 Podman 相關套件
+$ for b in podman crun runc conmon pasta passt netavark aardvark-dns; do p=$(command -v $b || true); echo "$b: ${p:-不存在}"; done
+podman: 不存在
+crun: 不存在
+runc: 不存在
+conmon: 不存在
+pasta: 不存在
+passt: 不存在
+netavark: 不存在
+aardvark-dns: 不存在
+$ ls /usr/lib/podman /usr/libexec/podman /usr/share/containers 2>&1 || true
+ls: cannot access '/usr/lib/podman': No such file or directory
+ls: cannot access '/usr/libexec/podman': No such file or directory
+ls: cannot access '/usr/share/containers': No such file or directory

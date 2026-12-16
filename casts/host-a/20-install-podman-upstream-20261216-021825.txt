@@ -1,0 +1,55 @@
+
+==== 步驟 2：從上游安裝最新版 Podman 堆疊 ====
+$ echo "host=$(hostname)  user=$(id -un)  date=$(date -Is)"; . /etc/os-release; echo "os=${PRETTY_NAME}  kernel=$(uname -r)"
+host=host-a.example.com  user=user  date=2026-12-16T02:18:25+00:00
+os=Ubuntu 24.04.5 LTS  kernel=6.8.0-155-generic
+$ cat /home/user/podman-network-performance-benchmark/host-setup/versions.env
+# 上游版本（2026-12-16 查詢 GitHub release 與 passt.top 時的最新版）
+PODMAN_VERSION=v6.2.1
+CRUN_VERSION=1.31
+CONMON_VERSION=v2.2.1
+NETAVARK_VERSION=v2.1.0
+AARDVARK_DNS_VERSION=v2.1.0
+PASST_VERSION=2026_12_04.a39d958
+GO_VERSION=go1.27.5
+
+# 從原始碼編譯的工作目錄
+BUILD_DIR="${HOME}/src/podman-upstream"
+
+==== 安裝編譯與執行需要的 Ubuntu 套件 ====
+$ sudo apt-get update -qq
+$ sudo apt-get install -y --no-install-recommends git make gcc pkg-config autoconf automake libtool python3 curl ca-certificates go-md2man libgpgme-dev libseccomp-dev libsystemd-dev libsubid-dev libbtrfs-dev libglib2.0-dev libjson-c-dev libyajl-dev libcap-dev uidmap nftables iptables
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+git is already the newest version (1:2.43.0-1ubuntu7.5).
+make is already the newest version (4.3-4.1build2).
+gcc is already the newest version (4:13.2.0-7ubuntu1).
+pkg-config is already the newest version (1.8.1-2build1).
+autoconf is already the newest version (2.71-3).
+automake is already the newest version (1:1.16.5-1.3ubuntu1).
+libtool is already the newest version (2.4.7-7build1).
+python3 is already the newest version (3.12.3-0ubuntu2.1).
+curl is already the newest version (8.5.0-2ubuntu10.16).
+ca-certificates is already the newest version (20261130ubuntu0.24.04.1).
+ca-certificates set to manually installed.
+go-md2man is already the newest version (2.0.3+ds1-1ubuntu0.2).
+libgpgme-dev is already the newest version (1.18.0-4.1ubuntu4.1).
+libseccomp-dev is already the newest version (2.5.5-1ubuntu3.1).
+libsystemd-dev is already the newest version (255.4-1ubuntu8.19).
+libsubid-dev is already the newest version (1:4.13+dfsg1-4ubuntu3.2).
+libbtrfs-dev is already the newest version (6.6.3-1.1build2).
+libglib2.0-dev is already the newest version (2.80.0-6ubuntu3.10).
+libjson-c-dev is already the newest version (0.17-1build1).
+libyajl-dev is already the newest version (2.1.0-5build1).
+libcap-dev is already the newest version (1:2.66-5ubuntu2.4).
+uidmap is already the newest version (1:4.13+dfsg1-4ubuntu3.2).
+nftables is already the newest version (1.0.9-1ubuntu0.2).
+nftables set to manually installed.
+iptables is already the newest version (1.8.10-3ubuntu2).
+0 upgraded, 0 newly installed, 0 to remove and 6 not upgraded.
+
+==== Go 編譯器 ====
+curl: (23) Failure writing output to destination
+
+!! 失敗：第 20 行，exit 23

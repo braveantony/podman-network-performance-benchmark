@@ -1,0 +1,539 @@
+
+==== 步驟 2：從上游安裝最新版 Podman 堆疊 ====
+$ echo "host=$(hostname)  user=$(id -un)  date=$(date -Is)"; . /etc/os-release; echo "os=${PRETTY_NAME}  kernel=$(uname -r)"
+host=host-a.example.com  user=user  date=2026-12-16T02:19:17+00:00
+os=Ubuntu 24.04.5 LTS  kernel=6.8.0-155-generic
+$ cat /home/user/podman-network-performance-benchmark/host-setup/versions.env
+# 上游版本（2026-12-16 查詢 GitHub release 與 passt.top 時的最新版）
+PODMAN_VERSION=v6.2.1
+CRUN_VERSION=1.31
+CONMON_VERSION=v2.2.1
+NETAVARK_VERSION=v2.1.0
+AARDVARK_DNS_VERSION=v2.1.0
+PASST_VERSION=2026_12_04.a39d958
+GO_VERSION=go1.27.5
+
+# 從原始碼編譯的工作目錄
+BUILD_DIR="${HOME}/src/podman-upstream"
+
+==== 安裝編譯與執行需要的 Ubuntu 套件 ====
+$ sudo apt-get update -qq
+$ sudo apt-get install -y --no-install-recommends git make gcc pkg-config autoconf automake libtool python3 curl ca-certificates go-md2man libgpgme-dev libseccomp-dev libsystemd-dev libsubid-dev libbtrfs-dev libglib2.0-dev libjson-c-dev libyajl-dev libcap-dev uidmap nftables iptables
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+git is already the newest version (1:2.43.0-1ubuntu7.5).
+make is already the newest version (4.3-4.1build2).
+gcc is already the newest version (4:13.2.0-7ubuntu1).
+pkg-config is already the newest version (1.8.1-2build1).
+autoconf is already the newest version (2.71-3).
+automake is already the newest version (1:1.16.5-1.3ubuntu1).
+libtool is already the newest version (2.4.7-7build1).
+python3 is already the newest version (3.12.3-0ubuntu2.1).
+curl is already the newest version (8.5.0-2ubuntu10.16).
+ca-certificates is already the newest version (20261130ubuntu0.24.04.1).
+go-md2man is already the newest version (2.0.3+ds1-1ubuntu0.2).
+libgpgme-dev is already the newest version (1.18.0-4.1ubuntu4.1).
+libseccomp-dev is already the newest version (2.5.5-1ubuntu3.1).
+libsystemd-dev is already the newest version (255.4-1ubuntu8.19).
+libsubid-dev is already the newest version (1:4.13+dfsg1-4ubuntu3.2).
+libbtrfs-dev is already the newest version (6.6.3-1.1build2).
+libglib2.0-dev is already the newest version (2.80.0-6ubuntu3.10).
+libjson-c-dev is already the newest version (0.17-1build1).
+libyajl-dev is already the newest version (2.1.0-5build1).
+libcap-dev is already the newest version (1:2.66-5ubuntu2.4).
+uidmap is already the newest version (1:4.13+dfsg1-4ubuntu3.2).
+nftables is already the newest version (1.0.9-1ubuntu0.2).
+iptables is already the newest version (1.8.10-3ubuntu2).
+0 upgraded, 0 newly installed, 0 to remove and 6 not upgraded.
+
+==== Go 編譯器 ====
+podman v6.2.1 需要 go 1.26.8 以上
+沿用已安裝的 go 1.27.0
+$ go version
+go version go1.27.0 linux/amd64
+
+==== 下載原始碼 ====
+$ rm -rf /home/user/src/podman-upstream
+$ mkdir -p /home/user/src/podman-upstream
+$ git -c advice.detachedHead=false clone -q --depth 1 --branch v6.2.1 https://github.com/containers/podman.git
+$ git -c advice.detachedHead=false clone -q --depth 1 --branch 1.31 https://github.com/containers/crun.git
+$ git -c advice.detachedHead=false clone -q --depth 1 --branch v2.2.1 https://github.com/containers/conmon.git
+$ git -c advice.detachedHead=false clone -q --depth 1 --branch 2026_12_04.a39d958 git://passt.top/passt
+
+==== 編譯並安裝 crun 1.31 ====
+$ ./autogen.sh
+Submodule 'libocispec' (https://github.com/containers/libocispec.git) registered for path 'libocispec'
+Cloning into '/home/user/src/podman-upstream/crun/libocispec'...
+Submodule path 'libocispec': checked out '65e2c08f43f3afda5edcb81652471adfefa296dc'
+Submodule 'image-spec' (https://github.com/opencontainers/image-spec) registered for path 'libocispec/image-spec'
+Submodule 'runtime-spec' (https://github.com/opencontainers/runtime-spec) registered for path 'libocispec/runtime-spec'
+Cloning into '/home/user/src/podman-upstream/crun/libocispec/image-spec'...
+Cloning into '/home/user/src/podman-upstream/crun/libocispec/runtime-spec'...
+Submodule path 'libocispec/image-spec': checked out '26647a49f642c7d22a1cd3aa0a48e4650a542269'
+Submodule path 'libocispec/runtime-spec': checked out 'd64c1d945da7cf6970061c7c9ff4391fafdf2a15'
+aclocal: warning: couldn't open directory 'm4': No such file or directory
+libtoolize: putting auxiliary files in AC_CONFIG_AUX_DIR, 'build-aux'.
+libtoolize: copying file 'build-aux/ltmain.sh'
+libtoolize: putting macros in AC_CONFIG_MACRO_DIRS, 'm4'.
+libtoolize: copying file 'm4/libtool.m4'
+libtoolize: copying file 'm4/ltoptions.m4'
+libtoolize: copying file 'm4/ltsugar.m4'
+libtoolize: copying file 'm4/ltversion.m4'
+libtoolize: copying file 'm4/lt~obsolete.m4'
+libtoolize: Consider adding '-I m4' to ACLOCAL_AMFLAGS in Makefile.am.
+configure.ac:3: warning: The macro `AC_CONFIG_HEADER' is obsolete.
+configure.ac:3: You should run autoupdate.
+./lib/autoconf/status.m4:719: AC_CONFIG_HEADER is expanded from...
+configure.ac:3: the top level
+configure.ac:7: installing 'build-aux/compile'
+configure.ac:9: installing 'build-aux/config.guess'
+configure.ac:9: installing 'build-aux/config.sub'
+configure.ac:11: installing 'build-aux/install-sh'
+configure.ac:11: installing 'build-aux/missing'
+Makefile.am: installing 'build-aux/depcomp'
+parallel-tests: installing 'build-aux/test-driver'
+libtoolize: putting auxiliary files in AC_CONFIG_AUX_DIR, 'build-aux'.
+libtoolize: copying file 'build-aux/ltmain.sh'
+libtoolize: putting macros in AC_CONFIG_MACRO_DIRS, 'm4'.
+libtoolize: copying file 'm4/libtool.m4'
+libtoolize: copying file 'm4/ltoptions.m4'
+libtoolize: copying file 'm4/ltsugar.m4'
+libtoolize: copying file 'm4/ltversion.m4'
+libtoolize: copying file 'm4/lt~obsolete.m4'
+configure.ac:13: installing 'build-aux/compile'
+configure.ac:13: installing 'build-aux/config.guess'
+configure.ac:13: installing 'build-aux/config.sub'
+configure.ac:15: installing 'build-aux/install-sh'
+configure.ac:15: installing 'build-aux/missing'
+configure.ac:8: installing 'build-aux/tap-driver.sh'
+Makefile.am: installing 'build-aux/depcomp'
+$ ./configure --prefix=/usr/local --quiet
+$ make -j4 -s
+  GEN      .version
+Making all in libocispec
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/tests/test-spec/imageManifestItems/image-manifest-items-schema.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/tests/test-spec/basic/test_top_array_string.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/tests/test-spec/basic/test_top_double_array_obj.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/state-schema.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/image-spec/schema/config-schema.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/tests/test-spec/basic/test_double_array.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/tests/test-spec/basic/test_top_double_array_refobj.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/tests/test-spec/basic/test_map_string_string_array.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/image-spec/schema/content-descriptor.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/tests/test-spec/basic/test_top_double_array_int.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/tests/test-spec/basic/test_top_array_int.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/image-spec/schema/defs-descriptor.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/tests/test-spec/basic/test_top_double_array_string.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/tests/test-spec/basic/test_double_array_item.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/tests/test-spec/basic/test_int64_values.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/image-spec/schema/image-manifest-schema.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/image-spec/schema/image-index-schema.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/image-spec/schema/defs.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/image-spec/schema/image-layout-schema.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/config-schema.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/config-linux.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/config-vm.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/config-freebsd.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/config-windows.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/features-schema.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/defs-zos.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/features-linux.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/defs-freebsd.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/defs.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/config-zos.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/defs-vm.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/defs-windows.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/config-solaris.json Success
+Reflection:     /home/user/src/podman-upstream/crun/libocispec/runtime-spec/schema/defs-linux.json Success
+  CC       src/ocispec/validate.o
+  CC       src/ocispec/image_spec_schema_content_descriptor.lo
+  CC       src/ocispec/image_spec_schema_config_schema.lo
+  CC       src/ocispec/image_spec_schema_defs.lo
+  CC       src/ocispec/image_spec_schema_defs_descriptor.lo
+  CC       src/ocispec/image_spec_schema_image_index_schema.lo
+  CC       src/ocispec/image_spec_schema_image_layout_schema.lo
+  CC       src/ocispec/image_spec_schema_image_manifest_schema.lo
+  CC       src/ocispec/runtime_spec_schema_config_freebsd.lo
+  CC       src/ocispec/runtime_spec_schema_config_linux.lo
+  CC       src/ocispec/runtime_spec_schema_config_schema.lo
+  CC       src/ocispec/runtime_spec_schema_config_solaris.lo
+  CC       src/ocispec/runtime_spec_schema_config_vm.lo
+  CC       src/ocispec/runtime_spec_schema_config_windows.lo
+  CC       src/ocispec/runtime_spec_schema_config_zos.lo
+  CC       src/ocispec/runtime_spec_schema_defs.lo
+  CC       src/ocispec/runtime_spec_schema_defs_freebsd.lo
+  CC       src/ocispec/runtime_spec_schema_defs_linux.lo
+  CC       src/ocispec/runtime_spec_schema_defs_vm.lo
+  CC       src/ocispec/runtime_spec_schema_defs_windows.lo
+  CC       src/ocispec/runtime_spec_schema_defs_zos.lo
+  CC       src/ocispec/runtime_spec_schema_features_linux.lo
+  CC       src/ocispec/runtime_spec_schema_features_schema.lo
+  CC       src/ocispec/runtime_spec_schema_state_schema.lo
+  CC       src/ocispec/image_manifest_items_image_manifest_items_schema.lo
+  CC       src/ocispec/basic_test_double_array.lo
+  CC       src/ocispec/basic_test_double_array_item.lo
+  CC       src/ocispec/basic_test_int64_values.lo
+  CC       src/ocispec/basic_test_map_string_string_array.lo
+  CC       src/ocispec/basic_test_top_array_int.lo
+  CC       src/ocispec/basic_test_top_array_string.lo
+  CC       src/ocispec/basic_test_top_double_array_int.lo
+  CC       src/ocispec/basic_test_top_double_array_obj.lo
+  CC       src/ocispec/basic_test_top_double_array_refobj.lo
+  CC       src/ocispec/basic_test_top_double_array_string.lo
+  CC       src/ocispec/json_common.lo
+  CC       tests/test-1.o
+  CC       tests/test-2.o
+  CC       tests/test-3.o
+  CC       tests/test-4.o
+  CC       tests/test-5.o
+  CC       tests/test-6.o
+  CC       tests/test-7.o
+  CC       tests/test-8.o
+  CC       tests/test-9.o
+  CC       tests/test-10.o
+  CC       tests/test-11.o
+  CC       tests/test-12.o
+  CC       tests/test-13.o
+  CC       tests/test-14.o
+  CC       tests/test-15.o
+  CC       tests/test-16.o
+  CC       tests/test-17.o
+  CCLD     libocispec.la
+  CCLD     tests/test-2
+  CCLD     tests/test-1
+  CCLD     src/ocispec/validate
+  CCLD     tests/test-3
+  CCLD     tests/test-4
+  CCLD     tests/test-5
+  CCLD     tests/test-6
+  CCLD     tests/test-7
+  CCLD     tests/test-8
+  CCLD     tests/test-9
+  CCLD     tests/test-10
+  CCLD     tests/test-11
+  CCLD     tests/test-12
+  CCLD     tests/test-13
+  CCLD     tests/test-14
+  CCLD     tests/test-15
+  CCLD     tests/test-16
+  CCLD     tests/test-17
+libtool: link: ar cr libocispec.a
+libtool: link: ranlib libocispec.a
+  CC       src/crun-crun.o
+  CC       src/crun-run.o
+  CC       src/crun-delete.o
+  CC       src/crun-kill.o
+  CC       src/crun-pause.o
+  CC       src/crun-unpause.o
+  CC       src/crun-oci_features.o
+  CC       src/crun-spec.o
+  CC       src/crun-exec.o
+  CC       src/crun-list.o
+  CC       src/crun-create.o
+  CC       src/crun-start.o
+  CC       src/crun-state.o
+  CC       src/crun-update.o
+  CC       src/crun-ps.o
+  CC       src/crun-checkpoint.o
+  CC       src/crun-restore.o
+  CC       src/crun-mounts.o
+  CC       src/crun-run_create.o
+  CC       src/libcrun/libcrun_la-utils.lo
+  CC       src/libcrun/libcrun_la-string_map.lo
+  CC       src/libcrun/libcrun_la-ring_buffer.lo
+  CC       src/libcrun/libcrun_la-cgroup-cgroupfs.lo
+  CC       src/libcrun/libcrun_la-cgroup-resources.lo
+  CC       src/libcrun/libcrun_la-cgroup-setup.lo
+  CC       src/libcrun/libcrun_la-cgroup-systemd.lo
+  CC       src/libcrun/libcrun_la-cgroup-utils.lo
+  CC       src/libcrun/libcrun_la-cgroup.lo
+  CC       src/libcrun/libcrun_la-chroot_realpath.lo
+  CC       src/libcrun/libcrun_la-cloned_binary.lo
+  CC       src/libcrun/libcrun_la-container.lo
+  CC       src/libcrun/libcrun_la-criu.lo
+  CC       src/libcrun/libcrun_la-custom-handler.lo
+  CC       src/libcrun/libcrun_la-ebpf.lo
+  CC       src/libcrun/libcrun_la-error.lo
+  CC       src/libcrun/handlers/libcrun_la-handler-utils.lo
+  CC       src/libcrun/handlers/libcrun_la-krun.lo
+  CC       src/libcrun/handlers/libcrun_la-mono.lo
+  CC       src/libcrun/handlers/libcrun_la-spin.lo
+  CC       src/libcrun/handlers/libcrun_la-wasmedge.lo
+  CC       src/libcrun/handlers/libcrun_la-wasmer.lo
+  CC       src/libcrun/handlers/libcrun_la-wasmtime.lo
+  CC       src/libcrun/handlers/libcrun_la-wamr.lo
+  CC       src/libcrun/libcrun_la-intelrdt.lo
+  CC       src/libcrun/libcrun_la-io_priority.lo
+  CC       src/libcrun/libcrun_la-linux.lo
+  CC       src/libcrun/libcrun_la-mount_flags.lo
+  CC       src/libcrun/libcrun_la-scheduler.lo
+  CC       src/libcrun/libcrun_la-mempolicy.lo
+  CC       src/libcrun/libcrun_la-seccomp.lo
+  CC       src/libcrun/libcrun_la-seccomp_notify.lo
+  CC       src/libcrun/libcrun_la-signals.lo
+  CC       src/libcrun/libcrun_la-spec.lo
+  CC       src/libcrun/libcrun_la-status.lo
+  CC       src/libcrun/libcrun_la-net_device.lo
+  CC       src/libcrun/libcrun_la-terminal.lo
+  CC       src/libcrun/blake3/libcrun_la-blake3.lo
+  CC       src/libcrun/blake3/libcrun_la-blake3_portable.lo
+  CCLD     libcrun.la
+  CCLD     crun
+$ sudo make -s install
+Making install in libocispec
+ /usr/bin/mkdir -p '/usr/local/lib'
+ /bin/bash ./libtool   --mode=install /usr/bin/install -c   libcrun.la '/usr/local/lib'
+libtool: install: /usr/bin/install -c .libs/libcrun.lai /usr/local/lib/libcrun.la
+libtool: install: /usr/bin/install -c .libs/libcrun.a /usr/local/lib/libcrun.a
+libtool: install: chmod 644 /usr/local/lib/libcrun.a
+libtool: install: ranlib /usr/local/lib/libcrun.a
+libtool: finish: PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin:/sbin" ldconfig -n /usr/local/lib
+----------------------------------------------------------------------
+Libraries have been installed in:
+   /usr/local/lib
+
+If you ever happen to want to link against installed libraries
+in a given directory, LIBDIR, you must either use libtool, and
+specify the full pathname of the library, or use the '-LLIBDIR'
+flag during linking and do at least one of the following:
+   - add LIBDIR to the 'LD_LIBRARY_PATH' environment variable
+     during execution
+   - add LIBDIR to the 'LD_RUN_PATH' environment variable
+     during linking
+   - use the '-Wl,-rpath -Wl,LIBDIR' linker flag
+   - have your system administrator add LIBDIR to '/etc/ld.so.conf'
+
+See any operating system documentation about shared libraries for
+more information, such as the ld(1) and ld.so(8) manual pages.
+----------------------------------------------------------------------
+ /usr/bin/mkdir -p '/usr/local/bin'
+  /bin/bash ./libtool   --mode=install /usr/bin/install -c crun '/usr/local/bin'
+libtool: install: /usr/bin/install -c crun /usr/local/bin/crun
+ /usr/bin/mkdir -p '/usr/local/include'
+ /usr/bin/install -c -m 644 src/libcrun/libcrun.h '/usr/local/include'
+ /usr/bin/mkdir -p '/usr/local/share/man/man1'
+ /usr/bin/install -c -m 644 crun.1 '/usr/local/share/man/man1'
+$ crun --version
+crun version 1.31
+commit: a84965e1278d08d6c75d5b8a41a3e72a7a11fa5b
+rundir: /run/user/1000/crun
+spec: 1.0.0
++SYSTEMD +SELINUX +APPARMOR +CAP +SECCOMP +EBPF +JSON_C
+
+==== 編譯並安裝 conmon v2.2.1 ====
+$ make -s
+$ sudo install -m 755 bin/conmon /usr/local/bin/conmon
+$ conmon --version
+conmon version 2.2.1
+commit: c8cc2c4db27531bd4e084ce7857f73cd21ee639d
+
+==== 編譯並安裝 pasta（passt 2026_12_04.a39d958） ====
+$ make -j4 -s
+seccomp profile pesto allows:  close connect exit_group fstat openat
+   read shutdown socket write
+seccomp profile repair allows:  close connect exit_group fstat
+   inotify_add_watch inotify_init1 newfstatat recvfrom recvmsg sendmsg
+   sendto setsockopt socket stat statx write
+seccomp profile passt allows:  accept accept4 bind clock_gettime close connect epoll_ctl epoll_pwait epoll_wait exit_group fallocate fcntl fsync ftruncate
+   getsockname getsockopt ioctl listen lseek openat read recvfrom recvmmsg recvmsg sendmmsg sendmsg sendto setsockopt shutdown socket timerfd_create
+   timerfd_gettime timerfd_settime write writev
+seccomp profile pasta allows:  accept accept4 bind clock_gettime clone close connect epoll_ctl epoll_pwait epoll_wait exit exit_group fallocate fcntl
+   fsync ftruncate getsockname getsockopt ioctl listen lseek openat pipe2 read recvfrom recvmmsg recvmsg rt_sigprocmask rt_sigreturn sendmmsg sendmsg
+   sendto setns setsockopt shutdown socket splice timerfd_create timerfd_gettime timerfd_settime waitid write writev
+seccomp profile vu allows:  accept accept4 bind clock_gettime close connect epoll_ctl epoll_pwait epoll_wait exit_group fallocate fcntl fsync ftruncate
+   getsockname getsockopt ioctl listen lseek mmap munmap openat read recvfrom recvmmsg recvmsg sendmmsg sendmsg sendto setsockopt shutdown socket
+   timerfd_create timerfd_gettime timerfd_settime write writev
+$ sudo make -s install prefix=/usr/local
+$ pasta --version
+pasta 2026_12_04.a39d958
+Copyright Red Hat
+GNU General Public License, version 2 or later
+  <https://www.gnu.org/licenses/old-licenses/gpl-2.0.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+
+
+==== 編譯並安裝 podman v6.2.1 ====
+$ make -j4 BUILDTAGS=seccomp systemd libsubid
+CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build \
+         \
+        -ldflags '-X go.podman.io/podman/v6/libpod/define.gitCommit=3471162efb28760529d852706c493c29245def6d -X go.podman.io/podman/v6/libpod/define.buildInfo=1797387606  -X go.podman.io/podman/v6/libpod/config._installPrefix=/usr/local -X go.podman.io/podman/v6/libpod/config._etcDir=/etc -X go.podman.io/podman/v6/pkg/systemd/quadlet._binDir=/usr/local/bin -X go.podman.io/image/v5/signature/internal/sequoia.sequoiaLibraryDir='""' -X go.podman.io/common/pkg/config.additionalHelperBinariesDir= ' \
+        -tags "seccomp systemd libsubid" \
+        -o bin/podman ./cmd/podman
+mkdir -p bin
+CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build \
+         \
+        -ldflags '-X go.podman.io/podman/v6/libpod/define.gitCommit=3471162efb28760529d852706c493c29245def6d -X go.podman.io/podman/v6/libpod/define.buildInfo=1797387606  -X go.podman.io/podman/v6/libpod/config._installPrefix=/usr/local -X go.podman.io/podman/v6/libpod/config._etcDir=/etc -X go.podman.io/podman/v6/pkg/systemd/quadlet._binDir=/usr/local/bin -X go.podman.io/image/v5/signature/internal/sequoia.sequoiaLibraryDir='""' -X go.podman.io/common/pkg/config.additionalHelperBinariesDir= ' \
+        -tags "seccomp systemd libsubid" \
+        -o bin/podman-testing ./cmd/podman-testing
+CGO_ENABLED=1 \
+        go build \
+         \
+        -o bin/rootlessport ./cmd/rootlessport
+CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build \
+         \
+        -ldflags '-X go.podman.io/podman/v6/libpod/define.gitCommit=3471162efb28760529d852706c493c29245def6d -X go.podman.io/podman/v6/libpod/define.buildInfo=1797387606  -X go.podman.io/podman/v6/libpod/config._installPrefix=/usr/local -X go.podman.io/podman/v6/libpod/config._etcDir=/etc -X go.podman.io/podman/v6/pkg/systemd/quadlet._binDir=/usr/local/bin -X go.podman.io/image/v5/signature/internal/sequoia.sequoiaLibraryDir='""' -X go.podman.io/common/pkg/config.additionalHelperBinariesDir= ' \
+        -tags "seccomp systemd libsubid" \
+        -o bin/quadlet ./cmd/quadlet
+hack/markdown-preprocess
+make -C test/tools build/go-md2man GOOS=linux GOARCH=amd64
+make[1]: Entering directory '/home/user/src/podman-upstream/podman/test/tools'
+go build -o build/go-md2man ./vendor/github.com/cpuguy83/go-md2man/v2
+make[1]: Leaving directory '/home/user/src/podman-upstream/podman/test/tools'
+mkdir -p docs/build/man
+( echo "% podman-rootless 7"; echo; sed -e '/logo.*\.png/d' <rootless.md ) >docs/source/markdown/podman-rootless.7.md.tmp.$ && \
+        mv docs/source/markdown/podman-rootless.7.md.tmp.$ docs/source/markdown/podman-rootless.7.md
+( echo "% podman-troubleshooting 7"; echo; sed -e '/logo.*\.png/d' <troubleshooting.md ) >docs/source/markdown/podman-troubleshooting.7.md.tmp.$ && \
+        mv docs/source/markdown/podman-troubleshooting.7.md.tmp.$ docs/source/markdown/podman-troubleshooting.7.md
+CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build \
+         \
+        -ldflags '-X go.podman.io/podman/v6/libpod/define.gitCommit=3471162efb28760529d852706c493c29245def6d -X go.podman.io/podman/v6/libpod/define.buildInfo=1797387613  -X go.podman.io/podman/v6/libpod/config._installPrefix=/usr/local -X go.podman.io/podman/v6/libpod/config._etcDir=/etc -X go.podman.io/podman/v6/pkg/systemd/quadlet._binDir=/usr/local/bin -X go.podman.io/image/v5/signature/internal/sequoia.sequoiaLibraryDir='""' -X go.podman.io/common/pkg/config.additionalHelperBinariesDir= ' \
+        -tags "remote exclude_graphdriver_btrfs containers_image_openpgp" \
+        -o bin/podman-remote ./cmd/podman
+test -z "" || chcon -t container_runtime_exec_t bin/podman
+if [ ! -f bin/podmansh ]; then ln -s podman bin/podmansh; fi
+$ sudo make install PREFIX=/usr/local
+install  -d -m 755 /usr/local/bin
+install  -m 755 bin/podman /usr/local/bin/podman
+ln -sf podman /usr/local/bin/podmansh
+test -z "" || chcon --verbose --reference=/usr/local/bin/podman bin/podman
+install  -d -m 755 /usr/local/libexec/podman
+install  -m 755 bin/rootlessport /usr/local/libexec/podman/rootlessport
+test -z "" || chcon --verbose --reference=/usr/local/libexec/podman/rootlessport bin/rootlessport
+install  -m 755 bin/quadlet /usr/local/libexec/podman/quadlet
+install  -d -m 755 /usr/local/lib/systemd/system-generators
+ln -sfr /usr/local/libexec/podman/quadlet /usr/local/lib/systemd/system-generators/podman-system-generator
+install  -d -m 755 /usr/local/lib/systemd/user-generators
+ln -sfr /usr/local/libexec/podman/quadlet /usr/local/lib/systemd/user-generators/podman-user-generator
+install  -m 755 -d /usr/local/lib/tmpfiles.d
+install  -m 644 contrib/tmpfile/podman.conf /usr/local/lib/tmpfiles.d/podman.conf
+install  -d -m 755 /usr/local/bin
+install  -m 755 bin/podman-remote \
+        /usr/local/bin/podman-remote
+test "linux" != "windows" || \
+        install -m 755 bin/win-sshproxy.exe /usr/local/bin
+test "linux" != "windows" || \
+        install -m 755 bin/gvproxy.exe /usr/local/bin
+test "linux" != "darwin" || \
+        install -m 755 bin/podman-mac-helper /usr/local/bin
+test -z "" || \
+        chcon --verbose --reference=/usr/local/bin/podman-remote \
+        bin/podman-remote
+install  -d -m 755 /usr/local/share/man/man1
+install  -d -m 755 /usr/local/share/man/man5
+install  -d -m 755 /usr/local/share/man/man7
+install  -m 644 docs/build/man/podman-artifact-add.1 docs/build/man/podman-artifact-extract.1 docs/build/man/podman-artifact-inspect.1 docs/build/man/podman-artifact-ls.1 docs/build/man/podman-artifact-pull.1 docs/build/man/podman-artifact-push.1 docs/build/man/podman-artifact-rm.1 docs/build/man/podman-artifact.1 docs/build/man/podman-attach.1 docs/build/man/podman-auto-update.1 docs/build/man/podman-build.1 docs/build/man/podman-commit.1 docs/build/man/podman-completion.1 docs/build/man/podman-compose.1 docs/build/man/podman-container-checkpoint.1 docs/build/man/podman-container-cleanup.1 docs/build/man/podman-container-clone.1 docs/build/man/podman-container-diff.1 docs/build/man/podman-container-exists.1 docs/build/man/podman-container-inspect.1 docs/build/man/podman-container-prune.1 docs/build/man/podman-container-restore.1 docs/build/man/podman-container-runlabel.1 docs/build/man/podman-container.1 docs/build/man/podman-cp.1 docs/build/man/podman-create.1 docs/build/man/podman-diff.1 docs/build/man/podman-events.1 docs/build/man/podman-exec.1 docs/build/man/podman-export.1 docs/build/man/podman-farm-build.1 docs/build/man/podman-farm-create.1 docs/build/man/podman-farm-list.1 docs/build/man/podman-farm-remove.1 docs/build/man/podman-farm-update.1 docs/build/man/podman-farm.1 docs/build/man/podman-generate-spec.1 docs/build/man/podman-generate-systemd.1 docs/build/man/podman-generate.1 docs/build/man/podman-healthcheck-run.1 docs/build/man/podman-healthcheck.1 docs/build/man/podman-history.1 docs/build/man/podman-image-diff.1 docs/build/man/podman-image-exists.1 docs/build/man/podman-image-inspect.1 docs/build/man/podman-image-mount.1 docs/build/man/podman-image-prune.1 docs/build/man/podman-image-scp.1 docs/build/man/podman-image-sign.1 docs/build/man/podman-image-tree.1 docs/build/man/podman-image-trust.1 docs/build/man/podman-image-unmount.1 docs/build/man/podman-image.1 docs/build/man/podman-images.1 docs/build/man/podman-import.1 docs/build/man/podman-info.1 docs/build/man/podman-init.1 docs/build/man/podman-inspect.1 docs/build/man/podman-kill.1 docs/build/man/podman-kube-apply.1 docs/build/man/podman-kube-down.1 docs/build/man/podman-kube-generate.1 docs/build/man/podman-kube-play.1 docs/build/man/podman-kube.1 docs/build/man/podman-load.1 docs/build/man/podman-login.1 docs/build/man/podman-logout.1 docs/build/man/podman-logs.1 docs/build/man/podman-machine-cp.1 docs/build/man/podman-machine-info.1 docs/build/man/podman-machine-init.1 docs/build/man/podman-machine-inspect.1 docs/build/man/podman-machine-list.1 docs/build/man/podman-machine-os-apply.1 docs/build/man/podman-machine-os-upgrade.1 docs/build/man/podman-machine-os.1 docs/build/man/podman-machine-reset.1 docs/build/man/podman-machine-restart.1 docs/build/man/podman-machine-rm.1 docs/build/man/podman-machine-set.1 docs/build/man/podman-machine-ssh.1 docs/build/man/podman-machine-start.1 docs/build/man/podman-machine-stop.1 docs/build/man/podman-machine.1 docs/build/man/podman-manifest-add.1 docs/build/man/podman-manifest-annotate.1 docs/build/man/podman-manifest-create.1 docs/build/man/podman-manifest-exists.1 docs/build/man/podman-manifest-inspect.1 docs/build/man/podman-manifest-push.1 docs/build/man/podman-manifest-remove.1 docs/build/man/podman-manifest-rm.1 docs/build/man/podman-manifest.1 docs/build/man/podman-mount.1 docs/build/man/podman-network-connect.1 docs/build/man/podman-network-create.1 docs/build/man/podman-network-disconnect.1 docs/build/man/podman-network-exists.1 docs/build/man/podman-network-inspect.1 docs/build/man/podman-network-ls.1 docs/build/man/podman-network-prune.1 docs/build/man/podman-network-reload.1 docs/build/man/podman-network-rm.1 docs/build/man/podman-network-update.1 docs/build/man/podman-network.1 docs/build/man/podman-pause.1 docs/build/man/podman-pod-clone.1 docs/build/man/podman-pod-create.1 docs/build/man/podman-pod-exists.1 docs/build/man/podman-pod-inspect.1 docs/build/man/podman-pod-kill.1 docs/build/man/podman-pod-logs.1 docs/build/man/podman-pod-pause.1 docs/build/man/podman-pod-prune.1 docs/build/man/podman-pod-ps.1 docs/build/man/podman-pod-restart.1 docs/build/man/podman-pod-rm.1 docs/build/man/podman-pod-start.1 docs/build/man/podman-pod-stats.1 docs/build/man/podman-pod-stop.1 docs/build/man/podman-pod-top.1 docs/build/man/podman-pod-unpause.1 docs/build/man/podman-pod.1 docs/build/man/podman-port.1 docs/build/man/podman-ps.1 docs/build/man/podman-pull.1 docs/build/man/podman-push.1 docs/build/man/podman-quadlet-install.1 docs/build/man/podman-quadlet-list.1 docs/build/man/podman-quadlet-print.1 docs/build/man/podman-quadlet-rm.1 docs/build/man/podman-quadlet.1 docs/build/man/podman-remote.1 docs/build/man/podman-rename.1 docs/build/man/podman-restart.1 docs/build/man/podman-rm.1 docs/build/man/podman-rmi.1 docs/build/man/podman-run.1 docs/build/man/podman-save.1 docs/build/man/podman-search.1 docs/build/man/podman-secret-create.1 docs/build/man/podman-secret-exists.1 docs/build/man/podman-secret-inspect.1 docs/build/man/podman-secret-ls.1 docs/build/man/podman-secret-rm.1 docs/build/man/podman-secret.1 docs/build/man/podman-start.1 docs/build/man/podman-stats.1 docs/build/man/podman-stop.1 docs/build/man/podman-system-check.1 docs/build/man/podman-system-connection-add.1 docs/build/man/podman-system-connection-default.1 docs/build/man/podman-system-connection-list.1 docs/build/man/podman-system-connection-remove.1 docs/build/man/podman-system-connection-rename.1 docs/build/man/podman-system-connection.1 docs/build/man/podman-system-df.1 docs/build/man/podman-system-hyperv-prep.1 docs/build/man/podman-system-migrate.1 docs/build/man/podman-system-prune.1 docs/build/man/podman-system-renumber.1 docs/build/man/podman-system-reset.1 docs/build/man/podman-system-service.1 docs/build/man/podman-system.1 docs/build/man/podman-tag.1 docs/build/man/podman-top.1 docs/build/man/podman-unmount.1 docs/build/man/podman-unpause.1 docs/build/man/podman-unshare.1 docs/build/man/podman-untag.1 docs/build/man/podman-update.1 docs/build/man/podman-version.1 docs/build/man/podman-volume-create.1 docs/build/man/podman-volume-exists.1 docs/build/man/podman-volume-export.1 docs/build/man/podman-volume-import.1 docs/build/man/podman-volume-inspect.1 docs/build/man/podman-volume-ls.1 docs/build/man/podman-volume-mount.1 docs/build/man/podman-volume-prune.1 docs/build/man/podman-volume-reload.1 docs/build/man/podman-volume-rename.1 docs/build/man/podman-volume-rm.1 docs/build/man/podman-volume-unmount.1 docs/build/man/podman-volume.1 docs/build/man/podman-wait.1 docs/build/man/podman.1 docs/build/man/podmansh.1 /usr/local/share/man/man1
+install  -m 644 docs/source/markdown/links/*1 /usr/local/share/man/man1
+install  -m 644 docs/build/man/podman-build.unit.5 docs/build/man/podman-container.unit.5 docs/build/man/podman-image.unit.5 docs/build/man/podman-kube.unit.5 docs/build/man/podman-network.unit.5 docs/build/man/podman-pod.unit.5 docs/build/man/podman-systemd.unit.5 docs/build/man/podman-volume.unit.5 /usr/local/share/man/man5
+install  -m 644 docs/source/markdown/links/*5 /usr/local/share/man/man5
+install  -m 644 docs/build/man/podman-quadlet-basic-usage.7 docs/build/man/podman-rootless.7 docs/build/man/podman-troubleshooting.7 /usr/local/share/man/man7
+sed -e 's;@@PODMAN@@;/usr/local/bin/podman;g' contrib/systemd/system/podman-auto-update.service.in >contrib/systemd/system/podman-auto-update.service.tmp.$ \
+        && mv -f contrib/systemd/system/podman-auto-update.service.tmp.$ contrib/systemd/system/podman-auto-update.service
+sed -e 's;@@PODMAN@@;/usr/local/bin/podman;g' contrib/systemd/system/podman.service.in >contrib/systemd/system/podman.service.tmp.$ \
+        && mv -f contrib/systemd/system/podman.service.tmp.$ contrib/systemd/system/podman.service
+sed -e 's;@@PODMAN@@;/usr/local/bin/podman;g' contrib/systemd/system/podman-restart.service.in >contrib/systemd/system/podman-restart.service.tmp.$ \
+        && mv -f contrib/systemd/system/podman-restart.service.tmp.$ contrib/systemd/system/podman-restart.service
+sed -e 's;@@PODMAN@@;/usr/local/bin/podman;g' contrib/systemd/system/podman-kube@.service.in >contrib/systemd/system/podman-kube@.service.tmp.$ \
+        && mv -f contrib/systemd/system/podman-kube@.service.tmp.$ contrib/systemd/system/podman-kube@.service
+sed -e 's;@@PODMAN@@;/usr/local/bin/podman;g' contrib/systemd/system/podman-clean-transient.service.in >contrib/systemd/system/podman-clean-transient.service.tmp.$ \
+        && mv -f contrib/systemd/system/podman-clean-transient.service.tmp.$ contrib/systemd/system/podman-clean-transient.service
+install  -m 755 -d /usr/local/lib/systemd/system  /usr/local/lib/systemd/user
+for unit in contrib/systemd/system/podman-auto-update.service contrib/systemd/system/podman.service contrib/systemd/system/podman-restart.service contrib/systemd/system/podman-kube@.service contrib/systemd/system/podman-clean-transient.service \
+                        contrib/systemd/system/podman-auto-update.timer \
+                        contrib/systemd/system/podman.socket; do \
+        install  -m 644 $unit /usr/local/lib/systemd/user/$(basename $unit); \
+        install  -m 644 $unit /usr/local/lib/systemd/system/$(basename $unit); \
+done
+# HACK; as rootless this unit will not work due the requires on a non existing target
+# as the user session does not see system units. We could define two different units
+# but this seems much more complicated then this small fixup here.
+# https://github.com/containers/podman/issues/23790
+sed -i '/Requires=/d' /usr/local/lib/systemd/user/podman-clean-transient.service
+sed -i '/After=/d' /usr/local/lib/systemd/user/podman-clean-transient.service
+# Important this unit should only be installed for the user session and is thus not added to the loop above.
+install  -m 644 contrib/systemd/user/podman-user-wait-network-online.service \
+        /usr/local/lib/systemd/user/podman-user-wait-network-online.service
+rm -f contrib/systemd/system/podman-auto-update.service contrib/systemd/system/podman.service contrib/systemd/system/podman-restart.service contrib/systemd/system/podman-kube@.service contrib/systemd/system/podman-clean-transient.service
+$ podman --version
+podman version 6.2.1
+
+==== 安裝 netavark v2.1.0 與 aardvark-dns v2.1.0（GitHub 官方執行檔） ====
+$ sudo mkdir -p /usr/local/libexec/podman
+$ curl -fsSLo /tmp/tmp.8n3AeDJQlL/netavark.gz https://github.com/containers/netavark/releases/download/v2.1.0/netavark.gz
+$ curl -fsSLo /tmp/tmp.8n3AeDJQlL/sha256sum https://github.com/containers/netavark/releases/download/v2.1.0/sha256sum
+$ cd /tmp/tmp.8n3AeDJQlL && sha256sum -c --ignore-missing sha256sum
+netavark.gz: OK
+$ gunzip /tmp/tmp.8n3AeDJQlL/netavark.gz
+$ sudo install -m 755 /tmp/tmp.8n3AeDJQlL/netavark /usr/local/libexec/podman/netavark
+$ /usr/local/libexec/podman/netavark --version
+netavark 2.1.0
+$ curl -fsSLo /tmp/tmp.06OPHmxMRj/aardvark-dns.gz https://github.com/containers/aardvark-dns/releases/download/v2.1.0/aardvark-dns.gz
+$ curl -fsSLo /tmp/tmp.06OPHmxMRj/sha256sum https://github.com/containers/aardvark-dns/releases/download/v2.1.0/sha256sum
+$ cd /tmp/tmp.06OPHmxMRj && sha256sum -c --ignore-missing sha256sum
+aardvark-dns.gz: OK
+$ gunzip /tmp/tmp.06OPHmxMRj/aardvark-dns.gz
+$ sudo install -m 755 /tmp/tmp.06OPHmxMRj/aardvark-dns /usr/local/libexec/podman/aardvark-dns
+$ /usr/local/libexec/podman/aardvark-dns --version
+aardvark-dns 2.1.0
+
+==== 寫入 /etc/containers 設定 ====
+$ sudo mkdir -p /etc/containers
+$ sudo tee /etc/containers/containers.conf >/dev/null <<'EOF'
+[containers]
+# 讓 rootless container 不需要 NET_RAW 也能 ping
+default_sysctls = ["net.ipv4.ping_group_range=0 0"]
+
+[engine]
+conmon_path = ["/usr/local/bin/conmon"]
+runtime = "crun"
+
+[engine.runtimes]
+crun = ["/usr/local/bin/crun"]
+EOF
+$ sudo tee /etc/containers/policy.json >/dev/null <<'EOF'
+{"default": [{"type": "insecureAcceptAnything"}]}
+EOF
+$ sudo tee /etc/containers/registries.conf >/dev/null <<'EOF'
+unqualified-search-registries = ["docker.io"]
+EOF
+$ grep -H "" /etc/containers/containers.conf /etc/containers/policy.json /etc/containers/registries.conf
+/etc/containers/containers.conf:[containers]
+/etc/containers/containers.conf:# 讓 rootless container 不需要 NET_RAW 也能 ping
+/etc/containers/containers.conf:default_sysctls = ["net.ipv4.ping_group_range=0 0"]
+/etc/containers/containers.conf:
+/etc/containers/containers.conf:[engine]
+/etc/containers/containers.conf:conmon_path = ["/usr/local/bin/conmon"]
+/etc/containers/containers.conf:runtime = "crun"
+/etc/containers/containers.conf:
+/etc/containers/containers.conf:[engine.runtimes]
+/etc/containers/containers.conf:crun = ["/usr/local/bin/crun"]
+/etc/containers/policy.json:{"default": [{"type": "insecureAcceptAnything"}]}
+/etc/containers/registries.conf:unqualified-search-registries = ["docker.io"]
+
+==== AppArmor：允許 /usr/local/bin/podman 建立 user namespace（rootless 必要） ====
+$ sysctl kernel.apparmor_restrict_unprivileged_userns
+kernel.apparmor_restrict_unprivileged_userns = 1
+$ sudo tee /etc/apparmor.d/usr.local.bin.podman >/dev/null <<'EOF'
+abi <abi/4.0>,
+include <tunables/global>
+
+profile podman-local /usr/local/bin/podman flags=(unconfined) {
+  userns,
+  include if exists <local/usr.local.bin.podman>
+}
+EOF
+$ sudo apparmor_parser -r /etc/apparmor.d/usr.local.bin.podman
+
+==== systemd tmpfiles ====
+$ sudo systemd-tmpfiles --create /usr/local/lib/tmpfiles.d/podman.conf
+
+==== 安裝結果 ====
+$ for b in podman crun conmon pasta; do printf "%-8s %-28s %s\n" $b "$(command -v $b)" "$($b --version 2>&1 | grep -m1 -iE "version|pasta|[0-9]")"; done
+podman   /usr/local/bin/podman        podman version 6.2.1
+crun     /usr/local/bin/crun          crun version 1.31
+conmon   /usr/local/bin/conmon        conmon version 2.2.1
+pasta    /usr/local/bin/pasta         pasta 2026_12_04.a39d958
+$ for b in netavark aardvark-dns; do printf "%-13s %s\n" $b "$(/usr/local/libexec/podman/$b --version)"; done
+netavark      netavark 2.1.0
+aardvark-dns  aardvark-dns 2.1.0

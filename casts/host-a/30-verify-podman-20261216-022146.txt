@@ -1,0 +1,40 @@
+
+==== 步驟 3：驗證新版 Podman ====
+$ echo "host=$(hostname)  user=$(id -un)  date=$(date -Is)"; . /etc/os-release; echo "os=${PRETTY_NAME}  kernel=$(uname -r)"
+host=host-a.example.com  user=user  date=2026-12-16T02:21:46+00:00
+os=Ubuntu 24.04.5 LTS  kernel=6.8.0-155-generic
+
+==== rootless：版本與元件路徑 ====
+$ podman info --format 'podman={{.Version.Version}}
+runtime={{.Host.OCIRuntime.Path}}
+conmon={{.Host.Conmon.Path}} ({{.Host.Conmon.Version}})
+network={{.Host.NetworkBackend}} {{.Host.NetworkBackendInfo.Path}} ({{.Host.NetworkBackendInfo.Version}})
+pasta={{.Host.Pasta.Executable}}
+rootless={{.Host.Security.Rootless}}'
+podman=6.2.1
+runtime=/usr/local/bin/crun
+conmon=/usr/local/bin/conmon (conmon version 2.2.1, commit: c8cc2c4db27531bd4e084ce7857f73cd21ee639d)
+network=netavark /usr/local/libexec/podman/netavark (netavark 2.1.0)
+pasta=/usr/local/bin/pasta
+rootless=true
+
+==== rootless：bridge 網路 + aardvark-dns 名稱解析 + ping ====
+$ podman network create vfy-net
+vfy-net
+$ podman run -d --name vfy-srv --network vfy-net docker.io/library/alpine:latest sleep 120
+704124c8e3ba82424568be047d88a01d985f8850b997fba89e3d3bc52b677481
+$ podman run --rm --network vfy-net docker.io/library/alpine:latest ping -c 3 vfy-srv
+PING vfy-srv (10.89.0.2): 56 data bytes
+64 bytes from 10.89.0.2: seq=0 ttl=42 time=0.025 ms
+64 bytes from 10.89.0.2: seq=1 ttl=42 time=0.047 ms
+64 bytes from 10.89.0.2: seq=2 ttl=42 time=0.048 ms
+
+--- vfy-srv ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.025/0.040/0.048 ms
+
+==== rootless：pasta 網路 ====
+$ sudo podman run --rm --network pasta docker.io/library/alpine:latest sh -c 'wget -q -O /dev/null http://example.com && echo pasta 對外連線 OK'
+Error: invalid config provided: pasta networking is only supported for rootless mode or when inside a nested userns
+
+!! 失敗（exit 125）：bash -c "$1"
