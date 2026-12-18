@@ -1,0 +1,19 @@
+# 觀察用 image：在測量時看 CPU、softirq、行程和 kernel 熱點。版本固定在 host-setup/versions.env。
+# perf 必須和主機 kernel 相符，所以每台主機用自己的 KERNEL_RELEASE 各自 build。
+# 執行方式：sudo podman run --privileged --pid=host --network=host -v /sys/kernel:/sys/kernel ...
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG KERNEL_RELEASE
+ARG FLAMEGRAPH_COMMIT
+RUN test -n "${KERNEL_RELEASE}" \
+ && apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      sysstat linux-tools-common "linux-tools-${KERNEL_RELEASE}" bpftrace \
+      iproute2 ethtool nftables procps iputils-ping git perl ca-certificates \
+ && git clone https://github.com/brendangregg/FlameGraph.git /opt/FlameGraph \
+ && git -C /opt/FlameGraph checkout "${FLAMEGRAPH_COMMIT}" \
+ && rm -rf /opt/FlameGraph/.git /var/lib/apt/lists/*
+ENV PATH=/opt/FlameGraph:${PATH}
+LABEL org.opencontainers.image.title="pnb-observer" \
+      pnb.kernel="${KERNEL_RELEASE}" \
+      pnb.flamegraph.commit="${FLAMEGRAPH_COMMIT}"

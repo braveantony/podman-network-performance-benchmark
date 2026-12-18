@@ -2,7 +2,8 @@
 # 把內部主機名稱、IP、帳號換成公開用代稱。
 # 對照表在 host-setup/sanitize.local（不進 git），格式：真實值<TAB>代稱，一行一組。
 #
-#   sanitize.sh casts   把 casts-raw/<主機>/ 的錄影轉成 casts/<代稱>/ 的遮蔽版（已存在的不覆蓋）
+#   sanitize.sh publish 把 casts-raw/ 和 results-raw/ 底下的文字檔轉成 casts/、results/ 的遮蔽版
+#                       （路徑也會遮蔽；已存在的不覆蓋；二進位檔不公開）
 #   sanitize.sh check   檢查 git 追蹤和暫存的檔案裡還有沒有真實值，有就回傳 1
 #   sanitize.sh tree    就地遮蔽目前目錄下的所有檔案和路徑（給 git filter-branch 用）
 set -Eeuo pipefail
@@ -25,16 +26,19 @@ sanitize_stream() {
 real_values() { awk -F'\t' '!/^#/ && NF==2 {print $1}' "${SANITIZE_MAP}"; }
 
 case "${1:-}" in
-  casts)
+  publish)
     root="$(cd "${dir}/.." && pwd)"
-    shopt -s nullglob
-    for src in "${root}"/casts-raw/*/*.{cast,txt}; do
-      rel="${src#"${root}/casts-raw/"}"
-      dst="${root}/casts/$(sanitize_stream <<<"${rel}")"
-      [[ -e "${dst}" ]] && continue
-      mkdir -p "$(dirname "${dst}")"
-      sanitize_stream <"${src}" >"${dst}"
-      echo "遮蔽版：${dst#"${root}/"}"
+    for kind in casts results; do
+      [[ -d "${root}/${kind}-raw" ]] || continue
+      find "${root}/${kind}-raw" -mindepth 2 -type f -print0 | sort -z | while IFS= read -r -d '' src; do
+        rel="${src#"${root}/${kind}-raw/"}"
+        dst="${root}/${kind}/$(sanitize_stream <<<"${rel}")"
+        if [[ -e "${dst}" ]]; then continue; fi
+        if ! grep -qI . "${src}"; then echo "略過二進位檔：${kind}-raw/${rel}" >&2; continue; fi
+        mkdir -p "$(dirname "${dst}")"
+        sanitize_stream <"${src}" >"${dst}"
+        echo "遮蔽版：${dst#"${root}/"}"
+      done
     done
     ;;
   check)

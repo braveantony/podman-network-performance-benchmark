@@ -26,6 +26,7 @@
 - Ubuntu 的 Podman 相關套件已全部 purge，新版都在 `/usr/local`。
 - `containers.conf` 設定了 `ping_group_range=0 0`，讓 rootless container 不需 NET_RAW 也能 ping。
 - 規則：**所有量測工具都在 podman container 裡執行**，主機上不安裝量測工具。
+- 兩台的實體網卡 MTU 都是 **9000**（2026-12-18 由 P0 的 env.json 確認），每個 NIC 只有 1 組 queue。
 
 ## 3. 測試矩陣
 
@@ -142,6 +143,13 @@
 | P9 分析與報告 | 統計、圖表、結論 | 第 8 節的產出都完成 |
 | P10 文件網站 | 用 anthropics/knowledge-work-plugins 的 documentation skills 搭配 Docusaurus 發佈到 GitHub Pages | 網站上線 |
 
+**進度（2026-12-18）**
+- P0 完成：`host-setup/40-preflight.sh` 把 virtio 網卡中斷固定到 CPU 0（重開機後要重跑），取樣 `%steal`，產生 `results/env/<host>/env-*.json`。兩台都合格，`%steal` 為 0。
+- P1 完成：`host-setup/50-build-images.sh`。`localhost/pnb-bench:3` 在兩台、rootful 和 rootless 的 image ID 都是 `500254d4b1d5…`；observer 依 kernel 各自 build（`pnb-observer:3-<kernel>`）。
+  - netperf 從原始碼編譯（`--enable-demo --enable-histogram --enable-burst`），P50／P99 延遲有值。
+  - Ubuntu 的 flent 2.1.1 在 Python 3.12 無法執行，改用 PyPI 的 flent 2.3.0。
+  - Podman 預設不給 NET_RAW，所以拿掉 ping 的檔案 capability，改用 ICMP datagram socket；fping 5.1 在這個模式下收不到回應，所以不安裝，flent 會改用 ping。
+
 所有在 VM 上執行的步驟都寫成腳本，並用 `host-setup/record.sh` 這類 asciinema 包裝錄影，產出帶時間戳記的 `.cast` 和 `.txt`。
 
 **時間估算**：P4 約 1 小時；P5 約 2 小時；P6 視異常數量而定，約 2–4 小時；P7 約 8 小時（分兩次）；P8 約 4 小時。量測合計約 17–19 小時，可以放在背景或夜間執行。
@@ -171,6 +179,7 @@
 - **單機與跨主機的意義不同**：單機測的是 namespace 和轉發的成本；跨主機只和跨主機的 `host` 基準比較。
 - **只有 4 vCPU**：並行最多 4 條，無法像 Cilium 那樣測 32 條。
 - **兩台 kernel 版本不同**（6.8.0-155 和 6.8.0-136）：跨主機時只有 server 端在變，影響有限，但要記錄。
+- **MTU 不一致**：`x-host` 走 MTU 9000 的實體網卡，`x-bridge` 預設是 MTU 1500，跨主機的差距會混入 MTU 的影響。需要時加一組 MTU 9000 的 `x-bridge-j` 來拆開。
 - **觀察工具本身的開銷**：perf record 只在 P6 深入分析時使用，正式測量（P7）只開低開銷的 mpstat 和 pidstat。
 
 ## 11. 參考資料
@@ -184,3 +193,4 @@
 
 - [ ] 在 Proxmox 上幫兩台 VM 設定 vCPU pinning，並確認測試期間沒有其他重負載 VM（需要使用者處理）
 - [ ] 要不要做兩次開機的跨開機測量（會讓 P7 多花一倍時間）
+- [ ] 跨主機要不要加 MTU 9000 的 `x-bridge-j`（見第 10 節「MTU 不一致」）

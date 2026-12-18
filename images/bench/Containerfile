@@ -1,0 +1,40 @@
+# 量測用 image：產生負載和量測延遲的工具。版本固定在 host-setup/versions.env。
+ARG BASE_IMAGE
+
+# netperf 從原始碼編譯：
+#   --enable-demo       Flent 需要 netperf 的 demo 模式（定時輸出中間結果）
+#   --enable-histogram  omni 輸出 P50／P90／P99 延遲需要
+#   --enable-burst      TCP_RR 的 -b（同一條連線上多筆並行交易）
+FROM ${BASE_IMAGE} AS netperf
+ARG NETPERF_COMMIT
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates git build-essential autoconf automake texinfo \
+ && rm -rf /var/lib/apt/lists/*
+RUN git clone https://github.com/HewlettPackard/netperf.git /src \
+ && cd /src \
+ && git checkout "${NETPERF_COMMIT}" \
+ && ./autogen.sh \
+ && ./configure --prefix=/usr/local --enable-demo --enable-histogram --enable-burst CFLAGS="-O2 -fcommon" \
+ && make -j"$(nproc)" \
+ && make install
+
+FROM ${BASE_IMAGE}
+ARG NETPERF_COMMIT
+ARG FLENT_VERSION
+# ping 帶 cap_net_raw 檔案 capability，但 Podman 預設不給 container NET_RAW，程式會直接無法執行。
+# 拿掉 capability 後改用 ICMP datagram socket（主機已設定 ping_group_range）。
+# 不裝 fping：5.1 版在 datagram socket 模式收不到回應；flent 找不到 fping 時會改用 ping。
+# Ubuntu 的 flent 2.1.1 用到 Python 3.12 已移除的 distutils，改用 PyPI 版裝在 venv。
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      iperf3 sockperf irtt iputils-ping iproute2 procps python3 python3-venv libcap2-bin \
+ && setcap -r /usr/bin/ping \
+ && python3 -m venv /opt/flent \
+ && /opt/flent/bin/pip install --no-cache-dir "flent==${FLENT_VERSION}" \
+ && ln -s /opt/flent/bin/flent /usr/local/bin/flent \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=netperf /usr/local/bin/netperf /usr/local/bin/netserver /usr/local/bin/
+COPY super_netperf /usr/local/bin/super_netperf
+LABEL org.opencontainers.image.title="pnb-bench" \
+      pnb.netperf.commit="${NETPERF_COMMIT}" \
+      pnb.flent.version="${FLENT_VERSION}"
