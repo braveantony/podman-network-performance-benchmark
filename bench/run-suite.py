@@ -4,7 +4,7 @@
   bench/run-suite.py --run <run-id> --phase <階段> [--reps N] [--duration 秒] [--dry-run]
 
 - 每一輪（rep）都把順序打亂，避免時間漂移只影響某些情境；亂數種子由 run-id 決定，可以重現。
-- 作廢或失敗的結果改名保留（.void1、.fail1…），最多重測 2 次。
+- 作廢或失敗的結果改名保留（.void1、.fail1…），最多重測 4 次。
 """
 import argparse
 import json
@@ -38,6 +38,11 @@ SWEEP = (
 KEY = [t("tcp_stream", 1, 16384), t("iperf_tcp"), t("tcp_rr", 1, 1), t("sockperf", size=64, rate=10000)]
 # 轉送程式放哪裡：只用 CPU 0、CPU 0 和 3、不限制
 FWD = [{**c, "fwd": f} for f in ("0", "0,3", "0-3") for c in (KEY[0], KEY[2], KEY[3])]
+# 正式測量：同樣的負載，經過轉送程式的情境再加測「不限制 CPU」
+FORMAL = [t("tcp_stream", 1, 131072), t("tcp_stream", 1, 16384), t("tcp_stream", 1, 1024),
+          t("tcp_rr", 1, 1), t("tcp_crr", 1, 1),
+          t("iperf_tcp", rate=3), t("sockperf", size=64, rate=50000), t("rrul")]
+FORMAL += [{**c, "fwd": "0-3"} for c in FORMAL]
 PHASES = {   # 階段: (情境, 測項, 預設重複次數, 預設秒數)
     "p4": ([("host", "rootful"), ("bridge-j", "rootful"), ("x-host", "rootful")], KEY, 10, 10),
     "p4-fwd": ([("pasta", "rootless"), ("x-pasta", "rootless"), ("x-bridge", "rootless")], FWD, 5, 10),
@@ -46,8 +51,17 @@ PHASES = {   # 階段: (情境, 測項, 預設重複次數, 預設秒數)
     "p4-cross": ([("x-host", "rootful")], KEY + [t("tcp_stream", 1, 131072)], 10, 10),
     "p4-fwd-cross": ([("x-pasta", "rootless"), ("x-bridge", "rootless")], FWD, 5, 10),
     "p5": (LOCAL, SWEEP, 3, 10),
+    # P6 改了量法（速度和 cycles 分開量），重驗 P4 的雜訊底線和 netperf 對照 iperf3
+    "p4-recheck": ([("host", "rootful"), ("bridge-j", "rootful")], [t("tcp_stream", 1, 131072), t("iperf_tcp"), t("tcp_rr", 1, 1), t("sockperf", size=64, rate=50000)], 10, 10),
+    "p7": (LOCAL, FORMAL, 5, 30),   # 兩次開機各跑一輪，合計 10 次
+    "p7-smoke": ([("host", "rootful"), ("host", "rootless"), ("pasta", "rootless")], [t("tcp_rr", 1, 1)], 1, 3),   # 確認 service 能測量
     "p8-coarse": (CROSS, SWEEP, 3, 10),
 }
+
+
+def has_forwarder(s, m):
+    """流量會經過 pasta 或 rootlessport 的情境。"""
+    return s in ("pasta", "x-pasta") or (m == "rootless" and s.startswith("x-bridge"))
 
 
 def case_id(s, m, c, rep):
@@ -71,7 +85,8 @@ def run_case(args, s, m, c, rep):
            "--fwd-cpus", c["fwd"]]
     if c["size"]:
         cmd += ["--size", str(c["size"])]
-    for attempt in range(3):
+    attempt = 0
+    while attempt < 5:
         if (d / "summary.json").exists():
             if json.loads((d / "summary.json").read_text())["valid"]:
                 return "ok"
@@ -79,11 +94,16 @@ def run_case(args, s, m, c, rep):
         elif d.exists():
             set_aside(d, "fail")
         try:
-            p = subprocess.run(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=args.duration + 120)
+            p = subprocess.run(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=args.duration + 180)
             out, rc = (p.stdout + p.stderr).strip(), p.returncode
         except subprocess.TimeoutExpired:
             out, rc = "逾時", 124
-        print(f"  [{attempt + 1}] rc={rc} {out[-400:]}", flush=True)
+        if rc == 75:   # 另一個測試正在執行：等它結束，不算一次嘗試
+            print("  等待另一個測試結束", flush=True)
+            time.sleep(30)
+            continue
+        attempt += 1
+        print(f"  [{attempt}] rc={rc} {out[-400:]}", flush=True)
         if rc == 0:
             return "ok"
     return "void" if rc == 3 else "fail"
@@ -103,7 +123,7 @@ def main():
     rng = random.Random(args.run)
     todo = []
     for rep in range(1, args.reps + 1):
-        batch = [(s, m, c, rep) for s, m in cells for c in tests]
+        batch = [(s, m, c, rep) for s, m in cells for c in tests if c["fwd"] == "0" or has_forwarder(s, m)]
         rng.shuffle(batch)
         todo += batch
     print(f"{args.phase}：{len(todo)} 次測試，每次 {args.duration} 秒", flush=True)

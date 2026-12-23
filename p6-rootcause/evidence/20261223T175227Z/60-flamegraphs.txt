@@ -1,0 +1,62 @@
+# evidence: p6-rootcause/60-flamegraphs.sh host=local user=user run=20261223T175227Z attempt=1 converted=2026-12-23T18:45:53Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p6-rootcause/evidence/20261223T175227Z
+# 火焰圖：CPU 時間花在哪裡
+bench/flame.sh "results/${RUN_ID:-manual}-p6-flame" host rootful TCP_RR </dev/null
+== host_rootful_tcp_rr：34754996488 cycles，各程式占比
+  ksoftirqd/0 0.0%
+  netperf 38.3%
+  netserver 37.9%
+  swapper 23.9%
+bench/flame.sh "results/${RUN_ID:-manual}-p6-flame" host rootless TCP_RR </dev/null
+== host_rootless_tcp_rr：36265946999 cycles，各程式占比
+  netperf 36.7%
+  netserver 36.0%
+  swapper 27.3%
+bench/flame.sh "results/${RUN_ID:-manual}-p6-flame" bridge-j rootful TCP_RR </dev/null
+== bridge-j_rootful_tcp_rr：34413651699 cycles，各程式占比
+  ksoftirqd/0 0.0%
+  netperf 38.5%
+  netserver 37.5%
+  swapper 24.0%
+bench/flame.sh "results/${RUN_ID:-manual}-p6-flame" macvlan rootful TCP_RR </dev/null
+== macvlan_rootful_tcp_rr：34180158583 cycles，各程式占比
+  ksoftirqd/0 0.0%
+  netperf 36.9%
+  netserver 37.2%
+  swapper 25.9%
+bench/flame.sh "results/${RUN_ID:-manual}-p6-flame" pasta rootless TCP_RR </dev/null
+== pasta_rootless_tcp_rr：49290184950 cycles，各程式占比
+  netperf 7.6%
+  netserver 7.9%
+  pasta 74.5%
+  swapper 9.9%
+bench/flame.sh "results/${RUN_ID:-manual}-p6-flame" host rootful TCP_STREAM </dev/null
+== host_rootful_tcp_stream：66644891604 cycles，各程式占比
+  netperf 58.2%
+  netserver 33.5%
+  swapper 8.3%
+bench/flame.sh "results/${RUN_ID:-manual}-p6-flame" host rootless TCP_STREAM </dev/null
+== host_rootless_tcp_stream：68401464577 cycles，各程式占比
+  ksoftirqd/0 0.0%
+  netperf 56.5%
+  netserver 33.3%
+  swapper 10.2%
+bench/flame.sh "results/${RUN_ID:-manual}-p6-flame" bridge-j rootful TCP_STREAM </dev/null
+== bridge-j_rootful_tcp_stream：68891030815 cycles，各程式占比
+  netperf 57.3%
+  netserver 35.5%
+  swapper 7.2%
+bench/flame.sh "results/${RUN_ID:-manual}-p6-flame" macvlan rootful TCP_STREAM </dev/null
+== macvlan_rootful_tcp_stream：68569452885 cycles，各程式占比
+  netperf 57.1%
+  netserver 34.9%
+  swapper 8.0%
+bench/flame.sh "results/${RUN_ID:-manual}-p6-flame" pasta rootless TCP_STREAM </dev/null
+== pasta_rootless_tcp_stream：1723657173 cycles，各程式占比
+  netperf 26.5%
+  netserver 10.0%
+  pasta 54.4%
+  swapper 9.1%
+
+: __STEP_COMPLETE__
+exit=0

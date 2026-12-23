@@ -15,6 +15,9 @@
 # 其他選項：--rep <第幾次>  --duration <秒，預設 10>  --warmup <秒，預設 3>
 #           --fwd-cpus <rootless 轉送程式可用的 CPU，預設 0，例如 0,3 或 0-3>
 #
+# 每組跑兩次負載：第一次量速度和延遲，只開 mpstat、pidstat；第二次 COST_SEC 秒才開 perf 量 cycles。
+# perf 每秒取樣會讓單機 TCP_RR 慢 30%、大訊息頻寬少 14%（P6），不能和速度一起量。
+#
 # 輸出：results-raw/<run-id>/raw/<case-id>/；同一組已經存在就拒絕執行，不覆蓋。
 # 結束碼：0 有效；3 測量完成但不符品質條件（例如 %steal 太高），要重測；其他為失敗。
 set -Eeuo pipefail
@@ -27,7 +30,7 @@ if [[ -z ${PNB_LOCKED:-} ]]; then
   exit "${rc}"
 fi
 cd "$(dirname "$0")/.."
-SERVER_CPU=1; CLIENT_CPU=2; OBSERVER_CPU=3; IRQ_CPU=0
+SERVER_CPU=1; CLIENT_CPU=2; OBSERVER_CPU=3; IRQ_CPU=0; COST_SEC=8
 source bench/scenarios.sh
 
 run="" scenario="" mode="" test="" streams=1 size="" rate=0 rep=1 duration=10 warmup=3 fwd_cpus=${IRQ_CPU}
@@ -36,10 +39,10 @@ while (($#)); do
     --run | --scenario | --mode | --test | --streams | --size | --rate | --rep | --duration | --warmup)
       printf -v "${1#--}" %s "${2:?$1 需要值}"; shift 2 ;;
     --fwd-cpus) fwd_cpus="${2:?$1 需要值}"; shift 2 ;;
-    *) sed -n '2,21p' "$0" >&2; exit 2 ;;
+    *) sed -n '2,24p' "$0" >&2; exit 2 ;;
   esac
 done
-[[ ${run} && ${scenario} && ${mode} && ${test} ]] || { sed -n '2,21p' "$0" >&2; exit 2; }
+[[ ${run} && ${scenario} && ${mode} && ${test} ]] || { sed -n '2,24p' "$0" >&2; exit 2; }
 [[ -n $(network_of "${scenario}") ]] || { echo "沒有這個情境：${scenario}" >&2; exit 2; }
 ((duration >= 3)) || { echo "--duration 至少 3 秒（頭尾各 1 秒不計入 CPU）" >&2; exit 2; }
 supported "${scenario}" "${mode}" || { echo "${scenario} 不支援 ${mode}" >&2; exit 2; }
@@ -104,11 +107,12 @@ load() { # load <秒數>：在 client 執行一次負載，輸出到 stdout
         _ "${streams}" "${target}" "${CTRL_PORT}" "${DATA_PORT}" "${test^^}" "${sec}" "${net_opts}" "${keys}" ;;
     iperf3)
       local args=(-c "${target}" -4 -t "${sec}" -J)
-      if [[ ${test} == iperf_udp ]]; then args+=(-u -l 1400 -b "${rate}G"); elif [[ ${rate} != 0 ]]; then args+=(-b "${rate}G"); fi
+      if [[ ${test} == iperf_udp ]]; then args+=(-u -l 1400 -b "${rate}G"); elif [[ ${rate} != 0 ]]; then args+=(--fq-rate "${rate}G"); fi   # TCP 由 kernel 限速；用 -b 的話 client 會空轉
       if [[ ${rate} == 0 && ${test} == iperf_udp ]]; then args+=(-b 0); fi
       client_exec "${scenario}" "${mode}" taskset -c "${CLIENT_CPU}" iperf3 "${args[@]}" ;;
     sockperf)
-      client_exec "${scenario}" "${mode}" taskset -c "${CLIENT_CPU}" \
+      # 收和送是兩個 thread，共用一顆 CPU 會互相等待，P99.9 多出約 1 ms（P6），所以多給一顆
+      client_exec "${scenario}" "${mode}" taskset -c "${CLIENT_CPU},${OBSERVER_CPU}" \
         sockperf under-load -i "${target}" -p 11111 --mps "${rate}" --msg-size "${size}" --reply-every 10 -t "${sec}" ;;
     flent)
       # 用內建的 rrul，只去掉 ICMP：host 網路的 container 沒有 ping 權限，而且經過 port 轉發時回 ping 的是主機不是 server
@@ -142,17 +146,19 @@ observe=${duration}
 if [[ ${tool} == flent ]]; then observe=$((duration + 10)); fi
 if [[ ${tool} == sockperf ]]; then observe=$((duration + 2)); fi   # sockperf 送訊息前有 2 秒內建暖機
 OBS="localhost/pnb-observer:${BENCH_IMAGE_VERSION}"
+# sockperf 的 client 也用 CPU 3，觀察工具每秒醒來會拉高 P99.9（35 -> 900 µs），所以只在頭尾各取一次
+interval=1 count=${observe}
+if [[ ${tool} == sockperf ]]; then interval=${observe} count=1; fi
 sudo podman run --rm --name pnb-observer --privileged --pid=host --network=host --cpuset-cpus "${OBSERVER_CPU}" \
   -v "${out}:/out" "${OBS}-$(uname -r)" bash -c '
     touch /out/observer.ready
-    LC_ALL=C mpstat -P ALL -o JSON 1 "$1" >/out/mpstat.json &
-    LC_ALL=C pidstat -u -w -h 1 "$1" >/out/pidstat.txt &
-    perf stat -a -x, -I 1000 -e cycles,instructions -o /out/perf-stat.csv sleep "$1" &
-    wait' _ "${observe}" </dev/null >"${out}/observer.log" 2>&1 &
+    LC_ALL=C mpstat -P ALL -o JSON "$1" "$2" >/out/mpstat.json &
+    LC_ALL=C pidstat -u -w -h "$1" "$2" >/out/pidstat.txt &
+    wait' _ "${interval}" "${count}" </dev/null >"${out}/observer.log" 2>&1 &
 obs_pids+=($!)
 if [[ ${scenario} == x-* ]]; then
   ssh -n -o BatchMode=yes "${HOST_B}" "sudo podman run --rm --name pnb-observer --privileged --pid=host --network=host --cpuset-cpus ${OBSERVER_CPU} \
-    ${OBS}-\$(uname -r) env LC_ALL=C mpstat -P ALL -o JSON 1 ${observe}" >"${out}/client-host-mpstat.json" 2>>"${out}/observer.log" &
+    ${OBS}-\$(uname -r) env LC_ALL=C mpstat -P ALL -o JSON ${interval} ${count}" >"${out}/client-host-mpstat.json" 2>>"${out}/observer.log" &
   obs_pids+=($!)
 fi
 for _ in $(seq 100); do [[ -e ${out}/observer.ready ]] && break; sleep 0.05; done
@@ -162,12 +168,25 @@ started="$(date -u +%FT%TZ)"
 load "${duration}" >"${out}/client.out" 2>"${out}/client.err" || { echo "測量失敗，見 ${out}/client.out、client.err" >&2; tail -n 3 "${out}/client.err" "${out}/client.out" >&2; exit 1; }
 for p in "${obs_pids[@]}"; do wait "${p}" || { echo "observer 失敗，見 ${out}/observer.log" >&2; exit 1; }; done
 counters after
-sudo chown -R "$(id -u):$(id -g)" "${out}"; rm -f "${out}/observer.ready"
+
+# 第二次負載：只量 cycles
+cost_observe=${COST_SEC}
+if [[ ${tool} == flent ]]; then cost_observe=$((COST_SEC + 10)); fi
+if [[ ${tool} == sockperf ]]; then cost_observe=$((COST_SEC + 2)); fi
+sudo podman run --rm --name pnb-observer --privileged --pid=host --network=host --cpuset-cpus "${OBSERVER_CPU}" \
+  -v "${out}:/out" "${OBS}-$(uname -r)" bash -c '
+    touch /out/perf.ready; exec perf stat -a -A -x, -I 1000 -e cycles,instructions -o /out/perf-stat.csv sleep "$1"' _ "${cost_observe}" \
+  </dev/null >>"${out}/observer.log" 2>&1 & perf_pid=$!
+for _ in $(seq 100); do [[ -e ${out}/perf.ready ]] && break; sleep 0.05; done
+[[ -e ${out}/perf.ready ]] || { echo "perf 沒有啟動，見 ${out}/observer.log" >&2; exit 1; }
+load "${COST_SEC}" >"${out}/cost.out" 2>"${out}/cost.err" || { echo "量 cycles 的那次負載失敗，見 ${out}/cost.out、cost.err" >&2; tail -n 3 "${out}/cost.err" "${out}/cost.out" >&2; exit 1; }
+wait "${perf_pid}" || { echo "perf 失敗，見 ${out}/observer.log" >&2; exit 1; }
+sudo chown -R "$(id -u):$(id -g)" "${out}"; rm -f "${out}/observer.ready" "${out}/perf.ready"
 
 python3 -I -c 'import json,sys
-k=["id","run","scenario","mode","test","streams","size","rate","rep","duration","warmup","target","server_mtu","started_at","fwd_cpus"]
+k=["id","run","scenario","mode","test","streams","size","rate","rep","duration","warmup","target","server_mtu","started_at","fwd_cpus","cost_duration"]
 d=dict(zip(k,sys.argv[1:]))
-for n in ("streams","size","rate","rep","duration","warmup"): d[n]=float(d[n] or 0); d[n]=int(d[n]) if d[n].is_integer() else d[n]
+for n in ("streams","size","rate","rep","duration","warmup","cost_duration"): d[n]=float(d[n] or 0); d[n]=int(d[n]) if d[n].is_integer() else d[n]
 json.dump(d,sys.stdout,indent=2)' "${id}" "${run}" "${scenario}" "${mode}" "${test}" "${streams}" "${size}" "${rate}" "${rep}" \
-  "${duration}" "${warmup}" "${target}" "${mtu}" "${started}" "${fwd_cpus}" >"${out}/case.json"
+  "${duration}" "${warmup}" "${target}" "${mtu}" "${started}" "${fwd_cpus}" "${COST_SEC}" >"${out}/case.json"
 python3 -I bench/summarize.py case "${out}"

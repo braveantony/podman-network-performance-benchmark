@@ -83,7 +83,8 @@ def window(case):
 def cpu_from_mpstat(path, win):
     """每顆 CPU 在加壓期間的平均使用率。"""
     stats = json.loads(path.read_text())["sysstat"]["hosts"][0]["statistics"]
-    stats = stats[win]
+    if len(stats) > 1:   # sockperf 只有一筆，涵蓋整段時間
+        stats = stats[win]
     busy, steal, soft = {}, [], []
     for s in stats:
         for c in s["cpu-load"]:
@@ -96,11 +97,15 @@ def cpu_from_mpstat(path, win):
 
 
 def perf_rates(path, win):
+    """回傳 {(CPU, 事件): 每秒平均}。舊格式沒有分 CPU，CPU 記為 all。"""
     per = {}
     for line in path.read_text().splitlines():
-        f = line.split(",")
-        if len(f) > 3 and f[1].strip().isdigit():
-            per.setdefault(f[3], []).append(float(f[1]))
+        f = [x.strip() for x in line.split(",")]
+        cpu = "all"
+        if len(f) > 4 and f[1].startswith("CPU"):
+            cpu = f.pop(1)[3:]
+        if len(f) > 3 and f[1].isdigit():
+            per.setdefault((cpu, f[3]), []).append(float(f[1]))
     return {k: statistics.mean(v[win]) for k, v in per.items()}
 
 
@@ -123,21 +128,35 @@ def summarize_case(d):
     r["cpu_pct"] = sum(v for k, v in busy.items() if k != OBSERVER_CPU)   # 100 = 用滿一顆 CPU
     r |= {f"cpu{k}_pct": v for k, v in sorted(busy.items())}
     r["softirq_pct"], r["steal_pct"] = soft, steal
-    perf = perf_rates(d / "perf-stat.csv", window(case))
-    r["cycles_per_s"], r["instructions_per_s"] = perf["cycles"], perf["instructions"]
+    # P6 起 cycles 在第二次負載（cost.out）量，要除以那一次的流量；更早的資料只有一次負載
+    if (d / "cost.out").exists():
+        cost_case = {**case, "duration": case["cost_duration"]}
+        cost = parser((d / "cost.out").read_text(), cost_case)
+    else:
+        cost_case, cost = case, r
+    perf = perf_rates(d / "perf-stat.csv", window(cost_case))
+    total = {e: sum(v for (_, ev), v in perf.items() if ev == e) for e in ("cycles", "instructions")}
+    r["cycles_per_s"], r["instructions_per_s"] = total["cycles"], total["instructions"]
+    r |= {f"cpu{c}_cycles_per_s": v for (c, e), v in sorted(perf.items()) if e == "cycles" and c != "all"}
     if r.get("gbps"):
         r["cpu_pct_per_gbps"] = r["cpu_pct"] / r["gbps"]
-        r["cycles_per_byte"] = perf["cycles"] / (r["gbps"] * 1e9 / 8)
-    if r.get("tps"):
-        r["cycles_per_txn"] = perf["cycles"] / r["tps"]
+    if cost.get("gbps"):
+        r["cost_gbps"] = cost["gbps"]
+        r["cycles_per_byte"] = total["cycles"] / (cost["gbps"] * 1e9 / 8)
+    if case["test"].startswith("iperf") and case["rate"]:   # 限速測試：沒達標的不能拿來比較固定流量的成本
+        r["rate_achieved"] = r["gbps"] / case["rate"]
+        r["cost_rate_achieved"] = cost["gbps"] / case["rate"]
+    if cost.get("tps"):
+        r["cost_tps"] = cost["tps"]
+        r["cycles_per_txn"] = total["cycles"] / cost["tps"]
     for side in ("server", "client"):
         r[f"{side}_retrans_segs"] = tcp_counter(d / f"{side}-net.after", "RetransSegs") - tcp_counter(d / f"{side}-net.before", "RetransSegs")
     problems = []
     if steal > STEAL_LIMIT:
         problems.append(f"%steal {steal:.1f} 超過 {STEAL_LIMIT}")
     busy_load = (r.get("gbps") or 0) >= 1 or (r.get("tps") or 0) >= 5000   # 流量很小時 CPU 低是正常的，例如 pasta
-    if busy_load and perf["cycles"] < MIN_CYCLES:
-        problems.append(f"加壓期間每秒只有 {perf['cycles'] / 1e6:.0f}M cycles，觀察時間可能沒有對上")
+    if busy_load and total["cycles"] < MIN_CYCLES:
+        problems.append(f"加壓期間每秒只有 {total['cycles'] / 1e6:.0f}M cycles，觀察時間可能沒有對上")
     if (d / "client-host-mpstat.json").exists():
         b, s, _ = cpu_from_mpstat(d / "client-host-mpstat.json", window(case))
         r["client_host_cpu_pct"], r["client_host_steal_pct"] = sum(b.values()), s

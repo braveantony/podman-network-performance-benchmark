@@ -1,0 +1,176 @@
+# evidence: p6-rootcause/20-observer-overhead.sh host=local user=user run=20261223T175227Z attempt=1 converted=2026-12-23T18:21:16Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p6-rootcause/evidence/20261223T175227Z
+# 觀察工具會不會拖慢測試
+bench/explain.sh observer 5 </dev/null
+  TCP_RR-無：結果=48781.78
+  TCP_RR-mpstat：結果=48859.98
+  TCP_RR-三個一起：結果=34836.55
+  TCP_RR-mpstat加pidstat：結果=49565.85
+  TCP_RR-perf只算總數：結果=42815.92
+  TCP_RR-pidstat：結果=49100.28
+  TCP_RR-perf每秒：結果=34117.30
+  TCP_STREAM-mpstat加pidstat：結果=48363.38
+  TCP_STREAM-perf每秒：結果=41655.44
+  TCP_STREAM-perf只算總數：結果=48647.46
+  TCP_STREAM-無：結果=47616.18
+  TCP_STREAM-mpstat：結果=47037.53
+  TCP_STREAM-三個一起：結果=41294.23
+  TCP_STREAM-pidstat：結果=47742.08
+  sockperf-perf每秒：p50微秒=20.334 p99微秒=37.569
+  sockperf-三個一起：p50微秒=20.094 p99微秒=37.329
+  sockperf-mpstat加pidstat：p50微秒=14.534 p99微秒=30.619
+  sockperf-無：p50微秒=13.544 p99微秒=24.799
+  sockperf-pidstat：p50微秒=14.929 p99微秒=31.144
+  sockperf-mpstat：p50微秒=13.459 p99微秒=25.619
+  sockperf-perf只算總數：p50微秒=16.119 p99微秒=34.159
+  TCP_CRR-mpstat加pidstat：結果=17951.07
+  TCP_CRR-mpstat：結果=17748.60
+  TCP_CRR-pidstat：結果=17596.68
+  TCP_CRR-無：結果=17864.70
+  TCP_CRR-三個一起：結果=3350.29
+  TCP_CRR-perf每秒：結果=20.17
+  TCP_CRR-perf只算總數：結果=17622.74
+  TCP_STREAM-mpstat：結果=48211.55
+  TCP_STREAM-無：結果=48213.99
+  TCP_STREAM-mpstat加pidstat：結果=48284.33
+  TCP_STREAM-perf每秒：結果=41461.13
+  TCP_STREAM-pidstat：結果=47928.51
+  TCP_STREAM-perf只算總數：結果=49187.32
+  TCP_STREAM-三個一起：結果=41757.38
+  TCP_CRR-mpstat：結果=17482.26
+  TCP_CRR-pidstat：結果=17722.09
+  TCP_CRR-mpstat加pidstat：結果=18134.78
+  TCP_CRR-perf只算總數：結果=3348.45
+  TCP_CRR-三個一起：結果=52.00
+  TCP_CRR-無：結果=36.17
+  TCP_CRR-perf每秒：結果=29.00
+  sockperf-無：p50微秒=13.109 p99微秒=22.899
+  sockperf-三個一起：p50微秒=19.674 p99微秒=34.014
+  sockperf-perf每秒：p50微秒=18.839 p99微秒=34.319
+  sockperf-perf只算總數：p50微秒=15.549 p99微秒=28.139
+  sockperf-mpstat加pidstat：p50微秒=13.694 p99微秒=31.429
+  sockperf-mpstat：p50微秒=14.079 p99微秒=32.099
+  sockperf-pidstat：p50微秒=12.954 p99微秒=22.409
+  TCP_RR-無：結果=51797.97
+  TCP_RR-pidstat：結果=51841.81
+  TCP_RR-三個一起：結果=35921.50
+  TCP_RR-perf只算總數：結果=43305.05
+  TCP_RR-mpstat：結果=48158.86
+  TCP_RR-perf每秒：結果=35074.27
+  TCP_RR-mpstat加pidstat：結果=50582.53
+  sockperf-pidstat：p50微秒=14.104 p99微秒=27.499
+  sockperf-三個一起：p50微秒=22.029 p99微秒=53.469
+  sockperf-mpstat加pidstat：p50微秒=14.199 p99微秒=33.879
+  sockperf-mpstat：p50微秒=13.989 p99微秒=28.209
+  sockperf-perf只算總數：p50微秒=15.649 p99微秒=27.399
+  sockperf-無：p50微秒=13.979 p99微秒=29.669
+  sockperf-perf每秒：p50微秒=23.039 p99微秒=41.964
+  TCP_CRR-mpstat加pidstat：結果=17440.76
+  TCP_CRR-無：結果=18103.46
+  TCP_CRR-perf只算總數：結果=17409.68
+  TCP_CRR-perf每秒：結果=15261.54
+  TCP_CRR-pidstat：結果=3345.80
+  TCP_CRR-三個一起：結果=18.00
+  TCP_CRR-mpstat：結果=17577.94
+  TCP_RR-三個一起：結果=35183.93
+  TCP_RR-mpstat加pidstat：結果=49446.31
+  TCP_RR-無：結果=49111.26
+  TCP_RR-perf只算總數：結果=44732.54
+  TCP_RR-pidstat：結果=49758.94
+  TCP_RR-perf每秒：結果=34809.75
+  TCP_RR-mpstat：結果=50205.46
+  TCP_STREAM-無：結果=48017.98
+  TCP_STREAM-mpstat加pidstat：結果=47875.05
+  TCP_STREAM-mpstat：結果=48081.71
+  TCP_STREAM-pidstat：結果=49191.68
+  TCP_STREAM-三個一起：結果=42264.64
+  TCP_STREAM-perf只算總數：結果=49211.71
+  TCP_STREAM-perf每秒：結果=42005.37
+  TCP_STREAM-無：結果=48828.64
+  TCP_STREAM-mpstat：結果=48707.65
+  TCP_STREAM-perf只算總數：結果=49552.40
+  TCP_STREAM-pidstat：結果=48068.79
+  TCP_STREAM-perf每秒：結果=41471.11
+  TCP_STREAM-mpstat加pidstat：結果=48351.88
+  TCP_STREAM-三個一起：結果=41267.72
+  TCP_CRR-無：結果=18054.08
+  TCP_CRR-perf每秒：結果=15399.47
+  TCP_CRR-mpstat加pidstat：結果=18186.26
+  TCP_CRR-pidstat：結果=18093.07
+  TCP_CRR-三個一起：結果=3348.95
+  TCP_CRR-perf只算總數：結果=31.17
+  TCP_CRR-mpstat：結果=17289.71
+  TCP_RR-mpstat：結果=48795.64
+  TCP_RR-perf只算總數：結果=43350.11
+  TCP_RR-perf每秒：結果=34453.86
+  TCP_RR-pidstat：結果=49241.65
+  TCP_RR-mpstat加pidstat：結果=50010.91
+  TCP_RR-無：結果=50095.74
+  TCP_RR-三個一起：結果=36196.42
+  sockperf-perf只算總數：p50微秒=15.094 p99微秒=26.439
+  sockperf-mpstat加pidstat：p50微秒=13.279 p99微秒=23.964
+  sockperf-mpstat：p50微秒=13.964 p99微秒=24.954
+  sockperf-pidstat：p50微秒=13.214 p99微秒=24.044
+  sockperf-無：p50微秒=13.189 p99微秒=22.384
+  sockperf-三個一起：p50微秒=21.854 p99微秒=51.484
+  sockperf-perf每秒：p50微秒=19.059 p99微秒=34.239
+  TCP_STREAM-perf只算總數：結果=49727.89
+  TCP_STREAM-pidstat：結果=48926.18
+  TCP_STREAM-三個一起：結果=42385.19
+  TCP_STREAM-無：結果=48896.91
+  TCP_STREAM-mpstat：結果=48229.39
+  TCP_STREAM-perf每秒：結果=41910.16
+  TCP_STREAM-mpstat加pidstat：結果=49220.90
+  TCP_CRR-perf每秒：結果=15871.64
+  TCP_CRR-perf只算總數：結果=17912.14
+  TCP_CRR-三個一起：結果=15625.51
+  TCP_CRR-mpstat加pidstat：結果=18255.70
+  TCP_CRR-mpstat：結果=3349.79
+  TCP_CRR-無：結果=37.67
+  TCP_CRR-pidstat：結果=18133.04
+  TCP_RR-perf每秒：結果=36112.95
+  TCP_RR-pidstat：結果=52089.73
+  TCP_RR-perf只算總數：結果=46229.79
+  TCP_RR-無：結果=51913.78
+  TCP_RR-mpstat加pidstat：結果=51485.78
+  TCP_RR-三個一起：結果=35918.29
+  TCP_RR-mpstat：結果=51215.99
+  sockperf-perf只算總數：p50微秒=14.534 p99微秒=25.824
+  sockperf-mpstat加pidstat：p50微秒=13.849 p99微秒=25.969
+  sockperf-mpstat：p50微秒=16.099 p99微秒=31.399
+  sockperf-三個一起：p50微秒=18.214 p99微秒=32.934
+  sockperf-pidstat：p50微秒=13.814 p99微秒=26.154
+  sockperf-無：p50微秒=12.769 p99微秒=22.044
+  sockperf-perf每秒：p50微秒=19.064 p99微秒=30.079
+中位數（最小–最大）
+  TCP_CRR-mpstat：結果 17,482.3（3,349.8–17,748.6）
+  TCP_CRR-mpstat加pidstat：結果 18,134.8（17,440.8–18,255.7）
+  TCP_CRR-perf只算總數：結果 17,409.7（31.2–17,912.1）
+  TCP_CRR-perf每秒：結果 15,261.5（20.2–15,871.6）
+  TCP_CRR-pidstat：結果 17,722.1（3,345.8–18,133.0）
+  TCP_CRR-三個一起：結果 3,348.9（18.0–15,625.5）
+  TCP_CRR-無：結果 17,864.7（36.2–18,103.5）
+  TCP_RR-mpstat：結果 48,860.0（48,158.9–51,216.0）
+  TCP_RR-mpstat加pidstat：結果 50,010.9（49,446.3–51,485.8）
+  TCP_RR-perf只算總數：結果 43,350.1（42,815.9–46,229.8）
+  TCP_RR-perf每秒：結果 34,809.8（34,117.3–36,112.9）
+  TCP_RR-pidstat：結果 49,758.9（49,100.3–52,089.7）
+  TCP_RR-三個一起：結果 35,918.3（34,836.6–36,196.4）
+  TCP_RR-無：結果 50,095.7（48,781.8–51,913.8）
+  TCP_STREAM-mpstat：結果 48,211.6（47,037.5–48,707.7）
+  TCP_STREAM-mpstat加pidstat：結果 48,351.9（47,875.1–49,220.9）
+  TCP_STREAM-perf只算總數：結果 49,211.7（48,647.5–49,727.9）
+  TCP_STREAM-perf每秒：結果 41,655.4（41,461.1–42,005.4）
+  TCP_STREAM-pidstat：結果 48,068.8（47,742.1–49,191.7）
+  TCP_STREAM-三個一起：結果 41,757.4（41,267.7–42,385.2）
+  TCP_STREAM-無：結果 48,214.0（47,616.2–48,896.9）
+  sockperf-mpstat：p50微秒 14.0（13.5–16.1），p99微秒 28.2（25.0–32.1）
+  sockperf-mpstat加pidstat：p50微秒 13.8（13.3–14.5），p99微秒 30.6（24.0–33.9）
+  sockperf-perf只算總數：p50微秒 15.5（14.5–16.1），p99微秒 27.4（25.8–34.2）
+  sockperf-perf每秒：p50微秒 19.1（18.8–23.0），p99微秒 34.3（30.1–42.0）
+  sockperf-pidstat：p50微秒 13.8（13.0–14.9），p99微秒 26.2（22.4–31.1）
+  sockperf-三個一起：p50微秒 20.1（18.2–22.0），p99微秒 37.3（32.9–53.5）
+  sockperf-無：p50微秒 13.2（12.8–14.0），p99微秒 22.9（22.0–29.7）
+
+: __STEP_COMPLETE__
+exit=0

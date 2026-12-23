@@ -7,3 +7,5 @@ bench/site.local
 website/node_modules/
 website/build/
 website/.docusaurus/
+results/*/*.folded
+__pycache__/

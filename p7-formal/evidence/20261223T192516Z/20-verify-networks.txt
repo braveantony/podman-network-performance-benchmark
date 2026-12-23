@@ -1,0 +1,28 @@
+# evidence: p7-formal/20-verify-networks.sh host=local user=user run=20261223T192516Z attempt=1 converted=2026-12-23T19:26:11Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p7-formal/evidence/20261223T192516Z
+# 重開機後確認每個單機情境都連得通
+bench/networks.sh up </dev/null
+已存在  rootful pnb-br1500
+已存在  rootful pnb-br9000
+已存在  rootless pnb-br1500
+已存在  rootless pnb-br9000
+已存在  rootful pnb-macvlan
+已存在  rootful pnb-ipvlan
+已存在  rootful pnb-xmacvlan
+bench/verify-networks.sh local </dev/null
+情境      模式    server          MTU    MSS    TCP   UDP   停掉後
+host        rootful   127.0.0.1       -      32768  通   通   連不上
+host        rootless  127.0.0.1       -      32768  通   通   連不上
+bridge      rootful   10.210.1.204    1500   1448   通   通   連不上
+bridge      rootless  10.210.1.13     1500   1448   通   通   連不上
+bridge-j    rootful   10.210.2.128    9000   8948   通   通   連不上
+bridge-j    rootless  10.210.2.231    9000   8948   通   通   連不上
+pasta       rootful   不支援：啟動失敗，Error: invalid config provided: pasta networking is only supported for rootless mode or when inside a nested userns
+pasta       rootless  169.254.1.2     65520  32768  通   通   連不上
+macvlan     rootful   10.210.3.206    9000   8948   通   通   連不上
+macvlan     rootless  不支援：啟動失敗，Error: netavark: Netlink error: No such device (os error 19)
+ipvlan      rootful   10.210.4.166    9000   8948   通   通   連不上
+ipvlan      rootless  不支援：啟動失敗，Error: netavark: Netlink error: No such device (os error 19)
+
+: __STEP_COMPLETE__
+exit=0

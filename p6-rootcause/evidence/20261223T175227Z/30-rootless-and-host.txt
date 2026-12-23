@@ -1,0 +1,63 @@
+# evidence: p6-rootcause/30-rootless-and-host.sh host=local user=user run=20261223T175227Z attempt=1 converted=2026-12-23T18:35:22Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p6-rootcause/evidence/20261223T175227Z
+# rootless 和 host 網路為什麼比較慢
+bench/explain.sh rr 7 </dev/null
+第 1 輪
+  rootful-host-深層cgroup：tps=48833.85 kcycles每筆=105.01879041861176
+  rootful-macvlan：tps=56404.68 kcycles每筆=86.40064215741803
+  rootful-host：tps=51656.79 kcycles每筆=93.50615380602571
+  rootful-獨立lo：tps=57018.96 kcycles每筆=83.79346878397821
+  rootless-獨立lo：tps=54415.06 kcycles每筆=91.72293656397399
+  rootless-host：tps=48840.13 kcycles每筆=102.4703875288133
+第 2 輪
+  rootful-macvlan：tps=56561.54 kcycles每筆=84.69685341633635
+  rootless-獨立lo：tps=54318.89 kcycles每筆=91.54391139650048
+  rootless-host：tps=49256.90 kcycles每筆=102.7716340328698
+  rootful-host-深層cgroup：tps=48709.77 kcycles每筆=105.49461082092031
+  rootful-獨立lo：tps=56746.73 kcycles每筆=84.07689727706978
+  rootful-host：tps=51602.87 kcycles每筆=93.43024885058293
+第 3 輪
+  rootless-獨立lo：tps=54067.15 kcycles每筆=92.54327894637434
+  rootful-host-深層cgroup：tps=48636.00 kcycles每筆=104.84578920585666
+  rootful-host：tps=52032.35 kcycles每筆=93.79281819946225
+  rootful-macvlan：tps=56127.36 kcycles每筆=85.10737939711592
+  rootless-host：tps=49622.97 kcycles每筆=102.74361797692737
+  rootful-獨立lo：tps=56918.42 kcycles每筆=83.83109475472608
+第 4 輪
+  rootful-host：tps=51958.43 kcycles每筆=93.75344285667326
+  rootful-獨立lo：tps=57290.78 kcycles每筆=83.67101106661302
+  rootless-host：tps=49293.58 kcycles每筆=102.74978774945691
+  rootless-獨立lo：tps=54213.53 kcycles每筆=92.1795828272747
+  rootful-macvlan：tps=56505.27 kcycles每筆=84.51286169641246
+  rootful-host-深層cgroup：tps=48771.89 kcycles每筆=105.19017829396567
+第 5 輪
+  rootless-host：tps=49464.91 kcycles每筆=102.04539990055397
+  rootful-host-深層cgroup：tps=48674.93 kcycles每筆=105.45703608485921
+  rootful-macvlan：tps=55893.86 kcycles每筆=85.12368395915206
+  rootless-獨立lo：tps=54370.59 kcycles每筆=92.1357744404619
+  rootful-獨立lo：tps=56916.17 kcycles每筆=83.91015103868557
+  rootful-host：tps=51870.35 kcycles每筆=94.68444649588038
+第 6 輪
+  rootful-host：tps=51827.68 kcycles每筆=94.16544600738622
+  rootful-獨立lo：tps=57196.14 kcycles每筆=83.82509630255275
+  rootful-macvlan：tps=56041.74 kcycles每筆=85.26991084320326
+  rootless-獨立lo：tps=54461.49 kcycles每筆=92.55850141514651
+  rootless-host：tps=49188.25 kcycles每筆=101.51255575866297
+  rootful-host-深層cgroup：tps=48630.67 kcycles每筆=105.38658499987545
+第 7 輪
+  rootless-host：tps=49134.97 kcycles每筆=102.68485366912337
+  rootful-host：tps=51622.93 kcycles每筆=94.29671824918789
+  rootful-獨立lo：tps=57284.28 kcycles每筆=83.2729521517906
+  rootful-macvlan：tps=56599.56 kcycles每筆=84.59436597878063
+  rootless-獨立lo：tps=54018.13 kcycles每筆=92.47875306982527
+  rootful-host-深層cgroup：tps=48442.39 kcycles每筆=104.68415935169308
+中位數（最小–最大）
+  rootful-host：tps 51,827.7（51,602.9–52,032.3），kcycles每筆 93.8（93.4–94.7）
+  rootful-host-深層cgroup：tps 48,674.9（48,442.4–48,833.8），kcycles每筆 105.2（104.7–105.5）
+  rootful-macvlan：tps 56,404.7（55,893.9–56,599.6），kcycles每筆 85.1（84.5–86.4）
+  rootful-獨立lo：tps 57,019.0（56,746.7–57,290.8），kcycles每筆 83.8（83.3–84.1）
+  rootless-host：tps 49,256.9（48,840.1–49,623.0），kcycles每筆 102.7（101.5–102.8）
+  rootless-獨立lo：tps 54,318.9（54,018.1–54,461.5），kcycles每筆 92.2（91.5–92.6）
+
+: __STEP_COMPLETE__
+exit=0
