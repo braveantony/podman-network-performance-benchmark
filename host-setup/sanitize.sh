@@ -2,7 +2,8 @@
 # 把內部主機名稱、IP、帳號換成公開用代稱。
 # 對照表在 host-setup/sanitize.local（不進 git），格式：真實值<TAB>代稱，一行一組。
 #
-#   sanitize.sh publish 把 casts-raw/ 和 results-raw/ 底下的文字檔轉成 casts/、results/ 的遮蔽版
+#   sanitize.sh publish 把 casts-raw/、results-raw/ 底下的文字檔轉成 casts/、results/ 的遮蔽版；
+#                       evidence-raw/<元件>/evidence/ 轉到 <元件>/evidence/
 #                       （路徑也會遮蔽；已存在的不覆蓋；二進位檔不公開）
 #   sanitize.sh check   檢查 git 追蹤和暫存的檔案裡還有沒有真實值，有就回傳 1
 #   sanitize.sh tree    就地遮蔽目前目錄下的所有檔案和路徑（給 git filter-branch 用）
@@ -28,11 +29,13 @@ real_values() { awk -F'\t' '!/^#/ && NF==2 {print $1}' "${SANITIZE_MAP}"; }
 case "${1:-}" in
   publish)
     root="$(cd "${dir}/.." && pwd)"
-    for kind in casts results; do
+    for kind in casts results evidence; do
+      out="${root}/${kind}"
+      if [[ ${kind} == evidence ]]; then out="${root}"; fi
       [[ -d "${root}/${kind}-raw" ]] || continue
       find "${root}/${kind}-raw" -mindepth 2 -type f -print0 | sort -z | while IFS= read -r -d '' src; do
         rel="${src#"${root}/${kind}-raw/"}"
-        dst="${root}/${kind}/$(sanitize_stream <<<"${rel}")"
+        dst="${out}/$(sanitize_stream <<<"${rel}")"
         if [[ -e "${dst}" ]]; then continue; fi
         if ! grep -qI . "${src}"; then echo "略過二進位檔：${kind}-raw/${rel}" >&2; continue; fi
         mkdir -p "$(dirname "${dst}")"

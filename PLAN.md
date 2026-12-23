@@ -35,8 +35,8 @@
 | ID | 網路 | rootful | rootless | 流量路徑 |
 |---|---|---|---|---|
 | `host` | `--network host` | ✔ **基準** | ✔ | host loopback |
-| `bridge` | netavark bridge，MTU 1500 | ✔ | ✔ | veth → bridge → veth（rootless 在 rootless-netns 裡） |
-| `bridge-j` | netavark bridge，`--opt mtu=9000` | ✔ | ✔ | 同上，只改 MTU |
+| `bridge` | netavark bridge，`-o mtu=1500` | ✔ | ✔ | veth → bridge → veth（rootless 在 rootless-netns 裡） |
+| `bridge-j` | netavark bridge，`-o mtu=9000` | ✔ | ✔ | 同上，只改 MTU |
 | `pasta` | `--network pasta`，server 用 `-p` 發布 port | ✘ 不支援 | ✔ | client ns → pasta → host socket → pasta → server ns |
 | `macvlan` | parent `ens19` | ✔ | ✘ 不支援 | macvlan 子介面之間 |
 | `ipvlan` | L2，parent `ens19` | ✔ | ✘ 不支援 | ipvlan 子介面之間 |
@@ -51,6 +51,7 @@
 | `x-host` | ✔ **跨主機基準** | ✔ | server 用 `--network host` |
 | `x-bridge` | ✔ | ✔ | server 在 bridge 上並 `-p` 發布 port（rootful 走 netavark DNAT，rootless 走 pasta port forwarding） |
 | `x-pasta` | ✘ | ✔ | server 用 `--network pasta -p` |
+| `x-bridge-j` | ✔ | ✔ | 同 `x-bridge`，bridge 的 MTU 改成 9000 |
 | `x-macvlan` | ✔ | ✘ | parent `ens18`，`--subnet 198.18.0.0/16 --gateway 198.18.0.254 --ip-range 198.18.6.128/26` |
 
 - client 固定用 host-b 上的 rootful `--network host` container，所以差異只來自 server 端。
@@ -112,9 +113,9 @@
 | CPU governor、C-states | VM 裡沒有 cpufreq，無法調整 | 在報告中說明 |
 | **Proxmox vCPU pinning** | 兩台 VM 的 vCPU 固定在不同實體核心上，測試期間不跑其他重負載 VM | **需要使用者在 Proxmox 上設定** |
 | irqbalance | 測試期間停用，virtio-net 中斷固定在 CPU 0 | 參考 Cilium tuning guide |
-| CPU 配置 | CPU 0：系統、中斷、pasta；CPU 1：server；CPU 2：client；CPU 3：observer | 用 `--cpuset-cpus` 固定 |
+| CPU 配置 | CPU 0：系統、中斷、pasta；CPU 1：server；CPU 2：client；CPU 3：observer | 在 container 裡用 `taskset` 固定。rootless 沒有 cpuset controller，不能用 `--cpuset-cpus`，所以兩種模式都用 `taskset` |
 | offload | 記錄 `ethtool -k`，不做修改 | 每輪寫進 `env.json` |
-| MTU | 每個情境都記錄 | pasta 預設 65520，bridge 1500，`bridge-j` 9000 |
+| MTU | bridge 一定明確指定，每個情境都記錄 | Podman 6.2.1 的 bridge 預設不是 1500：這台 rootful 是 9000，rootless 是 65520。pasta 預設 65520 |
 | 防火牆 | 記錄 `nft list ruleset` | tailscale 會加入規則 |
 | 雜訊監控 | 每次測試都記錄 `%steal` | `%steal` 平均超過 2% 的那次作廢重測 |
 
@@ -133,7 +134,7 @@
 |---|---|---|
 | P0 環境控制 | preflight 腳本：記錄環境、停用 irqbalance、固定中斷；請使用者設定 Proxmox pinning | 兩台都產生 `env.json` |
 | P1 Image | bench image（netperf、iperf3、sockperf、flent、irtt）和 observer image（sysstat、perf、bpftrace、FlameGraph） | rootful 和 rootless 的 image digest 相同；host-b 上的 digest 也相同 |
-| P2 Networks | `20-networks.sh up/down`，涵蓋所有情境 | 每個情境的 client 都能連到 server |
+| P2 Networks | `bench/networks.sh up/down`，涵蓋所有情境 | 每個情境的 client 都能連到 server |
 | P3 Runner | `run-case.sh`：一次跑一組（情境、模式、測項、參數、第幾次），同時啟動 observer | 原始輸出和觀察資料都存進 `results/<run-id>/raw/` |
 | P4 工具驗證 | A/A 雜訊測試；netperf 對照 iperf3；`host` 基準的 CPU 天花板 | 雜訊底線確定；兩種工具差距在 10% 以內 |
 | P5 粗掃 | 所有情境、所有測項，3 次、每次 10 秒 | 找出明顯的差異和異常，列成清單 |
@@ -143,14 +144,18 @@
 | P9 分析與報告 | 統計、圖表、結論 | 第 8 節的產出都完成 |
 | P10 文件網站 | 用 anthropics/knowledge-work-plugins 的 documentation skills 搭配 Docusaurus 發佈到 GitHub Pages | 網站上線 |
 
-**進度（2026-12-18）**
-- P0 完成：`host-setup/40-preflight.sh` 把 virtio 網卡中斷固定到 CPU 0（重開機後要重跑），取樣 `%steal`，產生 `results/env/<host>/env-*.json`。兩台都合格，`%steal` 為 0。
-- P1 完成：`host-setup/50-build-images.sh`。`localhost/pnb-bench:3` 在兩台、rootful 和 rootless 的 image ID 都是 `500254d4b1d5…`；observer 依 kernel 各自 build（`pnb-observer:3-<kernel>`）。
+**進度**
+- P0 完成（2026-12-18）：`host-setup/40-preflight.sh` 把 virtio 網卡中斷固定到 CPU 0（重開機後要重跑），取樣 `%steal`，產生 `results/env/<host>/env-*.json`。兩台都合格，`%steal` 為 0。
+- P1 完成（2026-12-18）：`host-setup/50-build-images.sh`。`localhost/pnb-bench:3` 在兩台、rootful 和 rootless 的 image ID 都是 `500254d4b1d5…`；observer 依 kernel 各自 build（`pnb-observer:3-<kernel>`）。
   - netperf 從原始碼編譯（`--enable-demo --enable-histogram --enable-burst`），P50／P99 延遲有值。
   - Ubuntu 的 flent 2.1.1 在 Python 3.12 無法執行，改用 PyPI 的 flent 2.3.0。
   - Podman 預設不給 NET_RAW，所以拿掉 ping 的檔案 capability，改用 ICMP datagram socket；fping 5.1 在這個模式下收不到回應，所以不安裝，flent 會改用 ping。
 
-所有在 VM 上執行的步驟都寫成腳本，並用 `host-setup/record.sh` 這類 asciinema 包裝錄影，產出帶時間戳記的 `.cast` 和 `.txt`。
+- P2 完成（2026-12-23）：`bench/networks.sh` 建立 7 個測試網路，`bench/verify-networks.sh` 確認每個情境的 TCP 和 UDP 都通，server 停掉後就連不上。存證在 `p2-networks/evidence/20261223T034451Z/`，4 個步驟都是 `exit=0`。
+  - rootless 的 `macvlan` 和 `ipvlan` 啟動失敗，因為 rootless 的網路環境裡沒有 `ens19`。
+  - rootless 的 `x-macvlan` 能啟動，但接到的是 pasta 建立的同名 `ens18`，不是實體網卡，所以另一台主機連不到。
+
+所有在 VM 上執行的步驟都寫成腳本並錄影，產出 `.cast` 和 `.txt`。P0、P1 用 `host-setup/record.sh`，P2 開始用 `tools/rec-publish.sh`。
 
 **時間估算**：P4 約 1 小時；P5 約 2 小時；P6 視異常數量而定，約 2–4 小時；P7 約 8 小時（分兩次）；P8 約 4 小時。量測合計約 17–19 小時，可以放在背景或夜間執行。
 
@@ -179,7 +184,8 @@
 - **單機與跨主機的意義不同**：單機測的是 namespace 和轉發的成本；跨主機只和跨主機的 `host` 基準比較。
 - **只有 4 vCPU**：並行最多 4 條，無法像 Cilium 那樣測 32 條。
 - **兩台 kernel 版本不同**（6.8.0-155 和 6.8.0-136）：跨主機時只有 server 端在變，影響有限，但要記錄。
-- **MTU 不一致**：`x-host` 走 MTU 9000 的實體網卡，`x-bridge` 預設是 MTU 1500，跨主機的差距會混入 MTU 的影響。需要時加一組 MTU 9000 的 `x-bridge-j` 來拆開。
+- **MTU 不一致**：`x-host` 走 MTU 9000 的實體網卡，`x-bridge` 是 1500，所以加上 `x-bridge-j`（9000）拆開網路類型和 MTU 的影響。
+- **`x-bridge` 不能直接比較 rootful 和 rootless**：rootless 由 pasta 在主機上代收連線，外部線路的 MSS 是 8948；rootful 是 1448。比較兩種模式要看 `x-bridge-j`，兩邊的 MSS 都是 8948。
 - **觀察工具本身的開銷**：perf record 只在 P6 深入分析時使用，正式測量（P7）只開低開銷的 mpstat 和 pidstat。
 
 ## 11. 參考資料
@@ -193,4 +199,3 @@
 
 - [ ] 在 Proxmox 上幫兩台 VM 設定 vCPU pinning，並確認測試期間沒有其他重負載 VM（需要使用者處理）
 - [ ] 要不要做兩次開機的跨開機測量（會讓 P7 多花一倍時間）
-- [ ] 跨主機要不要加 MTU 9000 的 `x-bridge-j`（見第 10 節「MTU 不一致」）

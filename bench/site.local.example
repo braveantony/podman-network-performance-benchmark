@@ -1,0 +1,7 @@
+# 複製成 bench/site.local（不進 git）後改成實際環境的值。
+HOST_B=198.18.6.99                      # 跨主機 client，要能用 SSH 金鑰登入
+PARENT_LOCAL=ens19                      # 單機 macvlan／ipvlan 的 parent
+PARENT_X=ens18                          # 跨主機用的網卡
+XMACVLAN_SUBNET=198.18.0.0/16
+XMACVLAN_GATEWAY=198.18.0.254
+XMACVLAN_RANGE=198.18.6.128/26          # 確認沒有其他機器使用的範圍

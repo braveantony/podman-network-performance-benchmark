@@ -2,3 +2,5 @@ casts-raw/
 host-setup/sanitize.local
 results-raw/
 images/out/
+evidence-raw/
+bench/site.local
