@@ -13,6 +13,7 @@
 #   sockperf    --rate <每秒訊息數>  --size <bytes>
 #   rrul        （Flent，前後各多 5 秒只量延遲）
 # 其他選項：--rep <第幾次>  --duration <秒，預設 10>  --warmup <秒，預設 3>
+#           --fwd-cpus <rootless 轉送程式可用的 CPU，預設 0，例如 0,3 或 0-3>
 #
 # 輸出：results-raw/<run-id>/raw/<case-id>/；同一組已經存在就拒絕執行，不覆蓋。
 # 結束碼：0 有效；3 測量完成但不符品質條件（例如 %steal 太高），要重測；其他為失敗。
@@ -29,15 +30,16 @@ cd "$(dirname "$0")/.."
 SERVER_CPU=1; CLIENT_CPU=2; OBSERVER_CPU=3; IRQ_CPU=0
 source bench/scenarios.sh
 
-run="" scenario="" mode="" test="" streams=1 size="" rate=0 rep=1 duration=10 warmup=3
+run="" scenario="" mode="" test="" streams=1 size="" rate=0 rep=1 duration=10 warmup=3 fwd_cpus=${IRQ_CPU}
 while (($#)); do
   case "$1" in
     --run | --scenario | --mode | --test | --streams | --size | --rate | --rep | --duration | --warmup)
       printf -v "${1#--}" %s "${2:?$1 需要值}"; shift 2 ;;
-    *) sed -n '2,20p' "$0" >&2; exit 2 ;;
+    --fwd-cpus) fwd_cpus="${2:?$1 需要值}"; shift 2 ;;
+    *) sed -n '2,21p' "$0" >&2; exit 2 ;;
   esac
 done
-[[ ${run} && ${scenario} && ${mode} && ${test} ]] || { sed -n '2,20p' "$0" >&2; exit 2; }
+[[ ${run} && ${scenario} && ${mode} && ${test} ]] || { sed -n '2,21p' "$0" >&2; exit 2; }
 [[ -n $(network_of "${scenario}") ]] || { echo "沒有這個情境：${scenario}" >&2; exit 2; }
 ((duration >= 3)) || { echo "--duration 至少 3 秒（頭尾各 1 秒不計入 CPU）" >&2; exit 2; }
 supported "${scenario}" "${mode}" || { echo "${scenario} 不支援 ${mode}" >&2; exit 2; }
@@ -55,7 +57,9 @@ for f in $(awk '$NF ~ /^virtio[0-9]+-(input|output)/ {sub(":", "", $1); print "/
   [[ $(<"${f}") == "${IRQ_CPU}" ]] || { echo "網卡中斷沒有固定在 CPU ${IRQ_CPU}，先執行 host-setup/40-preflight.sh" >&2; exit 1; }
 done
 
-id="${scenario}_${mode}_${test}_n${streams}_s${size:-0}_r${rate}_rep${rep}"
+id="${scenario}_${mode}_${test}_n${streams}_s${size:-0}_r${rate}"
+if [[ ${fwd_cpus} != "${IRQ_CPU}" ]]; then id+="_f${fwd_cpus}"; fi
+id+="_rep${rep}"
 out="${PWD}/results-raw/${run}/raw/${id}"
 [[ ! -e ${out} ]] || { echo "已經有結果，不覆蓋：${out}" >&2; exit 1; }
 mkdir -p "${out}"
@@ -73,10 +77,10 @@ cleanup
 
 server_start "${scenario}" "${mode}" "${tool}"
 client_start "${scenario}" "${mode}"
-# rootless 的轉送程式固定在 CPU 0（PLAN 第 5 節）：pasta 執行時的名稱是 passt 或 passt.avx2，bridge 發布 port 用 rootlessport
+# rootless 的轉送程式固定在 --fwd-cpus（PLAN 第 5 節）：pasta 執行時的名稱是 passt 或 passt.avx2，bridge 發布 port 用 rootlessport
 if [[ ${mode} == rootless ]]; then
   mapfile -t fwd < <(pgrep -u "$(id -u)" '^(pasta|passt|rootlessport)' || true)
-  for pid in "${fwd[@]}"; do taskset -acp "${IRQ_CPU}" "${pid}" >/dev/null; done
+  for pid in "${fwd[@]}"; do taskset -acp "${fwd_cpus}" "${pid}" >/dev/null; done
   if is_published "${scenario}" && ((${#fwd[@]} == 0)); then echo "找不到 rootless 的轉送程式，無法固定 CPU" >&2; exit 1; fi
   for pid in "${fwd[@]}"; do echo "$(<"/proc/${pid}/comm") pid=${pid} cpu=$(taskset -cp "${pid}" | sed 's/.*: //')"; done >"${out}/forwarders.txt"
 fi
@@ -161,9 +165,9 @@ counters after
 sudo chown -R "$(id -u):$(id -g)" "${out}"; rm -f "${out}/observer.ready"
 
 python3 -I -c 'import json,sys
-k=["id","run","scenario","mode","test","streams","size","rate","rep","duration","warmup","target","server_mtu","started_at"]
+k=["id","run","scenario","mode","test","streams","size","rate","rep","duration","warmup","target","server_mtu","started_at","fwd_cpus"]
 d=dict(zip(k,sys.argv[1:]))
 for n in ("streams","size","rate","rep","duration","warmup"): d[n]=float(d[n] or 0); d[n]=int(d[n]) if d[n].is_integer() else d[n]
 json.dump(d,sys.stdout,indent=2)' "${id}" "${run}" "${scenario}" "${mode}" "${test}" "${streams}" "${size}" "${rate}" "${rep}" \
-  "${duration}" "${warmup}" "${target}" "${mtu}" "${started}" >"${out}/case.json"
+  "${duration}" "${warmup}" "${target}" "${mtu}" "${started}" "${fwd_cpus}" >"${out}/case.json"
 python3 -I bench/summarize.py case "${out}"

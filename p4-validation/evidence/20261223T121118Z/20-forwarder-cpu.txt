@@ -1,0 +1,286 @@
+# evidence: p4-validation/20-forwarder-cpu.sh host=local user=user run=20261223T121118Z attempt=1 converted=2026-12-23T13:26:52Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p4-validation/evidence/20261223T121118Z
+# rootless 的轉送程式（pasta、rootlessport）放在哪些 CPU 最合適：只用 CPU 0、CPU 0 和 3、不限制
+bench/run-suite.py --run "${RUN_ID:-manual}-p4-fwd" --phase p4-fwd </dev/null
+p4-fwd：135 次測試，每次 10 秒
+[1/135] 約剩 0 分  pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep1
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep1 tps=10000.10 p50_us=47.47 p99_us=204.50 cpu_pct=106.99 steal_pct=0.07
+[2/135] 約剩 42 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0,3_rep1
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0,3_rep1 gbps=9.90 cpu_pct=85.82 steal_pct=0.12
+[3/135] 約剩 39 分  x-bridge_rootless_tcp_rr_n1_s1_r0_f0,3_rep1
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_f0,3_rep1 tps=6772.37 p50_us=144.00 p99_us=206.00 cpu_pct=43.06 steal_pct=0.03
+[4/135] 約剩 38 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0-3_rep1
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0-3_rep1 gbps=9.90 cpu_pct=84.31 steal_pct=0.17
+[5/135] 約剩 37 分  x-pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep1
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep1 tps=10000.10 p50_us=71.15 p99_us=154.19 cpu_pct=3.32 steal_pct=0.03
+[6/135] 約剩 38 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep1
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep1 gbps=9.89 cpu_pct=108.12 steal_pct=0.10
+[7/135] 約剩 37 分  pasta_rootless_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_rep1 gbps=0.19 cpu_pct=2.50 steal_pct=0.00
+[8/135] 約剩 36 分  pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep1
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep1 tps=10000.10 p50_us=51.26 p99_us=520.50 cpu_pct=141.33 steal_pct=0.03
+[9/135] 約剩 37 分  x-pasta_rootless_sockperf_n1_s64_r10000_rep1
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_rep1 tps=10000.10 p50_us=71.52 p99_us=308.36 cpu_pct=13.62 steal_pct=0.03
+[10/135] 約剩 37 分  x-pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep1
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep1 tps=5836.47 p50_us=169.00 p99_us=227.00 cpu_pct=18.77 steal_pct=0.10
+[11/135] 約剩 36 分  x-bridge_rootless_sockperf_n1_s64_r10000_f0-3_rep1
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_f0-3_rep1 tps=10000.10 p50_us=79.28 p99_us=190.41 cpu_pct=16.98 steal_pct=0.07
+[12/135] 約剩 37 分  pasta_rootless_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_rep1 tps=12603.86 p50_us=74.00 p99_us=126.00 cpu_pct=132.09 steal_pct=0.06
+[13/135] 約剩 36 分  x-pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep1
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep1 tps=6069.46 p50_us=162.00 p99_us=224.00 cpu_pct=33.98 steal_pct=0.03
+[14/135] 約剩 35 分  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep1
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep1 tps=10000.10 p50_us=71.13 p99_us=334.43 cpu_pct=30.57 steal_pct=0.00
+[15/135] 約剩 36 分  pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep1 tps=11004.43 p50_us=86.00 p99_us=143.00 cpu_pct=93.95 steal_pct=0.09
+[16/135] 約剩 35 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_rep1 gbps=9.90 cpu_pct=105.31 steal_pct=0.06
+[17/135] 約剩 34 分  x-bridge_rootless_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_rep1 tps=7350.93 p50_us=133.00 p99_us=190.00 cpu_pct=50.30 steal_pct=0.06
+[18/135] 約剩 34 分  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep1 tps=10806.64 p50_us=90.00 p99_us=133.00 cpu_pct=109.20 steal_pct=0.03
+[19/135] 約剩 33 分  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep1
+  [1] rc=3 作廢  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep1 tps=10000.10 p50_us=75.34 p99_us=198.05 cpu_pct=1.39 steal_pct=0.00 加壓期間 CPU 只有 1.4%，觀察時間可能沒有對上
+  [2] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep1 tps=10000.10 p50_us=73.64 p99_us=159.83 cpu_pct=33.15 steal_pct=0.00
+[20/135] 約剩 36 分  x-bridge_rootless_tcp_rr_n1_s1_r0_f0-3_rep1
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_f0-3_rep1 tps=6812.25 p50_us=144.00 p99_us=201.00 cpu_pct=40.73 steal_pct=0.00
+[21/135] 約剩 35 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep1 gbps=0.15 cpu_pct=1.87 steal_pct=0.03
+[22/135] 約剩 34 分  x-bridge_rootless_sockperf_n1_s64_r10000_rep1
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_rep1 tps=10000.10 p50_us=71.69 p99_us=285.46 cpu_pct=47.29 steal_pct=0.00
+[23/135] 約剩 34 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_rep1 gbps=9.89 cpu_pct=118.77 steal_pct=0.00
+[24/135] 約剩 34 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep1 gbps=0.44 cpu_pct=3.86 steal_pct=0.00
+[25/135] 約剩 33 分  pasta_rootless_sockperf_n1_s64_r10000_rep1
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_rep1 tps=10000.10 p50_us=36.84 p99_us=124.03 cpu_pct=157.49 steal_pct=0.03
+[26/135] 約剩 33 分  x-pasta_rootless_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_rep1 tps=6401.86 p50_us=154.00 p99_us=209.00 cpu_pct=64.72 steal_pct=0.00
+[27/135] 約剩 33 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep1
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep1 gbps=9.89 cpu_pct=116.25 steal_pct=0.10
+[28/135] 約剩 32 分  pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep2
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep2 tps=10000.10 p50_us=43.92 p99_us=297.81 cpu_pct=112.24 steal_pct=0.07
+[29/135] 約剩 32 分  x-pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep2
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep2 tps=6207.23 p50_us=158.00 p99_us=219.00 cpu_pct=34.27 steal_pct=0.00
+[30/135] 約剩 32 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep2
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep2 gbps=9.89 cpu_pct=117.91 steal_pct=0.06
+[31/135] 約剩 31 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0-3_rep2
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0-3_rep2 gbps=9.90 cpu_pct=82.58 steal_pct=0.17
+[32/135] 約剩 31 分  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep2
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep2 tps=10000.10 p50_us=69.97 p99_us=192.68 cpu_pct=9.70 steal_pct=0.03
+[33/135] 約剩 31 分  x-bridge_rootless_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_rep2 tps=7293.05 p50_us=134.00 p99_us=192.00 cpu_pct=49.48 steal_pct=0.00
+[34/135] 約剩 30 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_rep2 gbps=9.90 cpu_pct=105.70 steal_pct=0.03
+[35/135] 約剩 30 分  pasta_rootless_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_rep2 tps=12465.33 p50_us=73.00 p99_us=133.00 cpu_pct=129.96 steal_pct=0.03
+[36/135] 約剩 29 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_rep2 gbps=9.89 cpu_pct=118.09 steal_pct=0.03
+[37/135] 約剩 29 分  pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep2 tps=11163.87 p50_us=85.00 p99_us=149.00 cpu_pct=92.69 steal_pct=0.06
+[38/135] 約剩 29 分  pasta_rootless_sockperf_n1_s64_r10000_rep2
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_rep2 tps=10000.10 p50_us=37.47 p99_us=289.50 cpu_pct=105.44 steal_pct=0.14
+[39/135] 約剩 28 分  x-bridge_rootless_sockperf_n1_s64_r10000_f0-3_rep2
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_f0-3_rep2 tps=10000.10 p50_us=77.18 p99_us=349.47 cpu_pct=19.28 steal_pct=0.14
+[40/135] 約剩 28 分  pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep2
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep2 tps=10000.10 p50_us=43.88 p99_us=246.66 cpu_pct=114.65 steal_pct=0.13
+[41/135] 約剩 28 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0,3_rep2
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0,3_rep2 gbps=9.90 cpu_pct=84.91 steal_pct=0.16
+[42/135] 約剩 28 分  x-pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep2
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep2 tps=10000.10 p50_us=70.83 p99_us=201.54 cpu_pct=11.89 steal_pct=0.00
+[43/135] 約剩 27 分  x-bridge_rootless_tcp_rr_n1_s1_r0_f0-3_rep2
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_f0-3_rep2 tps=6504.88 p50_us=149.00 p99_us=216.00 cpu_pct=42.32 steal_pct=0.06
+[44/135] 約剩 27 分  x-pasta_rootless_sockperf_n1_s64_r10000_rep2
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_rep2 tps=10000.10 p50_us=68.25 p99_us=320.42 cpu_pct=20.93 steal_pct=0.00
+[45/135] 約剩 27 分  x-bridge_rootless_sockperf_n1_s64_r10000_rep2
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_rep2 tps=10000.10 p50_us=75.51 p99_us=211.59 cpu_pct=50.02 steal_pct=0.00
+[46/135] 約剩 27 分  x-bridge_rootless_tcp_rr_n1_s1_r0_f0,3_rep2
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_f0,3_rep2 tps=6683.56 p50_us=146.00 p99_us=210.00 cpu_pct=38.49 steal_pct=0.00
+[47/135] 約剩 26 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep2
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep2 gbps=9.89 cpu_pct=114.77 steal_pct=0.06
+[48/135] 約剩 26 分  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep2 tps=10904.22 p50_us=88.00 p99_us=138.00 cpu_pct=107.08 steal_pct=0.06
+[49/135] 約剩 26 分  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep2
+  [1] rc=3 作廢  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep2 tps=10000.10 p50_us=75.44 p99_us=441.07 cpu_pct=3.00 steal_pct=0.07 加壓期間 CPU 只有 3.0%，觀察時間可能沒有對上
+  [2] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep2 tps=10000.10 p50_us=75.68 p99_us=430.73 cpu_pct=4.11 steal_pct=0.07
+[50/135] 約剩 26 分  pasta_rootless_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_rep2 gbps=0.20 cpu_pct=2.99 steal_pct=0.00
+[51/135] 約剩 26 分  x-pasta_rootless_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_rep2 tps=6420.05 p50_us=152.00 p99_us=210.00 cpu_pct=64.43 steal_pct=0.03
+[52/135] 約剩 25 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep2 gbps=0.38 cpu_pct=3.24 steal_pct=0.00
+[53/135] 約剩 25 分  x-pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep2
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep2 tps=6257.27 p50_us=156.00 p99_us=220.00 cpu_pct=46.98 steal_pct=0.03
+[54/135] 約剩 25 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep2 gbps=0.29 cpu_pct=2.25 steal_pct=0.03
+[55/135] 約剩 24 分  x-bridge_rootless_tcp_rr_n1_s1_r0_f0,3_rep3
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_f0,3_rep3 tps=6620.24 p50_us=147.00 p99_us=211.00 cpu_pct=44.12 steal_pct=0.06
+[56/135] 約剩 24 分  x-pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep3
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep3 tps=6025.29 p50_us=164.00 p99_us=223.00 cpu_pct=35.49 steal_pct=0.00
+[57/135] 約剩 23 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep3
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep3 gbps=9.89 cpu_pct=100.58 steal_pct=0.14
+[58/135] 約剩 23 分  pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep3
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep3 tps=10000.10 p50_us=47.42 p99_us=480.55 cpu_pct=114.01 steal_pct=0.03
+[59/135] 約剩 23 分  pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep3 tps=11064.72 p50_us=86.00 p99_us=142.00 cpu_pct=94.61 steal_pct=0.03
+[60/135] 約剩 22 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0,3_rep3
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0,3_rep3 gbps=9.90 cpu_pct=83.92 steal_pct=0.06
+[61/135] 約剩 22 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_rep3 gbps=9.90 cpu_pct=103.71 steal_pct=0.06
+[62/135] 約剩 22 分  x-pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep3
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep3 tps=10000.10 p50_us=76.55 p99_us=328.96 cpu_pct=27.40 steal_pct=0.03
+[63/135] 約剩 22 分  x-bridge_rootless_tcp_rr_n1_s1_r0_f0-3_rep3
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_f0-3_rep3 tps=6820.72 p50_us=143.00 p99_us=203.00 cpu_pct=38.95 steal_pct=0.06
+[64/135] 約剩 21 分  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep3
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep3 tps=10000.10 p50_us=79.11 p99_us=360.32 cpu_pct=23.59 steal_pct=0.06
+[65/135] 約剩 21 分  x-pasta_rootless_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_rep3 tps=6492.18 p50_us=151.00 p99_us=207.00 cpu_pct=62.07 steal_pct=0.25
+[66/135] 約剩 21 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0-3_rep3
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0-3_rep3 gbps=9.90 cpu_pct=66.08 steal_pct=0.17
+[67/135] 約剩 20 分  pasta_rootless_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_rep3 gbps=0.17 cpu_pct=2.37 steal_pct=0.03
+[68/135] 約剩 20 分  pasta_rootless_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_rep3 tps=12597.04 p50_us=74.00 p99_us=124.00 cpu_pct=132.69 steal_pct=0.00
+[69/135] 約剩 20 分  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep3
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep3 tps=10000.10 p50_us=77.23 p99_us=203.33 cpu_pct=27.53 steal_pct=0.03
+[70/135] 約剩 19 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep3 gbps=0.21 cpu_pct=1.62 steal_pct=0.00
+[71/135] 約剩 19 分  x-bridge_rootless_sockperf_n1_s64_r10000_rep3
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_rep3 tps=10000.10 p50_us=71.73 p99_us=200.94 cpu_pct=56.22 steal_pct=0.00
+[72/135] 約剩 19 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep3 gbps=0.19 cpu_pct=1.62 steal_pct=0.00
+[73/135] 約剩 19 分  x-bridge_rootless_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_rep3 tps=7618.98 p50_us=127.00 p99_us=186.00 cpu_pct=50.12 steal_pct=0.00
+[74/135] 約剩 18 分  pasta_rootless_sockperf_n1_s64_r10000_rep3
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_rep3 tps=10000.10 p50_us=37.37 p99_us=279.78 cpu_pct=121.10 steal_pct=0.00
+[75/135] 約剩 18 分  x-bridge_rootless_sockperf_n1_s64_r10000_f0-3_rep3
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_f0-3_rep3 tps=10000.10 p50_us=75.76 p99_us=276.37 cpu_pct=3.82 steal_pct=0.04
+[76/135] 約剩 18 分  x-pasta_rootless_sockperf_n1_s64_r10000_rep3
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_rep3 tps=10000.10 p50_us=68.24 p99_us=184.73 cpu_pct=10.18 steal_pct=0.06
+[77/135] 約剩 17 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep3
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep3 gbps=9.89 cpu_pct=80.66 steal_pct=0.07
+[78/135] 約剩 17 分  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep3 tps=10908.63 p50_us=89.00 p99_us=138.00 cpu_pct=108.58 steal_pct=0.00
+[79/135] 約剩 17 分  x-pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep3
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep3 tps=6042.08 p50_us=163.00 p99_us=226.00 cpu_pct=28.84 steal_pct=0.03
+[80/135] 約剩 16 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_rep3 gbps=9.89 cpu_pct=117.55 steal_pct=0.03
+[81/135] 約剩 16 分  pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep3
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep3 tps=10000.10 p50_us=43.49 p99_us=265.09 cpu_pct=144.41 steal_pct=0.00
+[82/135] 約剩 16 分  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep4
+  [1] rc=3 作廢  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep4 tps=10000.10 p50_us=68.42 p99_us=329.88 cpu_pct=0.98 steal_pct=0.07 加壓期間 CPU 只有 1.0%，觀察時間可能沒有對上
+  [2] rc=3 作廢  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep4 tps=10000.10 p50_us=69.85 p99_us=275.19 cpu_pct=2.59 steal_pct=0.07 加壓期間 CPU 只有 2.6%，觀察時間可能沒有對上
+  [3] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep4 tps=10000.10 p50_us=70.64 p99_us=407.46 cpu_pct=27.10 steal_pct=0.03
+[83/135] 約剩 16 分  pasta_rootless_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_rep4 gbps=0.19 cpu_pct=2.25 steal_pct=0.03
+[84/135] 約剩 16 分  x-pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep4
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep4 tps=6215.92 p50_us=158.00 p99_us=217.00 cpu_pct=38.00 steal_pct=0.00
+[85/135] 約剩 15 分  x-pasta_rootless_sockperf_n1_s64_r10000_rep4
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_rep4 tps=10000.10 p50_us=72.65 p99_us=253.73 cpu_pct=54.35 steal_pct=0.00
+[86/135] 約剩 15 分  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep4
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep4 tps=10000.10 p50_us=76.67 p99_us=218.93 cpu_pct=28.23 steal_pct=0.10
+[87/135] 約剩 15 分  pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep4
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep4 tps=10000.10 p50_us=43.66 p99_us=176.78 cpu_pct=140.88 steal_pct=0.15
+[88/135] 約剩 15 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_rep4 gbps=9.87 cpu_pct=118.51 steal_pct=0.06
+[89/135] 約剩 14 分  x-bridge_rootless_tcp_rr_n1_s1_r0_f0-3_rep4
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_f0-3_rep4 tps=6534.02 p50_us=149.00 p99_us=214.00 cpu_pct=36.82 steal_pct=0.10
+[90/135] 約剩 14 分  x-bridge_rootless_tcp_rr_n1_s1_r0_f0,3_rep4
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_f0,3_rep4 tps=6903.94 p50_us=142.00 p99_us=198.00 cpu_pct=39.52 steal_pct=0.03
+[91/135] 約剩 14 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep4 gbps=0.41 cpu_pct=4.37 steal_pct=0.00
+[92/135] 約剩 13 分  pasta_rootless_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_rep4 tps=12623.73 p50_us=74.00 p99_us=125.00 cpu_pct=130.16 steal_pct=0.06
+[93/135] 約剩 13 分  x-bridge_rootless_sockperf_n1_s64_r10000_rep4
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_rep4 tps=10000.10 p50_us=71.40 p99_us=445.12 cpu_pct=36.03 steal_pct=0.00
+[94/135] 約剩 13 分  pasta_rootless_sockperf_n1_s64_r10000_rep4
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_rep4 tps=10000.10 p50_us=37.59 p99_us=266.30 cpu_pct=170.41 steal_pct=0.08
+[95/135] 約剩 12 分  x-pasta_rootless_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_rep4 tps=6304.34 p50_us=156.00 p99_us=209.00 cpu_pct=61.18 steal_pct=0.03
+[96/135] 約剩 12 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0-3_rep4
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0-3_rep4 gbps=9.90 cpu_pct=72.43 steal_pct=0.27
+[97/135] 約剩 12 分  x-bridge_rootless_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_rep4 tps=7379.88 p50_us=133.00 p99_us=187.00 cpu_pct=48.47 steal_pct=0.03
+[98/135] 約剩 11 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep4
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep4 gbps=9.89 cpu_pct=93.11 steal_pct=0.07
+[99/135] 約剩 11 分  pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep4 tps=10839.95 p50_us=88.00 p99_us=148.00 cpu_pct=94.19 steal_pct=0.12
+[100/135] 約剩 11 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep4
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep4 gbps=9.88 cpu_pct=118.27 steal_pct=0.03
+[101/135] 約剩 10 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0,3_rep4
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0,3_rep4 gbps=9.90 cpu_pct=84.46 steal_pct=0.12
+[102/135] 約剩 10 分  pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep4
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep4 tps=10000.10 p50_us=47.87 p99_us=175.50 cpu_pct=108.53 steal_pct=0.17
+[103/135] 約剩 10 分  x-pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep4
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep4 tps=6352.74 p50_us=154.00 p99_us=215.00 cpu_pct=53.64 steal_pct=0.03
+[104/135] 約剩 10 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_rep4 gbps=9.90 cpu_pct=104.35 steal_pct=0.09
+[105/135] 約剩 9 分  x-bridge_rootless_sockperf_n1_s64_r10000_f0-3_rep4
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_f0-3_rep4 tps=10000.10 p50_us=78.02 p99_us=296.72 cpu_pct=30.24 steal_pct=0.10
+[106/135] 約剩 9 分  x-pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep4
+  [1] rc=3 作廢  x-pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep4 tps=10000.10 p50_us=76.09 p99_us=175.24 cpu_pct=1.77 steal_pct=0.03 加壓期間 CPU 只有 1.8%，觀察時間可能沒有對上
+  [2] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep4 tps=10000.10 p50_us=75.68 p99_us=398.83 cpu_pct=11.12 steal_pct=0.00
+[107/135] 約剩 9 分  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep4 tps=10666.80 p50_us=91.00 p99_us=139.00 cpu_pct=96.74 steal_pct=0.00
+[108/135] 約剩 8 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep4 gbps=0.19 cpu_pct=1.62 steal_pct=0.00
+[109/135] 約剩 8 分  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep5
+  [1] rc=3 作廢  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep5 tps=10000.10 p50_us=72.65 p99_us=127.74 cpu_pct=2.43 steal_pct=0.03 加壓期間 CPU 只有 2.4%，觀察時間可能沒有對上
+  [2] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep5 tps=10000.10 p50_us=75.01 p99_us=283.09 cpu_pct=13.30 steal_pct=0.03
+[110/135] 約剩 8 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_rep5 gbps=9.89 cpu_pct=118.61 steal_pct=0.03
+[111/135] 約剩 8 分  x-pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep5
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep5 tps=6177.35 p50_us=159.00 p99_us=221.00 cpu_pct=39.80 steal_pct=0.00
+[112/135] 約剩 7 分  x-pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep5
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep5 tps=5977.66 p50_us=164.00 p99_us=230.00 cpu_pct=41.29 steal_pct=0.00
+[113/135] 約剩 7 分  pasta_rootless_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_rep5 tps=12174.09 p50_us=75.00 p99_us=133.00 cpu_pct=136.03 steal_pct=0.00
+[114/135] 約剩 7 分  x-bridge_rootless_sockperf_n1_s64_r10000_rep5
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_rep5 tps=10000.10 p50_us=72.22 p99_us=160.73 cpu_pct=32.59 steal_pct=0.00
+[115/135] 約剩 6 分  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep5
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_f0,3_rep5 tps=10000.10 p50_us=75.63 p99_us=315.07 cpu_pct=13.83 steal_pct=0.00
+[116/135] 約剩 6 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep5 gbps=0.32 cpu_pct=2.87 steal_pct=0.00
+[117/135] 約剩 6 分  x-bridge_rootless_tcp_rr_n1_s1_r0_f0,3_rep5
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_f0,3_rep5 tps=6530.67 p50_us=148.00 p99_us=219.00 cpu_pct=44.75 steal_pct=0.06
+[118/135] 約剩 5 分  pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep5
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep5 tps=10000.10 p50_us=43.98 p99_us=464.08 cpu_pct=132.10 steal_pct=0.06
+[119/135] 約剩 5 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0,3_rep5
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0,3_rep5 gbps=9.90 cpu_pct=85.16 steal_pct=0.12
+[120/135] 約剩 5 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_rep5 gbps=9.90 cpu_pct=104.09 steal_pct=0.03
+[121/135] 約剩 5 分  x-pasta_rootless_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  x-pasta_rootless_tcp_rr_n1_s1_r0_rep5 tps=6478.25 p50_us=150.00 p99_us=210.00 cpu_pct=62.87 steal_pct=0.03
+[122/135] 約剩 4 分  x-pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep5
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_f0,3_rep5 tps=10000.10 p50_us=71.06 p99_us=124.64 cpu_pct=7.55 steal_pct=0.03
+[123/135] 約剩 4 分  pasta_rootless_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_rep5 gbps=0.34 cpu_pct=4.36 steal_pct=0.12
+[124/135] 約剩 4 分  x-bridge_rootless_tcp_rr_n1_s1_r0_f0-3_rep5
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_f0-3_rep5 tps=6692.86 p50_us=145.00 p99_us=214.00 cpu_pct=35.86 steal_pct=0.07
+[125/135] 約剩 3 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep5
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0,3_rep5 gbps=9.89 cpu_pct=115.83 steal_pct=0.06
+[126/135] 約剩 3 分  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep5
+  [1] rc=0 有效  x-pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep5 gbps=9.89 cpu_pct=117.89 steal_pct=0.06
+[127/135] 約剩 3 分  pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep5
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_f0-3_rep5 tps=10000.10 p50_us=44.10 p99_us=176.98 cpu_pct=125.57 steal_pct=0.07
+[128/135] 約剩 2 分  pasta_rootless_sockperf_n1_s64_r10000_rep5
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r10000_rep5 tps=10000.10 p50_us=37.55 p99_us=583.34 cpu_pct=164.48 steal_pct=0.06
+[129/135] 約剩 2 分  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0-3_rep5
+  [1] rc=0 有效  x-bridge_rootless_tcp_stream_n1_s16384_r0_f0-3_rep5 gbps=9.90 cpu_pct=82.03 steal_pct=0.31
+[130/135] 約剩 2 分  pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0,3_rep5 tps=10877.74 p50_us=86.00 p99_us=152.00 cpu_pct=93.00 steal_pct=0.12
+[131/135] 約剩 2 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep5 gbps=0.41 cpu_pct=4.36 steal_pct=0.00
+[132/135] 約剩 1 分  x-bridge_rootless_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  x-bridge_rootless_tcp_rr_n1_s1_r0_rep5 tps=7142.42 p50_us=136.00 p99_us=197.00 cpu_pct=50.48 steal_pct=0.03
+[133/135] 約剩 1 分  x-bridge_rootless_sockperf_n1_s64_r10000_f0-3_rep5
+  [1] rc=0 有效  x-bridge_rootless_sockperf_n1_s64_r10000_f0-3_rep5 tps=10000.10 p50_us=76.02 p99_us=173.60 cpu_pct=36.48 steal_pct=0.06
+[134/135] 約剩 1 分  x-pasta_rootless_sockperf_n1_s64_r10000_rep5
+  [1] rc=0 有效  x-pasta_rootless_sockperf_n1_s64_r10000_rep5 tps=10000.10 p50_us=68.64 p99_us=123.04 cpu_pct=44.89 steal_pct=0.03
+[135/135] 約剩 0 分  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep5 tps=10847.07 p50_us=89.00 p99_us=140.00 cpu_pct=107.71 steal_pct=0.10
+已合併 141 筆：20261223T121118Z-p4-fwd/summary.csv
+完成：有效 135、作廢 0、失敗 0
+
+: __STEP_COMPLETE__
+exit=0

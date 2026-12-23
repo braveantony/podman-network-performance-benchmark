@@ -1,0 +1,47 @@
+
+==== 步驟 6：暫停自動更新、鎖定 kernel 版本 ====
+$ echo "host=$(hostname)  user=$(id -un)  date=$(date -Is)"; . /etc/os-release; echo "os=${PRETTY_NAME}  kernel=$(uname -r)"
+host=host-a.example.com  user=user  date=2026-12-23T13:26:59+00:00
+os=Ubuntu 24.04.5 LTS  kernel=6.8.0-155-generic
+
+==== 目前狀態 ====
+$ systemctl is-enabled apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service
+enabled
+enabled
+enabled
+$ echo "鎖定中的套件：$(apt-mark showhold | xargs)"
+鎖定中的套件：
+$ readlink /boot/vmlinuz; ls /boot/vmlinuz-*
+vmlinuz-6.8.0-155-generic
+/boot/vmlinuz-6.8.0-149-generic  /boot/vmlinuz-6.8.0-155-generic
+
+==== 停用自動更新 ====
+$ sudo systemctl disable --now apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service
+Synchronizing state of unattended-upgrades.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install disable unattended-upgrades
+Removed "/etc/systemd/system/multi-user.target.wants/unattended-upgrades.service".
+Removed "/etc/systemd/system/timers.target.wants/apt-daily.timer".
+Removed "/etc/systemd/system/timers.target.wants/apt-daily-upgrade.timer".
+
+==== 鎖定 kernel 套件 ====
+$ sudo apt-mark hold linux-generic linux-headers-6.8.0-149 linux-headers-6.8.0-149-generic linux-headers-6.8.0-155 linux-headers-6.8.0-155-generic linux-headers-generic linux-image-6.8.0-149-generic linux-image-6.8.0-155-generic linux-image-generic linux-modules-6.8.0-149-generic linux-modules-6.8.0-155-generic linux-modules-extra-6.8.0-149-generic linux-modules-extra-6.8.0-155-generic
+linux-generic set on hold.
+linux-headers-6.8.0-149 set on hold.
+linux-headers-6.8.0-149-generic set on hold.
+linux-headers-6.8.0-155 set on hold.
+linux-headers-6.8.0-155-generic set on hold.
+linux-headers-generic set on hold.
+linux-image-6.8.0-149-generic set on hold.
+linux-image-6.8.0-155-generic set on hold.
+linux-image-generic set on hold.
+linux-modules-6.8.0-149-generic set on hold.
+linux-modules-6.8.0-155-generic set on hold.
+linux-modules-extra-6.8.0-149-generic set on hold.
+linux-modules-extra-6.8.0-155-generic set on hold.
+
+==== 確認 ====
+$ for u in apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service; do echo "$u $(systemctl is-enabled $u) $(systemctl is-active $u)"; done
+apt-daily.timer disabled inactive
+apt-daily-upgrade.timer disabled inactive
+unattended-upgrades.service disabled inactive
+OK：自動更新已暫停，13 個 kernel 套件已鎖定

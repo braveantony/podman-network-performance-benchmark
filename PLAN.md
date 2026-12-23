@@ -113,7 +113,7 @@
 | CPU governor、C-states | VM 裡沒有 cpufreq，無法調整 | 在報告中說明 |
 | **Proxmox vCPU pinning** | 兩台 VM 的 vCPU 固定在不同實體核心上，測試期間不跑其他重負載 VM | **需要使用者在 Proxmox 上設定** |
 | irqbalance | 測試期間停用，virtio-net 中斷固定在 CPU 0 | 參考 Cilium tuning guide |
-| CPU 配置 | CPU 0：系統、中斷、rootless 的轉送程式（pasta、rootlessport；配置方式在 P4 比較後定案）；CPU 1：server；CPU 2：client；CPU 3：observer | 在 container 裡用 `taskset` 固定。rootless 沒有 cpuset controller，不能用 `--cpuset-cpus`，所以兩種模式都用 `taskset` |
+| CPU 配置 | CPU 0：系統、中斷、rootless 的轉送程式（pasta、rootlessport；P4 比較後定案）；CPU 1：server；CPU 2：client；CPU 3：observer | 在 container 裡用 `taskset` 固定。rootless 沒有 cpuset controller，不能用 `--cpuset-cpus`，所以兩種模式都用 `taskset` |
 | offload | 記錄 `ethtool -k`，不做修改 | 每輪寫進 `env.json` |
 | MTU | bridge 一定明確指定，每個情境都記錄 | Podman 6.2.1 的 bridge 預設不是 1500：這台 rootful 是 9000，rootless 是 65520。pasta 預設 65520 |
 | 防火牆 | 記錄 `nft list ruleset` | tailscale 會加入規則 |
@@ -160,6 +160,14 @@
   - 防呆檢查 8 項通過，包含同時執行兩個測試時，第二個會被拒絕。
   - 失敗的錄影也保留，原因是檢查腳本的預期值寫錯，以及錄影時受到其他操作干擾。
 
+- P4 完成（2026-12-23）：415 次測試，存證在 `p4-validation/evidence/`。
+  - **雜訊底線**：10 次中離中位數最遠的一次，頻寬在 1.4% 以內、延遲大多在 4% 以內；例外是單機 `host` 的 sockperf，有一次偏離 27%。差異小於這些幅度的不下結論。單機 `pasta` 的頻寬本身就不穩定，會偏離 50–80%。
+  - **netperf 對照 iperf3**：訊息大小相同（128 KB）時，`host` 差 0.8%，`bridge-j` 差 4.9%，合格。netperf 用 16 KB 時，`bridge-j` 只有 12 Gbit/s，128 KB 有 45 Gbit/s，所以單機頻寬一定要標明訊息大小。P5 加測 128 KB。
+  - **轉送程式只用 CPU 0**：和「CPU 0、3」、「不限制」相比，延遲在三個情境都最低，跨主機頻寬沒有差別。單機 `pasta` 的頻寬在「不限制」時較高（0.41 對 0.19 Gbit/s），但三種都很慢，原因留到 P6。
+  - **CPU 成本改用 cycles**：小流量時，相同負載的 CPU% 會量到 0.1–40%，cycles 的變動小很多。作廢規則也改看 cycles。
+  - `TCP_RR` 的 netperf 延遲只有 1 µs 的精度，單機比較時改看每秒交易數。
+  - 期間 host-b 重開機換成和 host-a 相同的 kernel，用到它的測試全部重測，採用重測的結果。
+
 所有在 VM 上執行的步驟都寫成腳本並錄影，產出 `.cast` 和 `.txt`。P0、P1 用 `host-setup/record.sh`，P2 開始用 `tools/rec-publish.sh`。
 
 **時間估算**：P4 約 1 小時；P5 約 3–4 小時（675 次）；P6 視異常數量而定，約 2–4 小時；P7 約 8 小時（分兩次）；P8 約 4 小時。量測合計約 17–19 小時，可以放在背景或夜間執行。
@@ -188,7 +196,8 @@
 - **VM 雜訊**：用 `%steal` 監控、A/A 雜訊底線和跨開機測量處理。
 - **單機與跨主機的意義不同**：單機測的是 namespace 和轉發的成本；跨主機只和跨主機的 `host` 基準比較。
 - **只有 4 vCPU**：並行最多 4 條，無法像 Cilium 那樣測 32 條。
-- **兩台 kernel 版本不同**（6.8.0-155 和 6.8.0-136）：跨主機時只有 server 端在變，影響有限，但要記錄。
+- **實體網路是 10 Gbit/s**：扣掉標頭後，TCP 的理論上限在 MTU 9000 約 9.9 Gbit/s，MTU 1500 約 9.4 Gbit/s。P4 的跨主機 `host` 已經跑到 9.9，所以跨主機頻寬相同只代表都跑滿網路，不代表成本相同；要比較延遲、每 Gbit/s 的 CPU 用量，以及固定速率下的結果。
+- **kernel 版本**：兩台都是 6.8.0-155（host-b 在 2026-12-23 由 6.8.0-136 更新）。測量期間用 `host-setup/60-freeze-updates.sh` 暫停自動更新並鎖定 kernel，全部測完用 `61-restore-updates.sh` 恢復。
 - **MTU 不一致**：`x-host` 走 MTU 9000 的實體網卡，`x-bridge` 是 1500，所以加上 `x-bridge-j`（9000）拆開網路類型和 MTU 的影響。
 - **rootless 的 `x-bridge` 不經過 bridge**（2026-12-23 實測，`p2-networks/evidence/20261223T041932Z/`）：`rootlessport` 從 container 自己的 `lo` 連到 server。跨主機的 rootful 對 rootless，比的是 DNAT 和 `rootlessport` 兩種轉送方式，不是兩種 bridge。
 - **沒有做 vCPU pinning**：Proxmox 可能把 vCPU 移到不同的實體核心，結果的變動會比較大。用交錯排序、`%steal` 監控和分兩次開機測量降低影響，報告要註明。
@@ -205,4 +214,4 @@
 
 - [x] vCPU pinning：2026-12-23 決定先不做，報告要註明這個限制
 - [x] 正式測量分兩次開機：2026-12-23 決定要做
-- [ ] rootless 轉送程式的 CPU 配置：P4 比較後決定
+- [x] rootless 轉送程式的 CPU 配置：2026-12-23 依 P4 結果決定只用 CPU 0

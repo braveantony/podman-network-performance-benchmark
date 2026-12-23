@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """依序跑完一個階段的所有測試組合。中斷後用同樣的參數再執行一次，會從沒做完的地方繼續。
 
-  bench/run-suite.py --run <run-id> --phase p4|p5|p8-coarse [--reps N] [--duration 秒] [--dry-run]
+  bench/run-suite.py --run <run-id> --phase <階段> [--reps N] [--duration 秒] [--dry-run]
 
 - 每一輪（rep）都把順序打亂，避免時間漂移只影響某些情境；亂數種子由 run-id 決定，可以重現。
 - 作廢或失敗的結果改名保留（.void1、.fail1…），最多重測 2 次。
@@ -23,27 +23,36 @@ CROSS = [("x-host", "rootful"), ("x-host", "rootless"), ("x-bridge", "rootful"),
          ("x-bridge-j", "rootful"), ("x-pasta", "rootless"), ("x-macvlan", "rootful")]
 
 
-def t(test, streams=1, size=0, rate=0):
-    return {"test": test, "streams": streams, "size": size, "rate": rate}
+def t(test, streams=1, size=0, rate=0, fwd="0"):
+    """fwd：rootless 轉送程式可用的 CPU。"""
+    return {"test": test, "streams": streams, "size": size, "rate": rate, "fwd": fwd}
 
 
 SWEEP = (
-    [t("tcp_stream", n, 16384) for n in (1, 2, 4)] + [t("tcp_stream", 1, s) for s in (64, 1024, 65536)]
+    [t("tcp_stream", n, 16384) for n in (1, 2, 4)] + [t("tcp_stream", 1, s) for s in (64, 1024, 65536, 131072)]
     + [t("tcp_rr", 1, s) for s in (1, 1024, 16384)] + [t("tcp_rr", 4, 1)]
     + [t("tcp_crr", n, 1) for n in (1, 4)] + [t("udp_rr", 1, 1)]
     + [t("iperf_tcp", rate=r) for r in (0, 1, 3)] + [t("iperf_udp", rate=r) for r in (0, 0.2, 0.5, 1, 3)]
     + [t("sockperf", size=64, rate=r) for r in (10000, 50000, 100000)] + [t("rrul")]
 )
 KEY = [t("tcp_stream", 1, 16384), t("iperf_tcp"), t("tcp_rr", 1, 1), t("sockperf", size=64, rate=10000)]
+# 轉送程式放哪裡：只用 CPU 0、CPU 0 和 3、不限制
+FWD = [{**c, "fwd": f} for f in ("0", "0,3", "0-3") for c in (KEY[0], KEY[2], KEY[3])]
 PHASES = {   # 階段: (情境, 測項, 預設重複次數, 預設秒數)
     "p4": ([("host", "rootful"), ("bridge-j", "rootful"), ("x-host", "rootful")], KEY, 10, 10),
+    "p4-fwd": ([("pasta", "rootless"), ("x-pasta", "rootless"), ("x-bridge", "rootless")], FWD, 5, 10),
+    # host-b 重開機換 kernel 後，重測用到它的部分；netperf 用 128 KB，和 iperf3 的預設相同
+    "p4-size": ([("host", "rootful"), ("bridge-j", "rootful")], [t("tcp_stream", 1, 131072)], 10, 10),
+    "p4-cross": ([("x-host", "rootful")], KEY + [t("tcp_stream", 1, 131072)], 10, 10),
+    "p4-fwd-cross": ([("x-pasta", "rootless"), ("x-bridge", "rootless")], FWD, 5, 10),
     "p5": (LOCAL, SWEEP, 3, 10),
     "p8-coarse": (CROSS, SWEEP, 3, 10),
 }
 
 
 def case_id(s, m, c, rep):
-    return f"{s}_{m}_{c['test']}_n{c['streams']}_s{c['size']}_r{c['rate']}_rep{rep}"
+    fwd = "" if c["fwd"] == "0" else f"_f{c['fwd']}"
+    return f"{s}_{m}_{c['test']}_n{c['streams']}_s{c['size']}_r{c['rate']}{fwd}_rep{rep}"
 
 
 def set_aside(d, kind):
@@ -58,7 +67,8 @@ def run_case(args, s, m, c, rep):
     """回傳 ok、void 或 fail。"""
     d = ROOT / "results-raw" / args.run / "raw" / case_id(s, m, c, rep)
     cmd = ["bench/run-case.sh", "--run", args.run, "--scenario", s, "--mode", m, "--rep", str(rep),
-           "--duration", str(args.duration), "--test", c["test"], "--streams", str(c["streams"]), "--rate", str(c["rate"])]
+           "--duration", str(args.duration), "--test", c["test"], "--streams", str(c["streams"]), "--rate", str(c["rate"]),
+           "--fwd-cpus", c["fwd"]]
     if c["size"]:
         cmd += ["--size", str(c["size"])]
     for attempt in range(3):

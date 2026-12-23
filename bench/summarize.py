@@ -12,7 +12,7 @@ import statistics
 import sys
 
 STEAL_LIMIT = 2.0   # 平均 %steal 超過就作廢重測（PLAN 第 5 節）
-MIN_CPU_PCT = 3.0   # 加壓期間 CPU 幾乎閒置，代表觀察時間和測試沒有對上
+MIN_CYCLES = 400e6   # 有明顯流量但每秒 cycles 接近閒置，代表觀察時間和測試沒有對上。不看 CPU%：小流量時同樣的負載會量到 0–56%（P4）
 OBSERVER_CPU = "3"
 
 
@@ -135,8 +135,9 @@ def summarize_case(d):
     problems = []
     if steal > STEAL_LIMIT:
         problems.append(f"%steal {steal:.1f} 超過 {STEAL_LIMIT}")
-    if r["cpu_pct"] < MIN_CPU_PCT:
-        problems.append(f"加壓期間 CPU 只有 {r['cpu_pct']:.1f}%，觀察時間可能沒有對上")
+    busy_load = (r.get("gbps") or 0) >= 1 or (r.get("tps") or 0) >= 5000   # 流量很小時 CPU 低是正常的，例如 pasta
+    if busy_load and perf["cycles"] < MIN_CYCLES:
+        problems.append(f"加壓期間每秒只有 {perf['cycles'] / 1e6:.0f}M cycles，觀察時間可能沒有對上")
     if (d / "client-host-mpstat.json").exists():
         b, s, _ = cpu_from_mpstat(d / "client-host-mpstat.json", window(case))
         r["client_host_cpu_pct"], r["client_host_steal_pct"] = sum(b.values()), s

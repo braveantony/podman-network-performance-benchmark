@@ -1,0 +1,13 @@
+
+==== 步驟 6：暫停自動更新、鎖定 kernel 版本 ====
+$ echo "host=$(hostname)  user=$(id -un)  date=$(date -Is)"; . /etc/os-release; echo "os=${PRETTY_NAME}  kernel=$(uname -r)"
+host=host-b  user=user  date=2026-12-23T13:27:10+00:00
+os=Ubuntu 24.04.5 LTS  kernel=6.8.0-136-generic
+
+==== 目前狀態 ====
+$ systemctl is-enabled apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service
+disabled
+disabled
+disabled
+
+!! 失敗（exit 1）："$@"
