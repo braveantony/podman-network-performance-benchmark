@@ -139,7 +139,7 @@
 | P4 工具驗證 | A/A 雜訊測試；netperf 對照 iperf3；`host` 基準的 CPU 天花板 | 雜訊底線確定；兩種工具差距在 10% 以內 |
 | P5 粗掃 | 所有情境、所有測項，3 次、每次 10 秒 | 找出明顯的差異和異常，列成清單 |
 | P6 深入分析 | 對異常項目做 perf、FlameGraph、bpftrace | 每個異常都寫下瓶頸說明 |
-| P7 正式測量 | 只測有意義的組合，10 次、每次 30 秒，分兩次開機 | 信賴區間夠窄，可以下結論 |
+| P7 正式測量 | 只測有意義的組合，10 次、每次 30 秒，分兩次開機。經過轉送程式的情境加測「不限制 CPU」 | 信賴區間夠窄，可以下結論 |
 | P8 跨主機 | 3.2 節的情境，流程同 P5–P7 | 跨主機結果完整 |
 | P9 分析與報告 | 統計、圖表、結論 | 第 8 節的產出都完成 |
 | P10 文件網站 | 用 `astack:writing-documentation` 的規範搭配 Docusaurus，發布到 GitHub Pages。網站在 `website/` | 網站上線 |
@@ -167,6 +167,24 @@
   - **CPU 成本改用 cycles**：小流量時，相同負載的 CPU% 會量到 0.1–40%，cycles 的變動小很多。作廢規則也改看 cycles。
   - `TCP_RR` 的 netperf 延遲只有 1 µs 的精度，單機比較時改看每秒交易數。
   - 期間 host-b 重開機換成和 host-a 相同的 kernel，用到它的測試全部重測，採用重測的結果。
+
+- P5 完成（2026-12-23）：單機 234 種組合各 3 次，共 702 次，全部有效，存證在 `p5-coarse/evidence/20261223T141449Z/`。另有 1 次 `pasta` 的 `TCP_CRR` 出現 `Connection reset by peer`，重測後成功，失敗的紀錄保留。每組只有 3 次，以下是線索，不是結論。
+  - **`macvlan` 和 `ipvlan` 最快**：`TCP_RR` 每秒約 38,000 筆，`bridge` 約 37,000，`host` 約 35,000；CPU 成本也最低。
+  - **`pasta` 的往返延遲約為其他情境的 3 倍**：`TCP_RR` 的 P50 是 74 µs，其他是 25–28 µs。
+  - **`pasta` 不限速時只有約 0.17 Gbit/s，限速 3 Gbit/s 卻跑得到 3**：client 在 10 秒內有 33 次 TCP 逾時重傳，時間都花在等待。
+  - **rootless 比 rootful 稍慢**：`TCP_RR` 每秒少 2–5%，cycles 多約 8%。`host` 網路也一樣，所以不是網路類型造成的。
+  - **訊息 1 KB 時，MTU 影響很大**：`bridge`（MTU 1500）1.4 Gbit/s，`bridge-j`（MTU 9000）4.8 Gbit/s。
+  - **P5 發現的測量限制**：
+    - iperf3 限速時和 sockperf 的 client 會空轉，占滿 CPU 2。這些測試的 cycles 各情境幾乎一樣，不能拿來比較 CPU 成本。
+    - iperf3 UDP 的掉包，抽查 2 個情境都是 server 的接收緩衝區滿了（`RcvbufErrors`），不能說成網路掉包。
+    - sockperf 的 P99.9 在低流量時每個情境都是 1.1–1.4 ms，包含 `host`，懷疑是 client 的收、送兩個 thread 共用一顆 CPU。
+  - **P6 要查的項目**：
+    1. `pasta` 不限速時的封包在哪裡遺失，為什麼限速就正常。
+    2. sockperf 的尾端延遲是不是 CPU 配置造成的，以及怎麼改。
+    3. 固定流量的 CPU 成本要怎麼量，client 才不會空轉。
+    4. rootless 為什麼在 `host` 網路也比較慢。
+    5. `host` 為什麼比 `macvlan` 慢。
+    6. 1 KB 訊息時 `bridge` 和 `bridge-j` 的差距。
 
 所有在 VM 上執行的步驟都寫成腳本並錄影，產出 `.cast` 和 `.txt`。P0、P1 用 `host-setup/record.sh`，P2 開始用 `tools/rec-publish.sh`。
 
@@ -200,6 +218,8 @@
 - **kernel 版本**：兩台都是 6.8.0-155（host-b 在 2026-12-23 由 6.8.0-136 更新）。測量期間用 `host-setup/60-freeze-updates.sh` 暫停自動更新並鎖定 kernel，全部測完用 `61-restore-updates.sh` 恢復。
 - **MTU 不一致**：`x-host` 走 MTU 9000 的實體網卡，`x-bridge` 是 1500，所以加上 `x-bridge-j`（9000）拆開網路類型和 MTU 的影響。
 - **rootless 的 `x-bridge` 不經過 bridge**（2026-12-23 實測，`p2-networks/evidence/20261223T041932Z/`）：`rootlessport` 從 container 自己的 `lo` 連到 server。跨主機的 rootful 對 rootless，比的是 DNAT 和 `rootlessport` 兩種轉送方式，不是兩種 bridge。
+- **轉送程式固定在 CPU 0 可能造成偏差**：實際使用時 Podman 不會這樣固定。P4 裡單機 `pasta` 固定後延遲較低，但頻寬也較低。P7 加測「不限制」，報告兩種都列。P4 的「CPU 0、3」和「不限制」會和觀察工具共用 CPU 3，每組也只有 5 次，所以 P4 只用來選預設值，不當作結論。
+- **測完要還原**：兩台執行 `host-setup/61-restore-updates.sh`；host-a 為了開機後自動測量而開啟的 linger 要關掉。
 - **沒有做 vCPU pinning**：Proxmox 可能把 vCPU 移到不同的實體核心，結果的變動會比較大。用交錯排序、`%steal` 監控和分兩次開機測量降低影響，報告要註明。
 - **觀察工具本身的開銷**：perf record 只在 P6 深入分析時使用，正式測量（P7）只開低開銷的 mpstat 和 pidstat。
 

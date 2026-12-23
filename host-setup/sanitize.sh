@@ -37,6 +37,8 @@ case "${1:-}" in
         rel="${src#"${root}/${kind}-raw/"}"
         dst="${out}/$(sanitize_stream <<<"${rel}")"
         if [[ -e "${dst}" ]]; then continue; fi
+        # 還在錄的 .cast 沒有對應的 .txt，先跳過，否則不完整的版本之後不會被覆蓋
+        if [[ ${src} == *.cast && ! -e ${src%.cast}.txt ]]; then echo "還沒錄完，先跳過：${kind}-raw/${rel}" >&2; continue; fi
         if ! grep -qI . "${src}"; then echo "略過二進位檔：${kind}-raw/${rel}" >&2; continue; fi
         mkdir -p "$(dirname "${dst}")"
         sanitize_stream <"${src}" >"${dst}"
