@@ -1,0 +1,33 @@
+# evidence: p3-runner/10-every-test.sh host=local user=user run=20261223T035515Z attempt=3 converted=2026-12-23T04:08:48Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p3-runner/evidence/20261223T035515Z
+# 每個測項在同一個情境各跑一次，確認都能產生完整結果
+run=$(date -u +%Y%m%dT%H%M%SZ)-every-test
+one() { bench/run-case.sh --run "$run" --scenario bridge-j --mode rootless --duration 3 --warmup 1 "$@" </dev/null; }
+one --test tcp_stream --streams 4 --size 65536
+有效  bridge-j_rootless_tcp_stream_n4_s65536_r0_rep1 gbps=29.73 cpu_pct=288.66 steal_pct=0.25
+one --test tcp_rr --streams 4 --size 1024
+有效  bridge-j_rootless_tcp_rr_n4_s1024_r0_rep1 tps=99646.93 p50_us=35.00 p99_us=97.50 cpu_pct=244.96 steal_pct=0.50
+one --test tcp_crr
+有效  bridge-j_rootless_tcp_crr_n1_s1_r0_rep1 tps=14060.64 p50_us=63.00 p99_us=148.00 cpu_pct=217.27 steal_pct=0.25
+one --test udp_rr
+有效  bridge-j_rootless_udp_rr_n1_s1_r0_rep1 tps=36287.97 p50_us=26.00 p99_us=45.00 cpu_pct=85.85 steal_pct=0.26
+one --test iperf_tcp --rate 1
+有效  bridge-j_rootless_iperf_tcp_n1_s0_r1_rep1 gbps=1.00 cpu_pct=167.11 steal_pct=0.25
+one --test iperf_udp --rate 1
+有效  bridge-j_rootless_iperf_udp_n1_s0_r1_rep1 gbps=0.87 loss_pct=12.82 cpu_pct=142.94 steal_pct=0.00
+one --test sockperf --rate 10000
+有效  bridge-j_rootless_sockperf_n1_s64_r10000_rep1 tps=10000.39 p50_us=13.28 p99_us=847.57 cpu_pct=118.64 steal_pct=0.00
+one --test rrul
+有效  bridge-j_rootless_rrul_n1_s0_r0_rep1 gbps=37.86 idle_p50_us=79.02 p50_us=1559.90 p99_us=3269.11 cpu_pct=222.77 steal_pct=0.25
+python3 -I bench/summarize.py run "results-raw/$run" </dev/null
+已合併 8 筆：20261223T040740Z-every-test/summary.csv
+[[ $(python3 -I -c 'import csv,sys; print(sum(r["valid"]=="True" for r in csv.DictReader(open(sys.argv[1]))))' "results-raw/$run/summary.csv") -eq 8 ]] && echo "PASS: 8 個測項都有有效結果"
+PASS: 8 個測項都有有效結果
+cpu=$(python3 -I -c 'import csv,sys; print(*[r["cpu_pct"] for r in csv.DictReader(open(sys.argv[1])) if r["test"]=="sockperf"])' "results-raw/$run/summary.csv" </dev/null)
+echo "sockperf 加壓期間 CPU=$cpu%"
+sockperf 加壓期間 CPU=118.64%
+awk -v c="$cpu" 'BEGIN {exit !(c > 20)}' && echo "PASS: sockperf 的 CPU 取樣和測試時間對得上"
+PASS: sockperf 的 CPU 取樣和測試時間對得上
+
+: __STEP_COMPLETE__
+exit=0

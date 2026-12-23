@@ -4,6 +4,14 @@
 #   bench/verify-networks.sh local | cross
 # 這裡只確認連得通，不是效能測量。
 set -Eeuo pipefail
+# 同一時間只能有一個測試：container 名稱和 port 共用，同時跑也會互相搶 CPU。
+# 用 flock -o 重新執行自己，鎖才不會被 rootless 的常駐程式繼承而一直佔住。
+if [[ -z ${PNB_LOCKED:-} ]]; then
+  rc=0
+  PNB_LOCKED=1 flock -n -o -E 75 /tmp/pnb-bench.lock "$0" "$@" || rc=$?
+  if ((rc == 75)); then echo "另一個測試正在執行，這次不執行" >&2; fi
+  exit "${rc}"
+fi
 source "$(dirname "$0")/scenarios.sh"
 trap server_stop EXIT
 

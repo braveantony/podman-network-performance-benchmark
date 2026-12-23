@@ -1,0 +1,195 @@
+# evidence: p3-runner/20-every-scenario.sh host=local user=user run=20261223T035515Z attempt=1 converted=2026-12-23T03:58:14Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p3-runner/evidence/20261223T035515Z
+# 每個支援的情境和模式都跑一次 TCP_RR
+run=$(date -u +%Y%m%dT%H%M%SZ)-every-scenario
+source bench/scenarios.sh >/dev/null
+# shellcheck shell=bash
+# 所有測試情境的定義。networks.sh、verify-networks.sh 和之後的 runner 都讀這份。
+
+BENCH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../host-setup/versions.env
+source "${BENCH_DIR}/../host-setup/versions.env"
+# 上游版本（2026-12-16 查詢 GitHub release 與 passt.top 時的最新版）
+PODMAN_VERSION=v6.2.1
+CRUN_VERSION=1.31
+CONMON_VERSION=v2.2.1
+NETAVARK_VERSION=v2.1.0
+AARDVARK_DNS_VERSION=v2.1.0
+PASST_VERSION=2026_12_04.a39d958
+GO_VERSION=go1.27.5
+
+# 從原始碼編譯的工作目錄
+BUILD_DIR="${HOME}/src/podman-upstream"
+
+# P1 量測用 image（改版本時把 BENCH_IMAGE_VERSION 加一，舊的 image 和 archive 不會被覆蓋）
+BENCH_IMAGE_VERSION=3
+BASE_IMAGE=docker.io/library/ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
+NETPERF_COMMIT=afc51ff9764741da4ed6702651fba9d9c23f8557
+FLENT_VERSION=2.3.0
+FLAMEGRAPH_COMMIT=41fee1f99f9276008b7cd112fca19dc3ea84ac32
+# shellcheck source=site.local.example
+source "${BENCH_DIR}/site.local"
+# 這台環境的實際值，不進 git。
+HOST_B=198.18.6.99                      # 跨主機 client，要能用 SSH 金鑰登入
+PARENT_LOCAL=ens19                      # 單機 macvlan／ipvlan 的 parent
+PARENT_X=ens18                          # 跨主機用的網卡
+XMACVLAN_SUBNET=198.18.0.0/16
+XMACVLAN_GATEWAY=198.18.0.254
+XMACVLAN_RANGE=198.18.6.128/26          # 確認沒有其他機器使用的範圍
+
+export PATH="/usr/local/bin:${PATH}"
+BENCH_IMAGE="localhost/pnb-bench:${BENCH_IMAGE_VERSION}"
+SERVER=pnb-server
+CTRL_PORT=12865      # netserver 控制連線
+FLENT_PORTS=20000-20063
+CLIENT=pnb-client
+DATA_PORT=12866      # netperf 資料連線（TCP 和 UDP）固定用這個 port，才能用 -p 發布
+
+SCENARIOS_LOCAL=(host bridge bridge-j pasta macvlan ipvlan)
+SCENARIOS_CROSS=(x-host x-bridge x-bridge-j x-pasta x-macvlan)
+
+pm() { # pm <rootful|rootless> <podman 參數...>
+  local mode=$1; shift
+  if [[ ${mode} == rootful ]]; then sudo podman "$@"; else podman "$@"; fi
+}
+
+supported() { # supported <情境> <模式>
+  case "$1:$2" in
+    pasta:rootful | x-pasta:rootful) return 1 ;;
+    macvlan:rootless | ipvlan:rootless | x-macvlan:rootless) return 1 ;;
+  esac
+}
+
+network_of() { # 情境使用的 Podman 網路
+  case "$1" in
+    host | x-host) echo host ;;
+    pasta | x-pasta) echo pasta ;;
+    bridge | x-bridge) echo pnb-br1500 ;;
+    bridge-j | x-bridge-j) echo pnb-br9000 ;;
+    macvlan) echo pnb-macvlan ;;
+    ipvlan) echo pnb-ipvlan ;;
+    x-macvlan) echo pnb-xmacvlan ;;
+  esac
+}
+
+expected_mtu() { # server 網卡應有的 MTU；host 模式沒有自己的網卡
+  case "$1" in
+    host | x-host) echo - ;;
+    pasta | x-pasta) echo 65520 ;;
+    bridge | x-bridge) echo 1500 ;;
+    *) echo 9000 ;;
+  esac
+}
+
+is_published() { # 這個情境的 client 是否透過主機上發布的 port 連線
+  case "$1" in pasta | x-pasta | x-bridge | x-bridge-j) return 0 ;; *) return 1 ;; esac
+}
+
+server_start() { # server_start <情境> <模式> [netperf|iperf3|sockperf|flent]
+  local tool=${3:-netperf} args cmd ports p
+  args=(--network "$(network_of "$1")")
+  case "${tool}" in
+    netperf)
+      ports=("${CTRL_PORT}/tcp" "${DATA_PORT}-$((DATA_PORT + 3))/tcp" "${DATA_PORT}-$((DATA_PORT + 3))/udp")
+      cmd=(netserver -D -4 -p "${CTRL_PORT}") ;;
+    flent)
+      # Flent 不能指定資料 port，netserver 會挑隨機 port。把隨機 port 限制在小範圍，才能全部發布。
+      # UDP 延遲用 irtt：netperf 的 UDP_RR 在 Flent 裡會要求 server 綁定 client 看到的位址，經過 port 轉發就失敗。
+      ports=("${CTRL_PORT}/tcp" "${FLENT_PORTS}/tcp" 2112/udp)
+      cmd=(bash -c "irtt server -4 >/dev/null & exec netserver -D -4 -p ${CTRL_PORT}")
+      if is_published "$1"; then args+=(--sysctl "net.ipv4.ip_local_port_range=${FLENT_PORTS/-/ }"); fi ;;
+    iperf3)
+      ports=(5201/tcp 5201/udp); cmd=(iperf3 -s -4) ;;
+    sockperf)
+      ports=(11111/udp); cmd=(sockperf server -p 11111) ;;
+  esac
+  if is_published "$1"; then
+    for p in "${ports[@]}"; do args+=(-p "${p%/*}:${p}"); done
+  fi
+  pm "$2" run -d --name "${SERVER}" "${args[@]}" "${BENCH_IMAGE}" \
+    ${SERVER_CPU:+taskset -c "${SERVER_CPU}"} "${cmd[@]}" >/dev/null
+}
+
+server_stop() { # 兩種模式都清掉
+  podman rm -f -t 0 "${SERVER}" >/dev/null 2>&1 || true
+  sudo podman rm -f -t 0 "${SERVER}" >/dev/null 2>&1 || true
+}
+
+server_mtu() {
+  [[ $(expected_mtu "$1") == - ]] && { echo -; return; }
+  pm "$2" exec "${SERVER}" bash -c 'cat $(ls -d /sys/class/net/* | grep -v /lo$ | head -1)/mtu'
+}
+
+target_of() { # client 要連的位址（server 啟動後才查得到）
+  case "$1" in
+    host) echo 127.0.0.1 ;;
+    pasta) echo 169.254.1.2 ;;   # pasta 裡代表主機的位址（host.containers.internal）
+    x-host | x-bridge | x-bridge-j | x-pasta)
+      ip -j -4 addr show "${PARENT_X}" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)[0]["addr_info"][0]["local"])' ;;
+    *) pm "$2" inspect "${SERVER}" --format "{{(index .NetworkSettings.Networks \"$(network_of "$1")\").IPAddress}}" ;;
+  esac
+}
+
+client_run() { # client_run <情境> <模式> <命令...>；跨主機一律用 host-b 的 rootful host 網路
+  local s=$1 mode=$2; shift 2
+  if [[ ${s} == x-* ]]; then
+    ssh -o BatchMode=yes "${HOST_B}" "sudo podman run --rm --network host ${BENCH_IMAGE} $(printf '%q ' "$@")" </dev/null
+  else
+    pm "${mode}" run --rm --network "$(network_of "${s}")" "${BENCH_IMAGE}" "$@" </dev/null
+  fi
+}
+
+# 以下給 runner 用：client container 先啟動再用 exec 執行，啟動時間不會算進測量。
+client_start() { # client_start <情境> <模式>
+  if [[ $1 == x-* ]]; then
+    ssh -n -o BatchMode=yes "${HOST_B}" "sudo podman run -d --name ${CLIENT} --network host ${BENCH_IMAGE} sleep infinity" >/dev/null
+  else
+    pm "$2" run -d --name "${CLIENT}" --network "$(network_of "$1")" "${BENCH_IMAGE}" sleep infinity >/dev/null
+  fi
+}
+
+client_exec() { # client_exec <情境> <模式> <命令...>
+  local s=$1 mode=$2; shift 2
+  if [[ ${s} == x-* ]]; then
+    ssh -n -o BatchMode=yes "${HOST_B}" "sudo podman exec ${CLIENT} $(printf '%q ' "$@")"
+  else
+    pm "${mode}" exec "${CLIENT}" "$@" </dev/null
+  fi
+}
+
+client_stop() { # client_stop <情境>
+  if [[ $1 == x-* ]]; then
+    ssh -n -o BatchMode=yes "${HOST_B}" "sudo podman rm -f -t 0 ${CLIENT}" >/dev/null 2>&1 || true
+  else
+    podman rm -f -t 0 "${CLIENT}" >/dev/null 2>&1 || true
+    sudo podman rm -f -t 0 "${CLIENT}" >/dev/null 2>&1 || true
+  fi
+}
+n=0
+for s in "${SCENARIOS_LOCAL[@]}" "${SCENARIOS_CROSS[@]}"; do for m in rootful rootless; do
+  if supported "$s" "$m"; then bench/run-case.sh --run "$run" --scenario "$s" --mode "$m" --test tcp_rr --duration 3 --warmup 1 </dev/null; n=$((n+1)); fi
+done; done
+有效  host_rootful_tcp_rr_n1_s1_r0_rep1 tps=35902.22 p50_us=26.00 p99_us=46.00 cpu_pct=88.15 steal_pct=0.00
+有效  host_rootless_tcp_rr_n1_s1_r0_rep1 tps=32764.14 p50_us=28.00 p99_us=54.00 cpu_pct=86.86 steal_pct=0.26
+有效  bridge_rootful_tcp_rr_n1_s1_r0_rep1 tps=36751.23 p50_us=26.00 p99_us=43.00 cpu_pct=84.68 steal_pct=0.26
+有效  bridge_rootless_tcp_rr_n1_s1_r0_rep1 tps=35697.80 p50_us=27.00 p99_us=45.00 cpu_pct=84.96 steal_pct=0.26
+有效  bridge-j_rootful_tcp_rr_n1_s1_r0_rep1 tps=36463.84 p50_us=26.00 p99_us=44.00 cpu_pct=85.17 steal_pct=0.00
+有效  bridge-j_rootless_tcp_rr_n1_s1_r0_rep1 tps=34907.77 p50_us=27.00 p99_us=46.00 cpu_pct=87.20 steal_pct=0.00
+有效  pasta_rootless_tcp_rr_n1_s1_r0_rep1 tps=10071.46 p50_us=93.00 p99_us=169.00 cpu_pct=111.97 steal_pct=0.00
+有效  macvlan_rootful_tcp_rr_n1_s1_r0_rep1 tps=36328.13 p50_us=25.00 p99_us=50.00 cpu_pct=82.32 steal_pct=0.26
+有效  ipvlan_rootful_tcp_rr_n1_s1_r0_rep1 tps=35147.92 p50_us=25.00 p99_us=55.00 cpu_pct=85.35 steal_pct=0.26
+有效  x-host_rootful_tcp_rr_n1_s1_r0_rep1 tps=8320.43 p50_us=112.00 p99_us=198.00 cpu_pct=12.35 steal_pct=0.00
+有效  x-host_rootless_tcp_rr_n1_s1_r0_rep1 tps=8272.86 p50_us=110.00 p99_us=208.00 cpu_pct=13.49 steal_pct=0.00
+有效  x-bridge_rootful_tcp_rr_n1_s1_r0_rep1 tps=8208.41 p50_us=114.00 p99_us=202.00 cpu_pct=17.62 steal_pct=0.26
+有效  x-bridge_rootless_tcp_rr_n1_s1_r0_rep1 tps=6191.87 p50_us=154.00 p99_us=256.00 cpu_pct=49.07 steal_pct=0.00
+有效  x-bridge-j_rootful_tcp_rr_n1_s1_r0_rep1 tps=8337.80 p50_us=113.00 p99_us=198.00 cpu_pct=9.71 steal_pct=0.26
+有效  x-bridge-j_rootless_tcp_rr_n1_s1_r0_rep1 tps=6315.26 p50_us=148.00 p99_us=261.00 cpu_pct=35.90 steal_pct=0.00
+有效  x-pasta_rootless_tcp_rr_n1_s1_r0_rep1 tps=5867.86 p50_us=164.00 p99_us=261.00 cpu_pct=52.82 steal_pct=0.26
+有效  x-macvlan_rootful_tcp_rr_n1_s1_r0_rep1 tps=8746.15 p50_us=107.00 p99_us=190.00 cpu_pct=10.50 steal_pct=0.00
+python3 -I bench/summarize.py run "results-raw/$run" </dev/null
+已合併 17 筆：20261223T035628Z-every-scenario/summary.csv
+[[ $n -eq 17 && $(ls results-raw/"$run"/raw/*/summary.json | wc -l) -eq 17 ]] && echo "PASS: 17 個情境和模式的組合都有結果"
+PASS: 17 個情境和模式的組合都有結果
+
+: __STEP_COMPLETE__
+exit=0

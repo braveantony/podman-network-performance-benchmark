@@ -49,9 +49,9 @@
 | ID | rootful | rootless | 做法 |
 |---|---|---|---|
 | `x-host` | ✔ **跨主機基準** | ✔ | server 用 `--network host` |
-| `x-bridge` | ✔ | ✔ | server 在 bridge 上並 `-p` 發布 port（rootful 走 netavark DNAT，rootless 走 pasta port forwarding） |
+| `x-bridge` | ✔ | ✔ | server 在 bridge 上並 `-p` 發布 port（rootful 走 netavark DNAT，rootless 由 `rootlessport` 在主機上接收，再從 container 自己的 `lo` 連到 server，不經過 bridge） |
 | `x-pasta` | ✘ | ✔ | server 用 `--network pasta -p` |
-| `x-bridge-j` | ✔ | ✔ | 同 `x-bridge`，bridge 的 MTU 改成 9000 |
+| `x-bridge-j` | ✔ | 不測 | 同 `x-bridge`，bridge 的 MTU 改成 9000。rootless 不經過 bridge，和 `x-bridge` 是同一條路徑 |
 | `x-macvlan` | ✔ | ✘ | parent `ens18`，`--subnet 198.18.0.0/16 --gateway 198.18.0.254 --ip-range 198.18.6.128/26` |
 
 - client 固定用 host-b 上的 rootful `--network host` container，所以差異只來自 server 端。
@@ -61,12 +61,12 @@
 
 | 類別 | 工具與模式 | 參數掃描 | 主要指標 |
 |---|---|---|---|
-| 頻寬 | netperf `TCP_STREAM`；多條連線用 super_netperf | 連線數 1、2、4；訊息大小 64 B、1 KB、16 KB、64 KB | Gbit/s；每 Gbit/s 的 CPU 成本 |
-| 請求／回應 | netperf `TCP_RR`（持續連線） | 請求／回應大小 1 B、1 KB、16 KB；並行 1、4 | 每秒交易數；P50／P90／P99／P99.9 延遲 |
+| 頻寬 | netperf `TCP_STREAM`；多條連線同時啟動多個 netperf，各自指定資料 port | 連線數 1、2、4；訊息大小 64 B、1 KB、16 KB、64 KB | Gbit/s；每 Gbit/s 的 CPU 成本 |
+| 請求／回應 | netperf `TCP_RR`（持續連線） | 請求／回應大小 1 B、1 KB、16 KB；並行 1、4 | 每秒交易數；P50／P90／P99 延遲（netperf 不提供 P99.9，由 sockperf 補） |
 | 連線建立 | netperf `TCP_CRR`（每筆交易一條新連線） | 並行 1、4 | 每秒連線數 |
-| UDP | netperf `UDP_RR`；iperf3 `-u` 固定速率 | 速率 1、3、5 Gbit/s，以及不限速 | 延遲；丟包率；jitter |
+| UDP | netperf `UDP_RR`；iperf3 `-u` 固定速率 | 速率 0.2、0.5、1、3 Gbit/s，以及不限速（試跑時 `x-host` 在 1 Gbit/s 就會掉包） | 延遲；丟包率；jitter |
 | 固定速率延遲（開放式迴圈） | sockperf `under-load --mps` | 1 萬、5 萬、10 萬 msg/s | 延遲分佈，避免 coordinated omission |
-| 滿載延遲 | Flent `rrul`（4 上 4 下 TCP 加 ping 和 UDP 延遲） | — | 滿載時延遲上升多少 |
+| 滿載延遲 | Flent `rrul`（4 上 4 下 TCP 加 irtt 的 UDP 延遲；去掉 ICMP） | — | 滿載時延遲上升多少 |
 | 固定負載的 CPU 成本 | iperf3 `-b` 限速在相同 Gbit/s | 1、3 Gbit/s | 所有情境在**相同負載**下的 CPU%（參考 Cilium 把 CPU 正規化到固定頻寬） |
 | 交叉驗證 | iperf3 `TCP` 對照 netperf `TCP_STREAM` | 只用預設大小 | 兩種工具應該在 10% 以內 |
 
@@ -113,7 +113,7 @@
 | CPU governor、C-states | VM 裡沒有 cpufreq，無法調整 | 在報告中說明 |
 | **Proxmox vCPU pinning** | 兩台 VM 的 vCPU 固定在不同實體核心上，測試期間不跑其他重負載 VM | **需要使用者在 Proxmox 上設定** |
 | irqbalance | 測試期間停用，virtio-net 中斷固定在 CPU 0 | 參考 Cilium tuning guide |
-| CPU 配置 | CPU 0：系統、中斷、pasta；CPU 1：server；CPU 2：client；CPU 3：observer | 在 container 裡用 `taskset` 固定。rootless 沒有 cpuset controller，不能用 `--cpuset-cpus`，所以兩種模式都用 `taskset` |
+| CPU 配置 | CPU 0：系統、中斷、rootless 的轉送程式（pasta、rootlessport；配置方式在 P4 比較後定案）；CPU 1：server；CPU 2：client；CPU 3：observer | 在 container 裡用 `taskset` 固定。rootless 沒有 cpuset controller，不能用 `--cpuset-cpus`，所以兩種模式都用 `taskset` |
 | offload | 記錄 `ethtool -k`，不做修改 | 每輪寫進 `env.json` |
 | MTU | bridge 一定明確指定，每個情境都記錄 | Podman 6.2.1 的 bridge 預設不是 1500：這台 rootful 是 9000，rootless 是 65520。pasta 預設 65520 |
 | 防火牆 | 記錄 `nft list ruleset` | tailscale 會加入規則 |
@@ -135,14 +135,14 @@
 | P0 環境控制 | preflight 腳本：記錄環境、停用 irqbalance、固定中斷；請使用者設定 Proxmox pinning | 兩台都產生 `env.json` |
 | P1 Image | bench image（netperf、iperf3、sockperf、flent、irtt）和 observer image（sysstat、perf、bpftrace、FlameGraph） | rootful 和 rootless 的 image digest 相同；host-b 上的 digest 也相同 |
 | P2 Networks | `bench/networks.sh up/down`，涵蓋所有情境 | 每個情境的 client 都能連到 server |
-| P3 Runner | `run-case.sh`：一次跑一組（情境、模式、測項、參數、第幾次），同時啟動 observer | 原始輸出和觀察資料都存進 `results/<run-id>/raw/` |
+| P3 Runner | `run-case.sh`：一次跑一組（情境、模式、測項、參數、第幾次），同時啟動 observer | 原始輸出和觀察資料都存進 `results-raw/<run-id>/raw/`（不進 git），公開的是 `results/<run-id>/summary.csv` |
 | P4 工具驗證 | A/A 雜訊測試；netperf 對照 iperf3；`host` 基準的 CPU 天花板 | 雜訊底線確定；兩種工具差距在 10% 以內 |
 | P5 粗掃 | 所有情境、所有測項，3 次、每次 10 秒 | 找出明顯的差異和異常，列成清單 |
 | P6 深入分析 | 對異常項目做 perf、FlameGraph、bpftrace | 每個異常都寫下瓶頸說明 |
 | P7 正式測量 | 只測有意義的組合，10 次、每次 30 秒，分兩次開機 | 信賴區間夠窄，可以下結論 |
 | P8 跨主機 | 3.2 節的情境，流程同 P5–P7 | 跨主機結果完整 |
 | P9 分析與報告 | 統計、圖表、結論 | 第 8 節的產出都完成 |
-| P10 文件網站 | 用 anthropics/knowledge-work-plugins 的 documentation skills 搭配 Docusaurus 發佈到 GitHub Pages | 網站上線 |
+| P10 文件網站 | 用 `astack:writing-documentation` 的規範搭配 Docusaurus，發布到 GitHub Pages。網站在 `website/` | 網站上線 |
 
 **進度**
 - P0 完成（2026-12-18）：`host-setup/40-preflight.sh` 把 virtio 網卡中斷固定到 CPU 0（重開機後要重跑），取樣 `%steal`，產生 `results/env/<host>/env-*.json`。兩台都合格，`%steal` 為 0。
@@ -155,9 +155,14 @@
   - rootless 的 `macvlan` 和 `ipvlan` 啟動失敗，因為 rootless 的網路環境裡沒有 `ens19`。
   - rootless 的 `x-macvlan` 能啟動，但接到的是 pasta 建立的同名 `ens18`，不是實體網卡，所以另一台主機連不到。
 
+- P3 完成（2026-12-23）：`bench/run-case.sh` 執行單次測試，`bench/run-suite.py` 排定順序，`bench/summarize.py` 整理結果。存證在 `p3-runner/evidence/`。
+  - 8 種測試都能產生有效結果。
+  - 防呆檢查 8 項通過，包含同時執行兩個測試時，第二個會被拒絕。
+  - 失敗的錄影也保留，原因是檢查腳本的預期值寫錯，以及錄影時受到其他操作干擾。
+
 所有在 VM 上執行的步驟都寫成腳本並錄影，產出 `.cast` 和 `.txt`。P0、P1 用 `host-setup/record.sh`，P2 開始用 `tools/rec-publish.sh`。
 
-**時間估算**：P4 約 1 小時；P5 約 2 小時；P6 視異常數量而定，約 2–4 小時；P7 約 8 小時（分兩次）；P8 約 4 小時。量測合計約 17–19 小時，可以放在背景或夜間執行。
+**時間估算**：P4 約 1 小時；P5 約 3–4 小時（675 次）；P6 視異常數量而定，約 2–4 小時；P7 約 8 小時（分兩次）；P8 約 4 小時。量測合計約 17–19 小時，可以放在背景或夜間執行。
 
 ## 8. 產出
 
@@ -172,10 +177,10 @@
 ## 9. 預期假設（測完再驗證）
 
 - H1：`host` 的 rootful 和 rootless 沒有顯著差異（同一個 network namespace）。
-- H2：`bridge` 的流量都在 kernel 內，rootful 和 rootless 差不多，大約是 host 的 80–95%。
+- H2：單機 `bridge` 的流量都在 kernel 內，rootful 和 rootless 差不多，大約是 host 的 80–95%。
 - H3：`pasta` 經過 user-space 轉發，`TCP_RR`、`TCP_CRR` 和滿載延遲會明顯較差，每 Gbit/s 的 CPU 成本最高；但高 MTU 可能讓單條連線的頻寬不差。
 - H4：`macvlan` 和 `ipvlan` 的延遲最接近 host。
-- H5：rootless 的代價主要出現在「經過 pasta 的路徑」（`pasta`、`x-bridge` rootless），而不是 rootless 本身。
+- H5：rootless 的代價主要出現在「經過轉送程式的路徑」（`pasta`、`x-pasta` 和 rootless 的 `x-bridge`），而不是 rootless 本身。
 - H6：單機測試的瓶頸是 CPU；跨主機測試的瓶頸可能是 virtio-net 或 Proxmox bridge。
 
 ## 10. 風險與限制
@@ -185,7 +190,8 @@
 - **只有 4 vCPU**：並行最多 4 條，無法像 Cilium 那樣測 32 條。
 - **兩台 kernel 版本不同**（6.8.0-155 和 6.8.0-136）：跨主機時只有 server 端在變，影響有限，但要記錄。
 - **MTU 不一致**：`x-host` 走 MTU 9000 的實體網卡，`x-bridge` 是 1500，所以加上 `x-bridge-j`（9000）拆開網路類型和 MTU 的影響。
-- **`x-bridge` 不能直接比較 rootful 和 rootless**：rootless 由 pasta 在主機上代收連線，外部線路的 MSS 是 8948；rootful 是 1448。比較兩種模式要看 `x-bridge-j`，兩邊的 MSS 都是 8948。
+- **rootless 的 `x-bridge` 不經過 bridge**（2026-12-23 實測，`p2-networks/evidence/20261223T041932Z/`）：`rootlessport` 從 container 自己的 `lo` 連到 server。跨主機的 rootful 對 rootless，比的是 DNAT 和 `rootlessport` 兩種轉送方式，不是兩種 bridge。
+- **沒有做 vCPU pinning**：Proxmox 可能把 vCPU 移到不同的實體核心，結果的變動會比較大。用交錯排序、`%steal` 監控和分兩次開機測量降低影響，報告要註明。
 - **觀察工具本身的開銷**：perf record 只在 P6 深入分析時使用，正式測量（P7）只開低開銷的 mpstat 和 pidstat。
 
 ## 11. 參考資料
@@ -197,5 +203,6 @@
 
 ## 12. 待決事項
 
-- [ ] 在 Proxmox 上幫兩台 VM 設定 vCPU pinning，並確認測試期間沒有其他重負載 VM（需要使用者處理）
-- [ ] 要不要做兩次開機的跨開機測量（會讓 P7 多花一倍時間）
+- [x] vCPU pinning：2026-12-23 決定先不做，報告要註明這個限制
+- [x] 正式測量分兩次開機：2026-12-23 決定要做
+- [ ] rootless 轉送程式的 CPU 配置：P4 比較後決定

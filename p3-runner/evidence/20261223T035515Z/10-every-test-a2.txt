@@ -1,0 +1,20 @@
+# evidence: p3-runner/10-every-test.sh host=local user=user run=20261223T035515Z attempt=2 converted=2026-12-23T04:02:27Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p3-runner/evidence/20261223T035515Z
+# 每個測項在同一個情境各跑一次，確認都能產生完整結果
+run=$(date -u +%Y%m%dT%H%M%SZ)-every-test
+one() { bench/run-case.sh --run "$run" --scenario bridge-j --mode rootless --duration 3 --warmup 1 "$@" </dev/null; }
+one --test tcp_stream --streams 4 --size 65536
+有效  bridge-j_rootless_tcp_stream_n4_s65536_r0_rep1 gbps=33.41 cpu_pct=154.87 steal_pct=0.00
+one --test tcp_rr --streams 4 --size 1024
+有效  bridge-j_rootless_tcp_rr_n4_s1024_r0_rep1 tps=112950.17 p50_us=33.00 p99_us=73.00 cpu_pct=198.99 steal_pct=0.25
+one --test tcp_crr
+有效  bridge-j_rootless_tcp_crr_n1_s1_r0_rep1 tps=16089.08 p50_us=57.00 p99_us=108.00 cpu_pct=122.64 steal_pct=0.00
+one --test udp_rr
+有效  bridge-j_rootless_udp_rr_n1_s1_r0_rep1 tps=35632.64 p50_us=26.00 p99_us=49.00 cpu_pct=87.24 steal_pct=0.00
+one --test iperf_tcp --rate 1
+有效  bridge-j_rootless_iperf_tcp_n1_s0_r1_rep1 gbps=1.00 cpu_pct=101.03 steal_pct=0.00
+one --test iperf_udp --rate 1
+有效  bridge-j_rootless_iperf_udp_n1_s0_r1_rep1 gbps=0.84 loss_pct=16.31 cpu_pct=169.33 steal_pct=0.23
+one --test sockperf --rate 10000
+Error: no container with name or ID "pnb-server" found: no such container
+exit=125

@@ -11,6 +11,8 @@ export PATH="/usr/local/bin:${PATH}"
 BENCH_IMAGE="localhost/pnb-bench:${BENCH_IMAGE_VERSION}"
 SERVER=pnb-server
 CTRL_PORT=12865      # netserver 控制連線
+FLENT_PORTS=20000-20063
+CLIENT=pnb-client
 DATA_PORT=12866      # netperf 資料連線（TCP 和 UDP）固定用這個 port，才能用 -p 發布
 
 SCENARIOS_LOCAL=(host bridge bridge-j pasta macvlan ipvlan)
@@ -49,13 +51,33 @@ expected_mtu() { # server 網卡應有的 MTU；host 模式沒有自己的網卡
   esac
 }
 
-server_start() { # server_start <情境> <模式>
-  local args=(--network "$(network_of "$1")")
-  case "$1" in
-    pasta | x-pasta | x-bridge | x-bridge-j)
-      args+=(-p "${CTRL_PORT}:${CTRL_PORT}/tcp" -p "${DATA_PORT}:${DATA_PORT}/tcp" -p "${DATA_PORT}:${DATA_PORT}/udp") ;;
+is_published() { # 這個情境的 client 是否透過主機上發布的 port 連線
+  case "$1" in pasta | x-pasta | x-bridge | x-bridge-j) return 0 ;; *) return 1 ;; esac
+}
+
+server_start() { # server_start <情境> <模式> [netperf|iperf3|sockperf|flent]
+  local tool=${3:-netperf} args cmd ports p
+  args=(--network "$(network_of "$1")")
+  case "${tool}" in
+    netperf)
+      ports=("${CTRL_PORT}/tcp" "${DATA_PORT}-$((DATA_PORT + 3))/tcp" "${DATA_PORT}-$((DATA_PORT + 3))/udp")
+      cmd=(netserver -D -4 -p "${CTRL_PORT}") ;;
+    flent)
+      # Flent 不能指定資料 port，netserver 會挑隨機 port。把隨機 port 限制在小範圍，才能全部發布。
+      # UDP 延遲用 irtt：netperf 的 UDP_RR 在 Flent 裡會要求 server 綁定 client 看到的位址，經過 port 轉發就失敗。
+      ports=("${CTRL_PORT}/tcp" "${FLENT_PORTS}/tcp" 2112/udp)
+      cmd=(bash -c "irtt server -4 >/dev/null & exec netserver -D -4 -p ${CTRL_PORT}")
+      if is_published "$1"; then args+=(--sysctl "net.ipv4.ip_local_port_range=${FLENT_PORTS/-/ }"); fi ;;
+    iperf3)
+      ports=(5201/tcp 5201/udp); cmd=(iperf3 -s -4) ;;
+    sockperf)
+      ports=(11111/udp); cmd=(sockperf server -p 11111) ;;
   esac
-  pm "$2" run -d --name "${SERVER}" "${args[@]}" "${BENCH_IMAGE}" netserver -D -4 -p "${CTRL_PORT}" >/dev/null
+  if is_published "$1"; then
+    for p in "${ports[@]}"; do args+=(-p "${p%/*}:${p}"); done
+  fi
+  pm "$2" run -d --name "${SERVER}" "${args[@]}" "${BENCH_IMAGE}" \
+    ${SERVER_CPU:+taskset -c "${SERVER_CPU}"} "${cmd[@]}" >/dev/null
 }
 
 server_stop() { # 兩種模式都清掉
@@ -84,5 +106,32 @@ client_run() { # client_run <情境> <模式> <命令...>；跨主機一律用 h
     ssh -o BatchMode=yes "${HOST_B}" "sudo podman run --rm --network host ${BENCH_IMAGE} $(printf '%q ' "$@")" </dev/null
   else
     pm "${mode}" run --rm --network "$(network_of "${s}")" "${BENCH_IMAGE}" "$@" </dev/null
+  fi
+}
+
+# 以下給 runner 用：client container 先啟動再用 exec 執行，啟動時間不會算進測量。
+client_start() { # client_start <情境> <模式>
+  if [[ $1 == x-* ]]; then
+    ssh -n -o BatchMode=yes "${HOST_B}" "sudo podman run -d --name ${CLIENT} --network host ${BENCH_IMAGE} sleep infinity" >/dev/null
+  else
+    pm "$2" run -d --name "${CLIENT}" --network "$(network_of "$1")" "${BENCH_IMAGE}" sleep infinity >/dev/null
+  fi
+}
+
+client_exec() { # client_exec <情境> <模式> <命令...>
+  local s=$1 mode=$2; shift 2
+  if [[ ${s} == x-* ]]; then
+    ssh -n -o BatchMode=yes "${HOST_B}" "sudo podman exec ${CLIENT} $(printf '%q ' "$@")"
+  else
+    pm "${mode}" exec "${CLIENT}" "$@" </dev/null
+  fi
+}
+
+client_stop() { # client_stop <情境>
+  if [[ $1 == x-* ]]; then
+    ssh -n -o BatchMode=yes "${HOST_B}" "sudo podman rm -f -t 0 ${CLIENT}" >/dev/null 2>&1 || true
+  else
+    podman rm -f -t 0 "${CLIENT}" >/dev/null 2>&1 || true
+    sudo podman rm -f -t 0 "${CLIENT}" >/dev/null 2>&1 || true
   fi
 }

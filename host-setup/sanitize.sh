@@ -4,7 +4,7 @@
 #
 #   sanitize.sh publish 把 casts-raw/、results-raw/ 底下的文字檔轉成 casts/、results/ 的遮蔽版；
 #                       evidence-raw/<元件>/evidence/ 轉到 <元件>/evidence/
-#                       （路徑也會遮蔽；已存在的不覆蓋；二進位檔不公開）
+#                       （路徑也會遮蔽；已存在的不覆蓋；二進位檔和 raw/ 底下的逐次原始輸出不公開）
 #   sanitize.sh check   檢查 git 追蹤和暫存的檔案裡還有沒有真實值，有就回傳 1
 #   sanitize.sh tree    就地遮蔽目前目錄下的所有檔案和路徑（給 git filter-branch 用）
 set -Eeuo pipefail
@@ -33,7 +33,7 @@ case "${1:-}" in
       out="${root}/${kind}"
       if [[ ${kind} == evidence ]]; then out="${root}"; fi
       [[ -d "${root}/${kind}-raw" ]] || continue
-      find "${root}/${kind}-raw" -mindepth 2 -type f -print0 | sort -z | while IFS= read -r -d '' src; do
+      find "${root}/${kind}-raw" -mindepth 2 -type f ! -path '*/raw/*' -print0 | sort -z | while IFS= read -r -d '' src; do
         rel="${src#"${root}/${kind}-raw/"}"
         dst="${out}/$(sanitize_stream <<<"${rel}")"
         if [[ -e "${dst}" ]]; then continue; fi
