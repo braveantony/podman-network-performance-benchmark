@@ -1,0 +1,22 @@
+/* 標題大小依層級遞減，避免子標題比上層大 */
+.markdown h2 { font-size: 1.25rem; }
+.markdown h3 { font-size: 1.125rem; }
+.markdown h4 { font-size: 1.05rem; }
+.markdown h5 { font-size: 1rem; }
+
+/* Mermaid 圖撐滿內容寬度，點一下全螢幕放大 */
+.docusaurus-mermaid-container { cursor: zoom-in; text-align: center; }
+.docusaurus-mermaid-container svg { width: 100% !important; max-width: 100% !important; height: auto; max-height: 560px; }
+.mermaid-overlay {
+  position: fixed; inset: 0; z-index: 10000; overflow: auto; cursor: zoom-out;
+  padding: 2rem; background: var(--ifm-background-surface-color, #fff); text-align: center;
+}
+.mermaid-overlay svg { width: min(96vw, 1400px); height: auto; max-width: none; }
+body.mermaid-zoom-open { overflow: hidden; }
+
+/* 截圖加框線，點一下原尺寸檢視 */
+.markdown img { cursor: zoom-in; border: 1px solid var(--ifm-color-emphasis-300); border-radius: 4px; width: 100%; max-height: 720px; object-fit: cover; object-position: top; }
+.mermaid-overlay img.zoomed-shot { max-width: 100%; height: auto; border: 0; }
+
+/* 執行結果（```output）自動換行，長的錯誤訊息不用往右捲 */
+.language-output code { white-space: pre-wrap !important; overflow-wrap: anywhere; }

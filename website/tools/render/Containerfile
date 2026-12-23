@@ -1,0 +1,6 @@
+# 渲染網站設備圖用的 Blender 環境，只在需要重畫時使用：
+#   podman build -t localhost/pnb-render:1 website/tools/render
+#   podman run --rm -v "$PWD/website:/w:Z" -w /w/tools/render localhost/pnb-render:1 python scene.py /w/static/img/devices all
+FROM docker.io/library/python:3.13-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends libx11-6 libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libgomp1 fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir bpy==5.3.1 pillow

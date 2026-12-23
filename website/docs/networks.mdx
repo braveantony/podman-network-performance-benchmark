@@ -1,0 +1,200 @@
+---
+title: 比較哪些網路
+---
+
+import NetPath, {Legend} from '@site/src/components/NetPath';
+
+# 比較哪些網路
+
+測試分成兩組：兩個 container 都在同一台主機，以及 container 分別在兩台主機。同一台主機測的是網路這一層本身的成本；兩台主機測的是實際對外服務時的表現。
+
+每次測試都有一個 **server**（等待連線的一方）和一個 **client**（發出連線的一方）。
+
+下面的圖用一條線表示封包從 client 到 server 的路徑。有顏色的底板是主機：藍色是 host-a，橘色是 host-b。只有一塊底板，代表流量都在同一台主機裡；有兩塊，代表流量會經過兩台主機之間的網路。
+
+底板裡的每個區域是一個 **netns**（network namespace）。每個 netns 有自己的網卡和 IP，彼此隔開：
+
+- **host netns**：主機自己的 netns，對外網卡在這裡。
+- **container netns**：每個 container 自己的 netns。使用 host 網路的 container 例外，直接用 host netns。
+- **rootless netns**：rootless 使用 bridge 時，Podman 另外建立的 netns，用來放 bridge。
+
+線上的每一站是封包經過的元件，名稱下方標明種類：
+
+<Legend />
+
+## 同一台主機
+
+### host 是比較的基準
+
+使用 `--network host`，container 直接用主機的網路，沒有任何轉發。其他網路都和 rootful 的 host 比較，看多花了多少成本。
+
+### bridge
+
+Podman 在主機上建立一個虛擬的網路交換器，每個 container 用一條虛擬網路線接上去。這是最常用的網路，rootful 和 rootless 都能用。
+
+rootful 的 bridge 在 host netns：
+
+<NetPath
+  label="同一台主機，rootful 的 bridge 封包路徑"
+  hosts={[
+    {name: 'host-a', spaces: [
+      {name: 'client container netns', nodes: ['process:client', 'device:eth0']},
+      {name: 'host netns', nodes: ['device:veth', 'device:bridge', 'device:veth']},
+      {name: 'server container netns', nodes: ['device:eth0', 'process:server']},
+    ]},
+  ]}
+/>
+
+rootless 的 bridge 在 rootless netns，在主機上用 `ip link` 看不到：
+
+<NetPath
+  label="同一台主機，rootless 的 bridge 封包路徑"
+  hosts={[
+    {name: 'host-a', spaces: [
+      {name: 'client container netns', nodes: ['process:client', 'device:eth0']},
+      {name: 'rootless netns', nodes: ['device:veth', 'device:bridge', 'device:veth']},
+      {name: 'server container netns', nodes: ['device:eth0', 'process:server']},
+    ]},
+  ]}
+/>
+
+**名詞**
+
+- **eth0**：container 裡看到的網卡。
+- **veth**：成對的虛擬網卡，像一條網路線，一端是 container 裡的 eth0，另一端接在 bridge 上。
+- **bridge**：kernel 裡的虛擬交換器，把封包轉給正確的 container。
+
+**流程**
+
+1. client 送出的封包，從自己的 eth0 經過 veth 到 bridge。
+2. bridge 找到 server 接在哪一條 veth，把封包轉過去。
+3. 全程都在 kernel 裡完成，沒有其他程式參與。
+
+rootful 和 rootless 經過的元件相同，只差在 bridge 放在哪個 netns。
+
+測試分成兩種設定，只差在 MTU：
+
+- `bridge`：MTU 1500
+- `bridge-j`：MTU 9000
+
+**MTU** 是一個封包最多能裝多少資料。MTU 越大，傳同樣的資料需要的封包越少。
+
+### pasta
+
+pasta 是一個在一般帳號下執行的程式，負責在 container 和主機之間轉送資料，不需要 root 權限。Podman 6.2.1 只有 rootless 能用。
+
+<NetPath
+  label="同一台主機，pasta 封包路徑"
+  hosts={[
+    {name: 'host-a', spaces: [
+      {name: 'client container netns', nodes: ['process:client', 'device:tap']},
+      {name: 'host netns', nodes: ['process:pasta|讀取 client 的封包', 'device:lo', 'process:pasta|監聽 server 的連接埠']},
+      {name: 'server container netns', nodes: ['device:tap', 'process:server']},
+    ]},
+  ]}
+/>
+
+**名詞**
+
+- **pasta**：一個執行中的程式。每個使用 pasta 網路的 container 都有自己的一個，所以圖上有兩個。
+- **tap**：一種虛擬網卡，封包會交給一個程式處理，這裡是交給 pasta。
+- **lo**：主機連到自己時使用的虛擬網卡，封包不會離開主機。
+
+**流程**
+
+1. client 送出的封包到達 tap，由 client 的 pasta 讀走。這個 pasta 只讀封包，沒有監聽連接埠。
+2. client 的 pasta 在主機上建立一條一般的連線，經過 lo 連到 server 開放的連接埠。在這個連接埠監聽的是 server 的 pasta。
+3. server 的 pasta 經過另一張 tap，把資料交給 server。
+
+和 bridge 不同，資料要經過兩個一般的程式，每次都要在程式和 kernel 之間來回，所以預期 CPU 成本較高。
+
+### macvlan 和 ipvlan
+
+兩者都是直接在主機的網卡上切出虛擬網卡，交給 container 使用，不經過 bridge。只有 rootful 能用。
+
+- **macvlan**：每個 container 有自己的 MAC 位址，在網路上看起來像獨立的機器。
+- **ipvlan**：所有 container 共用主機網卡的 MAC 位址，只有 IP 不同。
+
+兩個 container 在同一台主機時，kernel 直接把封包從一張虛擬網卡交給另一張，不會真的送到主機的網卡。
+
+## 兩台主機
+
+server 在 host-a，client 固定在 host-b 上使用 host 網路。client 永遠相同，所以差距只來自 server 使用的網路。
+
+server 接在 bridge 上時，要對外開放連接埠，其他主機才連得到。rootful 和 rootless 的做法完全不同。
+
+### rootful 的 bridge
+
+<NetPath
+  label="兩台主機，rootful 的 bridge 封包路徑"
+  hosts={[
+    {name: 'host-b', spaces: [
+      {name: 'host netns', nodes: ['process:client']},
+    ]},
+    {name: 'host-a', spaces: [
+      {name: 'host netns', nodes: ['device:對外網卡', 'rule:DNAT', 'device:bridge', 'device:veth']},
+      {name: 'server container netns', nodes: ['device:eth0', 'process:server']},
+    ]},
+  ]}
+/>
+
+**名詞**
+
+- **DNAT**：改寫目的位址。封包到達時，kernel 把目的地從主機的 IP 改成 container 的 IP。
+
+**流程**
+
+1. client 連到 host-a 的 IP。
+2. kernel 用 DNAT 改寫目的位址，把封包送進 bridge。
+3. 封包經過 veth 到 server 的 eth0。client 和 server 之間從頭到尾是同一條連線，全程都在 kernel 裡處理。
+
+### rootless 的 bridge
+
+<NetPath
+  label="兩台主機，rootless 的 bridge 封包路徑"
+  hosts={[
+    {name: 'host-b', spaces: [
+      {name: 'host netns', nodes: ['process:client']},
+    ]},
+    {name: 'host-a', spaces: [
+      {name: 'host netns', nodes: ['device:對外網卡', 'process:rootlessport']},
+      {name: 'server container netns', nodes: ['device:lo', 'process:server']},
+    ]},
+  ]}
+/>
+
+**名詞**
+
+- **rootlessport**：Podman 附的轉送程式，用一般帳號執行。
+- **lo**：這裡是 server container 自己的 lo，不是主機的。
+
+**流程**
+
+1. client 連到 host-a 的 IP，由 `rootlessport` 接下連線。client 其實是和 `rootlessport` 連線。
+2. `rootlessport` 在 server 的 container netns 裡，另外建立一條連到 server 的連線。這條連線走 container 自己的 lo。
+3. `rootlessport` 在兩條連線之間複製資料。
+
+雖然 server 接在 bridge 上，**這些流量完全不經過 bridge**，所以 bridge 的 MTU 設定也沒有作用。實測結果見[目前的發現](findings.md#rootless-對外開放連接埠時流量不經過-bridge)。
+
+### 兩台主機的測試組合
+
+測試的組合：
+
+- `x-host`：server 使用 host 網路，是兩台主機測試的基準。
+- `x-bridge`：server 接在 MTU 1500 的 bridge。
+- `x-bridge-j`：server 接在 MTU 9000 的 bridge，只有 rootful。rootless 不經過 bridge，和 `x-bridge` 是同一條路徑，不重複測。
+- `x-pasta`：server 使用 pasta，只有 rootless。
+- `x-macvlan`：server 使用 macvlan，直接接到主機所在的網路，只有 rootful。
+
+## 每種網路支援的模式
+
+| 網路 | 同一台主機 | 兩台主機 | rootful | rootless |
+|---|---|---|---|---|
+| host | `host` | `x-host` | 可以，**比較基準** | 可以 |
+| bridge，MTU 1500 | `bridge` | `x-bridge` | 可以 | 可以 |
+| bridge，MTU 9000 | `bridge-j` | `x-bridge-j` | 可以 | 可以 |
+| pasta | `pasta` | `x-pasta` | 不支援 | 可以 |
+| macvlan | `macvlan` | `x-macvlan` | 可以 | 不能用 |
+| ipvlan | `ipvlan` | 不測 | 可以 | 不能用 |
+
+這張表的每一格都實際啟動 server 和 client 確認過。其中 rootless 的 `x-bridge-j` 能用，但和 `x-bridge` 是同一條路徑，所以不列入測量。
