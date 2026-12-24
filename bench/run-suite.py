@@ -56,6 +56,7 @@ PHASES = {   # 階段: (情境, 測項, 預設重複次數, 預設秒數)
     "p7": (LOCAL, FORMAL, 5, 30),   # 兩次開機各跑一輪，合計 10 次
     "p7-smoke": ([("host", "rootful"), ("host", "rootless"), ("pasta", "rootless")], [t("tcp_rr", 1, 1)], 1, 3),   # 確認 service 能測量
     "p8-coarse": (CROSS, SWEEP, 3, 10),
+    "p8": (CROSS, FORMAL, 5, 30),
 }
 
 

@@ -1,0 +1,72 @@
+# evidence: p7-formal/10-preflight.sh host=local user=user run=20261224T011043Z attempt=1 converted=2026-12-24T01:10:53Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p7-formal/evidence/20261224T011043Z
+# 每次開機後先固定網卡中斷並檢查環境；不合格就不測量
+host-setup/40-preflight.sh </dev/null
+
+==== 步驟 4：測量前的環境控制與記錄（P0） ====
+$ echo "host=$(hostname)  user=$(id -un)  date=$(date -Is)"; . /etc/os-release; echo "os=${PRETTY_NAME}  kernel=$(uname -r)"
+host=host-a.example.com  user=user  date=2026-12-24T01:10:43+00:00
+os=Ubuntu 24.04.5 LTS  kernel=6.8.0-155-generic
+
+==== CPU 與 hypervisor ====
+$ nproc; systemd-detect-virt; lscpu | grep -E "Model name|^CPU\(s\)|Thread|Hypervisor"
+4
+kvm
+CPU(s):                                  4
+Model name:                              AMD Ryzen 9 7950X 16-Core Processor
+Thread(s) per core:                      1
+Hypervisor vendor:                       KVM
+$ ls /sys/devices/system/cpu/cpu0/cpufreq 2>/dev/null || echo "沒有 cpufreq：VM 裡無法調整 governor 和 C-states，報告中註明"
+沒有 cpufreq：VM 裡無法調整 governor 和 C-states，報告中註明
+
+==== irqbalance ====
+irqbalance 沒有安裝，不會搬動中斷
+
+==== 把 virtio 網卡的中斷固定到 CPU 0 ====
+$ grep -E 'virtio[0-9]+-(input|output)' /proc/interrupts
+ 36:          0          0          0        575  PCI-MSIX-0000:00:12.0   1-edge      virtio2-input.0
+ 37:        234          0          0          0  PCI-MSIX-0000:00:12.0   2-edge      virtio2-output.0
+ 39:          0          0        304          0  PCI-MSIX-0000:00:13.0   1-edge      virtio3-input.0
+ 40:          0          0          0         15  PCI-MSIX-0000:00:13.0   2-edge      virtio3-output.0
+$ echo 0 | sudo tee /proc/irq/36/smp_affinity_list >/dev/null
+$ echo 0 | sudo tee /proc/irq/37/smp_affinity_list >/dev/null
+$ echo 0 | sudo tee /proc/irq/39/smp_affinity_list >/dev/null
+$ echo 0 | sudo tee /proc/irq/40/smp_affinity_list >/dev/null
+$ for i in 36 37 39 40; do printf 'IRQ %s -> CPU %s\n' $i $(cat /proc/irq/$i/smp_affinity_list); done
+IRQ 36 -> CPU 0
+IRQ 37 -> CPU 0
+IRQ 39 -> CPU 0
+IRQ 40 -> CPU 0
+
+==== 記錄環境（含 10 秒 %steal 取樣） ====
+$ python3 -I /home/user/podman-network-performance-benchmark/host-setup/collect-env.py --steal-seconds 10 > /home/user/podman-network-performance-benchmark/results-raw/env/host-a/env-20261224-011043.json
+已寫入：results-raw/env/host-a/env-20261224-011043.json
+
+==== 檢查結果 ====
+$ python3 -I - /home/user/podman-network-performance-benchmark/results-raw/env/host-a/env-20261224-011043.json 0 2 <<'EOF'
+import json, sys
+env = json.load(open(sys.argv[1])); irq_cpu = sys.argv[2]; limit = float(sys.argv[3])
+problems = []
+for i in env['interrupts']:
+    if i['affinity'] != irq_cpu:
+        problems.append(f"IRQ {i['irq']} ({i['name']}) affinity={i['affinity']}")
+if env['irqbalance'] == 'active':
+    problems.append('irqbalance 還在跑')
+steal = env['cpu_sample']['per_cpu']['cpu']['steal_pct']
+print(f"CPU 數：{env['cpu']['count']}　平均 %steal：{steal}（上限 {limit}）")
+for name, nic in env['nics'].items():
+    print(f"{name}: mtu={nic['mtu']} driver={nic['driver']} queues={nic['rx_queues']}/{nic['tx_queues']}")
+if steal > limit:
+    problems.append(f'%steal {steal} 超過 {limit}：hypervisor 干擾太大，請確認 Proxmox pinning 和其他 VM 負載')
+if problems:
+    print('!! 不合格：'); [print('   - ' + p) for p in problems]; sys.exit(1)
+print('OK：環境可以開始測量')
+EOF
+CPU 數：4　平均 %steal：0.0（上限 2.0）
+ens18: mtu=9000 driver=virtio_net queues=1/1
+ens19: mtu=9000 driver=virtio_net queues=1/1
+tailscale0: mtu=1280 driver=None queues=4/4
+OK：環境可以開始測量
+
+: __STEP_COMPLETE__
+exit=0

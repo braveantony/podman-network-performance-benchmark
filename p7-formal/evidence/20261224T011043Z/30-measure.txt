@@ -1,0 +1,849 @@
+# evidence: p7-formal/30-measure.sh host=local user=user run=20261224T011043Z attempt=1 converted=2026-12-24T06:31:26Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p7-formal/evidence/20261224T011043Z
+# 正式測量的一輪：每組 5 次、每次 30 秒。目前是第幾次開機由 boot_id 記錄
+uptime -s
+2026-12-24 01:07:39
+cat /proc/sys/kernel/random/boot_id
+10862a87-cde8-44d4-b803-95fb985bca38
+bench/run-suite.py --run "${RUN_ID:-manual}-${P7_PHASE:-p7}" --phase "${P7_PHASE:-p7}" </dev/null
+p7：400 次測試，每次 30 秒
+[1/400] 約剩 0 分  ipvlan_rootful_tcp_stream_n1_s1024_r0_rep1
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s1024_r0_rep1 gbps=5.57 cpu_pct=161.78 steal_pct=0.06
+[2/400] 約剩 284 分  ipvlan_rootful_tcp_crr_n1_s1_r0_rep1
+  [1] rc=0 有效  ipvlan_rootful_tcp_crr_n1_s1_r0_rep1 tps=21344.99 p50_us=45.00 p99_us=75.00 cpu_pct=125.67 steal_pct=0.05
+[3/400] 約剩 323 分  pasta_rootless_tcp_stream_n1_s131072_r0_f0-3_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s131072_r0_f0-3_rep1 gbps=0.22 cpu_pct=1.74 steal_pct=0.02
+[4/400] 約剩 310 分  ipvlan_rootful_iperf_tcp_n1_s0_r3_rep1
+  [1] rc=0 有效  ipvlan_rootful_iperf_tcp_n1_s0_r3_rep1 gbps=3.00 cpu_pct=12.14 steal_pct=0.00
+[5/400] 約剩 302 分  host_rootless_tcp_crr_n1_s1_r0_rep1
+  [1] rc=0 有效  host_rootless_tcp_crr_n1_s1_r0_rep1 tps=17222.91 p50_us=55.00 p99_us=86.00 cpu_pct=126.99 steal_pct=0.03
+[6/400] 約剩 313 分  host_rootful_tcp_stream_n1_s1024_r0_rep1
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s1024_r0_rep1 gbps=6.98 cpu_pct=129.21 steal_pct=0.05
+[7/400] 約剩 307 分  bridge_rootful_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  bridge_rootful_tcp_rr_n1_s1_r0_rep1 tps=50576.01 p50_us=19.00 p99_us=30.00 cpu_pct=89.91 steal_pct=0.06
+[8/400] 約剩 302 分  bridge_rootful_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s16384_r0_rep1 gbps=15.90 cpu_pct=178.52 steal_pct=0.07
+[9/400] 約剩 299 分  pasta_rootless_iperf_tcp_n1_s0_r3_rep1
+  [1] rc=0 有效  pasta_rootless_iperf_tcp_n1_s0_r3_rep1 gbps=3.00 cpu_pct=49.50 steal_pct=0.03
+[10/400] 約剩 296 分  host_rootful_rrul_n1_s0_r0_rep1
+  [1] rc=0 有效  host_rootful_rrul_n1_s0_r0_rep1 gbps=66.23 idle_p50_us=62.15 p50_us=1215.90 p99_us=6203.25 cpu_pct=199.61 steal_pct=0.07
+[11/400] 約剩 306 分  bridge_rootless_iperf_tcp_n1_s0_r3_rep1
+  [1] rc=0 有效  bridge_rootless_iperf_tcp_n1_s0_r3_rep1 gbps=3.00 cpu_pct=11.90 steal_pct=0.00
+[12/400] 約剩 302 分  macvlan_rootful_tcp_stream_n1_s131072_r0_rep1
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s131072_r0_rep1 gbps=55.99 cpu_pct=167.14 steal_pct=0.04
+[13/400] 約剩 299 分  bridge-j_rootless_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  bridge-j_rootless_tcp_rr_n1_s1_r0_rep1 tps=48036.19 p50_us=20.00 p99_us=32.00 cpu_pct=91.87 steal_pct=0.06
+[14/400] 約剩 297 分  pasta_rootless_tcp_stream_n1_s1024_r0_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s1024_r0_rep1 gbps=8.15 cpu_pct=209.96 steal_pct=0.08
+[15/400] 約剩 294 分  bridge-j_rootless_rrul_n1_s0_r0_rep1
+  [1] rc=0 有效  bridge-j_rootless_rrul_n1_s0_r0_rep1 gbps=37.69 idle_p50_us=56.03 p50_us=2092.23 p99_us=9778.96 cpu_pct=199.97 steal_pct=0.07
+[16/400] 約剩 300 分  bridge_rootful_tcp_crr_n1_s1_r0_rep1
+  [1] rc=0 有效  bridge_rootful_tcp_crr_n1_s1_r0_rep1 tps=18942.15 p50_us=52.00 p99_us=79.00 cpu_pct=126.00 steal_pct=0.03
+[17/400] 約剩 303 分  host_rootful_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  host_rootful_tcp_rr_n1_s1_r0_rep1 tps=49002.82 p50_us=20.00 p99_us=31.00 cpu_pct=91.31 steal_pct=0.06
+[18/400] 約剩 300 分  host_rootful_tcp_crr_n1_s1_r0_rep1
+  [1] rc=0 有效  host_rootful_tcp_crr_n1_s1_r0_rep1 tps=16747.69 p50_us=59.00 p99_us=86.00 cpu_pct=125.55 steal_pct=0.03
+[19/400] 約剩 302 分  bridge_rootless_tcp_stream_n1_s131072_r0_rep1
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s131072_r0_rep1 gbps=51.64 cpu_pct=170.78 steal_pct=0.05
+[20/400] 約剩 300 分  bridge_rootless_rrul_n1_s0_r0_rep1
+  [1] rc=0 有效  bridge_rootless_rrul_n1_s0_r0_rep1 gbps=37.02 idle_p50_us=55.34 p50_us=1943.35 p99_us=10329.48 cpu_pct=199.86 steal_pct=0.06
+[21/400] 約剩 303 分  bridge_rootless_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  bridge_rootless_tcp_rr_n1_s1_r0_rep1 tps=48277.66 p50_us=20.00 p99_us=31.00 cpu_pct=91.93 steal_pct=0.06
+[22/400] 約剩 301 分  host_rootless_rrul_n1_s0_r0_rep1
+  [1] rc=0 有效  host_rootless_rrul_n1_s0_r0_rep1 gbps=65.58 idle_p50_us=59.60 p50_us=1154.23 p99_us=6677.27 cpu_pct=199.68 steal_pct=0.05
+[23/400] 約剩 304 分  bridge-j_rootful_tcp_crr_n1_s1_r0_rep1
+  [1] rc=0 有效  bridge-j_rootful_tcp_crr_n1_s1_r0_rep1 tps=19470.20 p50_us=48.00 p99_us=79.00 cpu_pct=126.90 steal_pct=0.04
+[24/400] 約剩 305 分  ipvlan_rootful_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s16384_r0_rep1 gbps=16.34 cpu_pct=169.19 steal_pct=0.07
+[25/400] 約剩 303 分  host_rootless_iperf_tcp_n1_s0_r3_rep1
+  [1] rc=0 有效  host_rootless_iperf_tcp_n1_s0_r3_rep1 gbps=3.00 cpu_pct=8.57 steal_pct=0.02
+[26/400] 約剩 300 分  bridge_rootless_tcp_crr_n1_s1_r0_rep1
+  [1] rc=0 有效  bridge_rootless_tcp_crr_n1_s1_r0_rep1 tps=19202.67 p50_us=49.00 p99_us=81.00 cpu_pct=128.34 steal_pct=0.05
+[27/400] 約剩 301 分  host_rootful_tcp_stream_n1_s131072_r0_rep1
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s131072_r0_rep1 gbps=47.94 cpu_pct=160.34 steal_pct=0.07
+[28/400] 約剩 299 分  bridge_rootless_sockperf_n1_s64_r50000_rep1
+  [1] rc=0 有效  bridge_rootless_sockperf_n1_s64_r50000_rep1 tps=49999.36 p50_us=10.44 p99_us=18.96 cpu_pct=110.15 steal_pct=0.04
+[29/400] 約剩 298 分  macvlan_rootful_sockperf_n1_s64_r50000_rep1
+  [1] rc=0 有效  macvlan_rootful_sockperf_n1_s64_r50000_rep1 tps=49999.36 p50_us=9.40 p99_us=17.97 cpu_pct=108.83 steal_pct=0.06
+[30/400] 約剩 298 分  bridge-j_rootless_tcp_stream_n1_s131072_r0_rep1
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s131072_r0_rep1 gbps=51.92 cpu_pct=171.75 steal_pct=0.06
+[31/400] 約剩 296 分  host_rootless_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s16384_r0_rep1 gbps=30.19 cpu_pct=157.50 steal_pct=0.07
+[32/400] 約剩 294 分  pasta_rootless_tcp_stream_n1_s1024_r0_f0-3_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s1024_r0_f0-3_rep1 gbps=6.96 cpu_pct=224.86 steal_pct=0.15
+[33/400] 約剩 292 分  bridge_rootful_tcp_stream_n1_s131072_r0_rep1
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s131072_r0_rep1 gbps=51.71 cpu_pct=171.46 steal_pct=0.06
+[34/400] 約剩 291 分  ipvlan_rootful_rrul_n1_s0_r0_rep1
+  [1] rc=0 有效  ipvlan_rootful_rrul_n1_s0_r0_rep1 gbps=42.57 idle_p50_us=50.39 p50_us=2034.60 p99_us=9860.21 cpu_pct=199.89 steal_pct=0.05
+[35/400] 約剩 292 分  bridge-j_rootless_sockperf_n1_s64_r50000_rep1
+  [1] rc=0 有效  bridge-j_rootless_sockperf_n1_s64_r50000_rep1 tps=49999.36 p50_us=10.52 p99_us=18.19 cpu_pct=12.44 steal_pct=0.06
+[36/400] 約剩 292 分  bridge-j_rootful_iperf_tcp_n1_s0_r3_rep1
+  [1] rc=0 有效  bridge-j_rootful_iperf_tcp_n1_s0_r3_rep1 gbps=3.00 cpu_pct=12.70 steal_pct=0.02
+[37/400] 約剩 290 分  pasta_rootless_tcp_crr_n1_s1_r0_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_crr_n1_s1_r0_rep1 tps=3698.72 p50_us=268.00 p99_us=341.00 cpu_pct=112.28 steal_pct=0.05
+[38/400] 約剩 290 分  ipvlan_rootful_tcp_stream_n1_s131072_r0_rep1
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s131072_r0_rep1 gbps=56.21 cpu_pct=166.45 steal_pct=0.05
+[39/400] 約剩 289 分  ipvlan_rootful_sockperf_n1_s64_r50000_rep1
+  [1] rc=0 有效  ipvlan_rootful_sockperf_n1_s64_r50000_rep1 tps=49999.70 p50_us=9.34 p99_us=16.83 cpu_pct=95.40 steal_pct=0.06
+[40/400] 約剩 288 分  macvlan_rootful_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  macvlan_rootful_tcp_rr_n1_s1_r0_rep1 tps=52926.83 p50_us=18.00 p99_us=29.00 cpu_pct=87.39 steal_pct=0.05
+[41/400] 約剩 287 分  bridge-j_rootless_iperf_tcp_n1_s0_r3_rep1
+  [1] rc=0 有效  bridge-j_rootless_iperf_tcp_n1_s0_r3_rep1 gbps=3.00 cpu_pct=12.93 steal_pct=0.01
+[42/400] 約剩 285 分  bridge_rootful_sockperf_n1_s64_r50000_rep1
+  [1] rc=0 有效  bridge_rootful_sockperf_n1_s64_r50000_rep1 tps=49999.36 p50_us=9.96 p99_us=18.69 cpu_pct=15.12 steal_pct=0.05
+[43/400] 約剩 285 分  bridge_rootless_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s16384_r0_rep1 gbps=15.68 cpu_pct=181.40 steal_pct=0.06
+[44/400] 約剩 283 分  host_rootful_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s16384_r0_rep1 gbps=31.18 cpu_pct=154.31 steal_pct=0.06
+[45/400] 約剩 282 分  host_rootless_sockperf_n1_s64_r50000_rep1
+  [1] rc=0 有效  host_rootless_sockperf_n1_s64_r50000_rep1 tps=49999.36 p50_us=10.52 p99_us=19.84 cpu_pct=20.23 steal_pct=0.02
+[46/400] 約剩 281 分  macvlan_rootful_tcp_crr_n1_s1_r0_rep1
+  [1] rc=0 有效  macvlan_rootful_tcp_crr_n1_s1_r0_rep1 tps=21298.29 p50_us=45.00 p99_us=75.00 cpu_pct=126.22 steal_pct=0.05
+[47/400] 約剩 281 分  host_rootless_tcp_stream_n1_s1024_r0_rep1
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s1024_r0_rep1 gbps=6.88 cpu_pct=130.71 steal_pct=0.03
+[48/400] 約剩 280 分  bridge-j_rootful_tcp_stream_n1_s131072_r0_rep1
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s131072_r0_rep1 gbps=51.28 cpu_pct=172.43 steal_pct=0.05
+[49/400] 約剩 278 分  pasta_rootless_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_rep1 gbps=0.31 cpu_pct=13.46 steal_pct=0.00
+[50/400] 約剩 277 分  bridge_rootful_tcp_stream_n1_s1024_r0_rep1
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s1024_r0_rep1 gbps=1.76 cpu_pct=174.13 steal_pct=0.07
+[51/400] 約剩 276 分  bridge_rootful_rrul_n1_s0_r0_rep1
+  [1] rc=0 有效  bridge_rootful_rrul_n1_s0_r0_rep1 gbps=37.05 idle_p50_us=57.45 p50_us=2018.40 p99_us=12955.71 cpu_pct=201.78 steal_pct=0.06
+[52/400] 約剩 277 分  bridge-j_rootful_sockperf_n1_s64_r50000_rep1
+  [1] rc=0 有效  bridge-j_rootful_sockperf_n1_s64_r50000_rep1 tps=49999.70 p50_us=9.97 p99_us=19.06 cpu_pct=130.01 steal_pct=0.06
+[53/400] 約剩 276 分  bridge_rootful_iperf_tcp_n1_s0_r3_rep1
+  [1] rc=0 有效  bridge_rootful_iperf_tcp_n1_s0_r3_rep1 gbps=3.00 cpu_pct=11.32 steal_pct=0.02
+[54/400] 約剩 275 分  macvlan_rootful_tcp_stream_n1_s1024_r0_rep1
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s1024_r0_rep1 gbps=5.46 cpu_pct=162.14 steal_pct=0.06
+[55/400] 約剩 273 分  host_rootless_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  host_rootless_tcp_rr_n1_s1_r0_rep1 tps=46615.60 p50_us=21.00 p99_us=33.00 cpu_pct=92.02 steal_pct=0.07
+[56/400] 約剩 272 分  bridge-j_rootful_rrul_n1_s0_r0_rep1
+  [1] rc=0 有效  bridge-j_rootful_rrul_n1_s0_r0_rep1 gbps=37.99 idle_p50_us=51.64 p50_us=2302.41 p99_us=11657.40 cpu_pct=199.93 steal_pct=0.06
+[57/400] 約剩 273 分  host_rootless_tcp_stream_n1_s131072_r0_rep1
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s131072_r0_rep1 gbps=48.97 cpu_pct=167.52 steal_pct=0.07
+[58/400] 約剩 271 分  pasta_rootless_tcp_stream_n1_s131072_r0_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s131072_r0_rep1 gbps=0.29 cpu_pct=3.64 steal_pct=0.00
+[59/400] 約剩 270 分  bridge-j_rootless_tcp_crr_n1_s1_r0_rep1
+  [1] rc=0 有效  bridge-j_rootless_tcp_crr_n1_s1_r0_rep1 tps=19391.80 p50_us=49.00 p99_us=86.00 cpu_pct=127.17 steal_pct=0.04
+[60/400] 約剩 270 分  host_rootful_iperf_tcp_n1_s0_r3_rep1
+  [1] rc=0 有效  host_rootful_iperf_tcp_n1_s0_r3_rep1 gbps=3.00 cpu_pct=8.69 steal_pct=0.01
+[61/400] 約剩 269 分  host_rootful_sockperf_n1_s64_r50000_rep1
+  [1] rc=0 有效  host_rootful_sockperf_n1_s64_r50000_rep1 tps=49999.70 p50_us=10.08 p99_us=18.85 cpu_pct=20.16 steal_pct=0.05
+[62/400] 約剩 268 分  macvlan_rootful_rrul_n1_s0_r0_rep1
+  [1] rc=0 有效  macvlan_rootful_rrul_n1_s0_r0_rep1 gbps=41.52 idle_p50_us=53.41 p50_us=2147.82 p99_us=10329.84 cpu_pct=199.89 steal_pct=0.08
+[63/400] 約剩 269 分  bridge_rootless_tcp_stream_n1_s1024_r0_rep1
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s1024_r0_rep1 gbps=1.72 cpu_pct=169.79 steal_pct=0.07
+[64/400] 約剩 268 分  pasta_rootless_sockperf_n1_s64_r50000_rep1
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r50000_rep1 tps=49999.70 p50_us=35.31 p99_us=69.60 cpu_pct=196.74 steal_pct=0.09
+[65/400] 約剩 267 分  pasta_rootless_rrul_n1_s0_r0_rep1
+  [1] rc=0 有效  pasta_rootless_rrul_n1_s0_r0_rep1 gbps=1.48 idle_p50_us=126.34 p50_us=130.19 p99_us=1593.72 cpu_pct=12.08 steal_pct=0.04
+[66/400] 約剩 267 分  bridge-j_rootful_tcp_stream_n1_s1024_r0_rep1
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s1024_r0_rep1 gbps=5.17 cpu_pct=161.72 steal_pct=0.06
+[67/400] 約剩 266 分  ipvlan_rootful_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  ipvlan_rootful_tcp_rr_n1_s1_r0_rep1 tps=53100.95 p50_us=18.00 p99_us=29.00 cpu_pct=89.01 steal_pct=0.05
+[68/400] 約剩 265 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep1 gbps=0.43 cpu_pct=3.85 steal_pct=0.04
+[69/400] 約剩 264 分  macvlan_rootful_iperf_tcp_n1_s0_r3_rep1
+  [1] rc=0 有效  macvlan_rootful_iperf_tcp_n1_s0_r3_rep1 gbps=3.00 cpu_pct=13.15 steal_pct=0.03
+[70/400] 約剩 262 分  bridge-j_rootless_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s16384_r0_rep1 gbps=14.97 cpu_pct=175.40 steal_pct=0.05
+[71/400] 約剩 261 分  pasta_rootless_sockperf_n1_s64_r50000_f0-3_rep1
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r50000_f0-3_rep1 tps=49999.70 p50_us=34.68 p99_us=66.53 cpu_pct=130.40 steal_pct=0.13
+[72/400] 約剩 261 分  bridge-j_rootful_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s16384_r0_rep1 gbps=14.92 cpu_pct=171.88 steal_pct=0.07
+[73/400] 約剩 259 分  pasta_rootless_rrul_n1_s0_r0_f0-3_rep1
+  [1] rc=0 有效  pasta_rootless_rrul_n1_s0_r0_f0-3_rep1 gbps=3.81 idle_p50_us=159.65 p50_us=171.18 p99_us=4857.07 cpu_pct=26.49 steal_pct=0.03
+[74/400] 約剩 260 分  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep1 tps=15435.82 p50_us=62.00 p99_us=102.00 cpu_pct=116.78 steal_pct=0.07
+[75/400] 約剩 258 分  pasta_rootless_iperf_tcp_n1_s0_r3_f0-3_rep1
+  [1] rc=0 有效  pasta_rootless_iperf_tcp_n1_s0_r3_f0-3_rep1 gbps=3.00 cpu_pct=45.98 steal_pct=0.04
+[76/400] 約剩 257 分  pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep1
+  [1] rc=1 ss_tcp_crr_n1_s1_r0_f0-3_rep1/cost.out、cost.err
+==> /home/user/podman-network-performance-benchmark/results-raw/20261224T011043Z-p7/raw/pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep1/cost.err <==
+
+==> /home/user/podman-network-performance-benchmark/results-raw/20261224T011043Z-p7/raw/pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep1/cost.out <==
+INSTANCE=0
+Connection reset by peer
+netperf: remote error 104
+  [2] rc=1 ss_tcp_crr_n1_s1_r0_f0-3_rep1/cost.out、cost.err
+==> /home/user/podman-network-performance-benchmark/results-raw/20261224T011043Z-p7/raw/pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep1/cost.err <==
+
+==> /home/user/podman-network-performance-benchmark/results-raw/20261224T011043Z-p7/raw/pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep1/cost.out <==
+INSTANCE=0
+Connection reset by peer
+netperf: remote error 104
+  [3] rc=0 有效  pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep1 tps=5428.20 p50_us=178.00 p99_us=260.00 cpu_pct=101.75 steal_pct=0.07
+[77/400] 約剩 264 分  macvlan_rootful_tcp_stream_n1_s16384_r0_rep1
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s16384_r0_rep1 gbps=16.18 cpu_pct=169.25 steal_pct=0.07
+[78/400] 約剩 263 分  pasta_rootless_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_rep1 tps=14926.29 p50_us=64.00 p99_us=103.00 cpu_pct=116.29 steal_pct=0.04
+[79/400] 約剩 262 分  bridge-j_rootless_tcp_stream_n1_s1024_r0_rep1
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s1024_r0_rep1 gbps=4.98 cpu_pct=158.70 steal_pct=0.06
+[80/400] 約剩 261 分  bridge-j_rootful_tcp_rr_n1_s1_r0_rep1
+  [1] rc=0 有效  bridge-j_rootful_tcp_rr_n1_s1_r0_rep1 tps=50115.56 p50_us=19.00 p99_us=31.00 cpu_pct=90.53 steal_pct=0.05
+[81/400] 約剩 260 分  bridge-j_rootless_sockperf_n1_s64_r50000_rep2
+  [1] rc=0 有效  bridge-j_rootless_sockperf_n1_s64_r50000_rep2 tps=49999.36 p50_us=10.70 p99_us=21.05 cpu_pct=108.16 steal_pct=0.09
+[82/400] 約剩 259 分  ipvlan_rootful_tcp_crr_n1_s1_r0_rep2
+  [1] rc=0 有效  ipvlan_rootful_tcp_crr_n1_s1_r0_rep2 tps=21298.17 p50_us=45.00 p99_us=79.00 cpu_pct=124.18 steal_pct=0.05
+[83/400] 約剩 258 分  host_rootless_tcp_stream_n1_s131072_r0_rep2
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s131072_r0_rep2 gbps=48.78 cpu_pct=166.63 steal_pct=0.07
+[84/400] 約剩 257 分  bridge_rootless_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s16384_r0_rep2 gbps=15.72 cpu_pct=182.32 steal_pct=0.08
+[85/400] 約剩 256 分  pasta_rootless_iperf_tcp_n1_s0_r3_rep2
+  [1] rc=0 有效  pasta_rootless_iperf_tcp_n1_s0_r3_rep2 gbps=3.00 cpu_pct=61.31 steal_pct=0.05
+[86/400] 約剩 255 分  bridge-j_rootful_iperf_tcp_n1_s0_r3_rep2
+  [1] rc=0 有效  bridge-j_rootful_iperf_tcp_n1_s0_r3_rep2 gbps=3.00 cpu_pct=13.61 steal_pct=0.01
+[87/400] 約剩 254 分  host_rootless_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  host_rootless_tcp_rr_n1_s1_r0_rep2 tps=46553.40 p50_us=21.00 p99_us=33.00 cpu_pct=92.36 steal_pct=0.06
+[88/400] 約剩 252 分  macvlan_rootful_sockperf_n1_s64_r50000_rep2
+  [1] rc=0 有效  macvlan_rootful_sockperf_n1_s64_r50000_rep2 tps=49999.70 p50_us=9.43 p99_us=18.28 cpu_pct=26.20 steal_pct=0.03
+[89/400] 約剩 252 分  host_rootless_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s16384_r0_rep2 gbps=30.04 cpu_pct=158.63 steal_pct=0.06
+[90/400] 約剩 251 分  host_rootful_tcp_crr_n1_s1_r0_rep2
+  [1] rc=0 有效  host_rootful_tcp_crr_n1_s1_r0_rep2 tps=16594.02 p50_us=59.00 p99_us=86.00 cpu_pct=125.66 steal_pct=0.04
+[91/400] 約剩 250 分  pasta_rootless_iperf_tcp_n1_s0_r3_f0-3_rep2
+  [1] rc=0 有效  pasta_rootless_iperf_tcp_n1_s0_r3_f0-3_rep2 gbps=3.00 cpu_pct=42.61 steal_pct=0.06
+[92/400] 約剩 249 分  ipvlan_rootful_sockperf_n1_s64_r50000_rep2
+  [1] rc=0 有效  ipvlan_rootful_sockperf_n1_s64_r50000_rep2 tps=49999.70 p50_us=9.38 p99_us=17.92 cpu_pct=108.71 steal_pct=0.06
+[93/400] 約剩 248 分  macvlan_rootful_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  macvlan_rootful_tcp_rr_n1_s1_r0_rep2 tps=52954.47 p50_us=18.00 p99_us=31.00 cpu_pct=86.47 steal_pct=0.06
+[94/400] 約剩 247 分  host_rootless_iperf_tcp_n1_s0_r3_rep2
+  [1] rc=0 有效  host_rootless_iperf_tcp_n1_s0_r3_rep2 gbps=3.00 cpu_pct=9.86 steal_pct=0.01
+[95/400] 約剩 246 分  pasta_rootless_rrul_n1_s0_r0_f0-3_rep2
+  [1] rc=0 有效  pasta_rootless_rrul_n1_s0_r0_f0-3_rep2 gbps=4.86 idle_p50_us=153.75 p50_us=207.93 p99_us=20985.15 cpu_pct=35.40 steal_pct=0.04
+[96/400] 約剩 246 分  macvlan_rootful_tcp_stream_n1_s131072_r0_rep2
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s131072_r0_rep2 gbps=56.22 cpu_pct=165.11 steal_pct=0.03
+[97/400] 約剩 245 分  bridge_rootful_tcp_stream_n1_s1024_r0_rep2
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s1024_r0_rep2 gbps=1.75 cpu_pct=168.60 steal_pct=0.05
+[98/400] 約剩 244 分  host_rootful_tcp_stream_n1_s1024_r0_rep2
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s1024_r0_rep2 gbps=7.00 cpu_pct=129.73 steal_pct=0.03
+[99/400] 約剩 243 分  ipvlan_rootful_tcp_stream_n1_s1024_r0_rep2
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s1024_r0_rep2 gbps=5.51 cpu_pct=162.35 steal_pct=0.07
+[100/400] 約剩 241 分  host_rootful_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s16384_r0_rep2 gbps=31.02 cpu_pct=155.48 steal_pct=0.04
+[101/400] 約剩 240 分  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep2 tps=15343.41 p50_us=63.00 p99_us=102.00 cpu_pct=117.63 steal_pct=0.07
+[102/400] 約剩 239 分  host_rootful_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  host_rootful_tcp_rr_n1_s1_r0_rep2 tps=48499.80 p50_us=20.00 p99_us=32.00 cpu_pct=92.32 steal_pct=0.07
+[103/400] 約剩 238 分  bridge-j_rootless_rrul_n1_s0_r0_rep2
+  [1] rc=0 有效  bridge-j_rootless_rrul_n1_s0_r0_rep2 gbps=37.37 idle_p50_us=54.68 p50_us=2029.21 p99_us=9626.78 cpu_pct=199.89 steal_pct=0.07
+[104/400] 約剩 238 分  macvlan_rootful_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s16384_r0_rep2 gbps=16.13 cpu_pct=169.62 steal_pct=0.08
+[105/400] 約剩 237 分  host_rootful_tcp_stream_n1_s131072_r0_rep2
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s131072_r0_rep2 gbps=44.56 cpu_pct=160.24 steal_pct=0.07
+[106/400] 約剩 236 分  bridge_rootless_tcp_crr_n1_s1_r0_rep2
+  [1] rc=0 有效  bridge_rootless_tcp_crr_n1_s1_r0_rep2 tps=19299.95 p50_us=49.00 p99_us=81.00 cpu_pct=128.26 steal_pct=0.04
+[107/400] 約剩 235 分  bridge_rootful_tcp_crr_n1_s1_r0_rep2
+  [1] rc=0 有效  bridge_rootful_tcp_crr_n1_s1_r0_rep2 tps=18874.95 p50_us=53.00 p99_us=79.00 cpu_pct=127.03 steal_pct=0.04
+[108/400] 約剩 235 分  macvlan_rootful_tcp_crr_n1_s1_r0_rep2
+  [1] rc=0 有效  macvlan_rootful_tcp_crr_n1_s1_r0_rep2 tps=21261.92 p50_us=45.00 p99_us=75.00 cpu_pct=126.11 steal_pct=0.04
+[109/400] 約剩 234 分  host_rootless_tcp_stream_n1_s1024_r0_rep2
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s1024_r0_rep2 gbps=6.86 cpu_pct=131.51 steal_pct=0.03
+[110/400] 約剩 233 分  bridge_rootless_iperf_tcp_n1_s0_r3_rep2
+  [1] rc=0 有效  bridge_rootless_iperf_tcp_n1_s0_r3_rep2 gbps=3.00 cpu_pct=11.80 steal_pct=0.01
+[111/400] 約剩 232 分  macvlan_rootful_tcp_stream_n1_s1024_r0_rep2
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s1024_r0_rep2 gbps=5.53 cpu_pct=162.36 steal_pct=0.06
+[112/400] 約剩 231 分  host_rootless_sockperf_n1_s64_r50000_rep2
+  [1] rc=0 有效  host_rootless_sockperf_n1_s64_r50000_rep2 tps=50000.03 p50_us=10.62 p99_us=19.94 cpu_pct=109.16 steal_pct=0.06
+[113/400] 約剩 231 分  bridge-j_rootful_tcp_stream_n1_s131072_r0_rep2
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s131072_r0_rep2 gbps=50.97 cpu_pct=171.86 steal_pct=0.05
+[114/400] 約剩 230 分  pasta_rootless_tcp_stream_n1_s1024_r0_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s1024_r0_rep2 gbps=8.12 cpu_pct=210.06 steal_pct=0.07
+[115/400] 約剩 229 分  bridge-j_rootless_tcp_stream_n1_s1024_r0_rep2
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s1024_r0_rep2 gbps=4.98 cpu_pct=158.83 steal_pct=0.07
+[116/400] 約剩 228 分  bridge-j_rootful_tcp_crr_n1_s1_r0_rep2
+  [1] rc=0 有效  bridge-j_rootful_tcp_crr_n1_s1_r0_rep2 tps=19349.59 p50_us=49.00 p99_us=81.00 cpu_pct=128.26 steal_pct=0.04
+[117/400] 約剩 227 分  host_rootless_rrul_n1_s0_r0_rep2
+  [1] rc=0 有效  host_rootless_rrul_n1_s0_r0_rep2 gbps=65.96 idle_p50_us=54.87 p50_us=1100.69 p99_us=6781.18 cpu_pct=199.72 steal_pct=0.05
+[118/400] 約剩 227 分  bridge-j_rootless_iperf_tcp_n1_s0_r3_rep2
+  [1] rc=0 有效  bridge-j_rootless_iperf_tcp_n1_s0_r3_rep2 gbps=3.00 cpu_pct=14.11 steal_pct=0.02
+[119/400] 約剩 226 分  bridge-j_rootful_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  bridge-j_rootful_tcp_rr_n1_s1_r0_rep2 tps=50626.09 p50_us=19.00 p99_us=30.00 cpu_pct=90.67 steal_pct=0.06
+[120/400] 約剩 225 分  pasta_rootless_rrul_n1_s0_r0_rep2
+  [1] rc=0 有效  pasta_rootless_rrul_n1_s0_r0_rep2 gbps=1.45 idle_p50_us=129.00 p50_us=141.96 p99_us=3009.95 cpu_pct=12.20 steal_pct=0.02
+[121/400] 約剩 224 分  bridge_rootful_rrul_n1_s0_r0_rep2
+  [1] rc=0 有效  bridge_rootful_rrul_n1_s0_r0_rep2 gbps=37.80 idle_p50_us=61.32 p50_us=2119.46 p99_us=9660.74 cpu_pct=199.89 steal_pct=0.07
+[122/400] 約剩 224 分  bridge_rootful_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s16384_r0_rep2 gbps=15.92 cpu_pct=178.84 steal_pct=0.06
+[123/400] 約剩 223 分  pasta_rootless_tcp_stream_n1_s131072_r0_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s131072_r0_rep2 gbps=0.16 cpu_pct=1.74 steal_pct=0.01
+[124/400] 約剩 222 分  bridge-j_rootful_sockperf_n1_s64_r50000_rep2
+  [1] rc=0 有效  bridge-j_rootful_sockperf_n1_s64_r50000_rep2 tps=49999.36 p50_us=9.98 p99_us=19.32 cpu_pct=14.11 steal_pct=0.03
+[125/400] 約剩 221 分  macvlan_rootful_rrul_n1_s0_r0_rep2
+  [1] rc=0 有效  macvlan_rootful_rrul_n1_s0_r0_rep2 gbps=41.73 idle_p50_us=52.41 p50_us=1988.22 p99_us=8972.02 cpu_pct=199.86 steal_pct=0.05
+[126/400] 約剩 221 分  ipvlan_rootful_iperf_tcp_n1_s0_r3_rep2
+  [1] rc=0 有效  ipvlan_rootful_iperf_tcp_n1_s0_r3_rep2 gbps=3.00 cpu_pct=10.45 steal_pct=0.02
+[127/400] 約剩 220 分  bridge_rootful_tcp_stream_n1_s131072_r0_rep2
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s131072_r0_rep2 gbps=51.46 cpu_pct=169.73 steal_pct=0.07
+[128/400] 約剩 219 分  bridge_rootless_tcp_stream_n1_s131072_r0_rep2
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s131072_r0_rep2 gbps=51.21 cpu_pct=168.01 steal_pct=0.07
+[129/400] 約剩 218 分  macvlan_rootful_iperf_tcp_n1_s0_r3_rep2
+  [1] rc=0 有效  macvlan_rootful_iperf_tcp_n1_s0_r3_rep2 gbps=3.00 cpu_pct=12.81 steal_pct=0.02
+[130/400] 約剩 217 分  pasta_rootless_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_rep2 gbps=0.22 cpu_pct=2.39 steal_pct=0.01
+[131/400] 約剩 216 分  host_rootful_rrul_n1_s0_r0_rep2
+  [1] rc=0 有效  host_rootful_rrul_n1_s0_r0_rep2 gbps=66.44 idle_p50_us=68.28 p50_us=1203.78 p99_us=5893.98 cpu_pct=199.61 steal_pct=0.07
+[132/400] 約剩 216 分  bridge_rootful_sockperf_n1_s64_r50000_rep2
+  [1] rc=0 有效  bridge_rootful_sockperf_n1_s64_r50000_rep2 tps=49999.36 p50_us=9.95 p99_us=18.65 cpu_pct=15.74 steal_pct=0.03
+[133/400] 約剩 215 分  bridge-j_rootless_tcp_stream_n1_s131072_r0_rep2
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s131072_r0_rep2 gbps=51.33 cpu_pct=169.92 steal_pct=0.07
+[134/400] 約剩 214 分  host_rootless_tcp_crr_n1_s1_r0_rep2
+  [1] rc=0 有效  host_rootless_tcp_crr_n1_s1_r0_rep2 tps=17439.86 p50_us=54.00 p99_us=88.00 cpu_pct=127.32 steal_pct=0.04
+[135/400] 約剩 214 分  pasta_rootless_sockperf_n1_s64_r50000_f0-3_rep2
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r50000_f0-3_rep2 tps=49999.70 p50_us=34.50 p99_us=76.97 cpu_pct=167.50 steal_pct=0.18
+[136/400] 約剩 213 分  pasta_rootless_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_rep2 tps=15012.30 p50_us=64.00 p99_us=102.00 cpu_pct=116.69 steal_pct=0.04
+[137/400] 約剩 212 分  bridge-j_rootless_tcp_crr_n1_s1_r0_rep2
+  [1] rc=0 有效  bridge-j_rootless_tcp_crr_n1_s1_r0_rep2 tps=19411.38 p50_us=49.00 p99_us=80.00 cpu_pct=127.04 steal_pct=0.03
+[138/400] 約剩 211 分  ipvlan_rootful_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s16384_r0_rep2 gbps=16.19 cpu_pct=168.64 steal_pct=0.05
+[139/400] 約剩 210 分  ipvlan_rootful_tcp_stream_n1_s131072_r0_rep2
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s131072_r0_rep2 gbps=55.66 cpu_pct=165.66 steal_pct=0.06
+[140/400] 約剩 209 分  bridge_rootless_rrul_n1_s0_r0_rep2
+  [1] rc=0 有效  bridge_rootless_rrul_n1_s0_r0_rep2 gbps=36.52 idle_p50_us=59.95 p50_us=1983.85 p99_us=10072.10 cpu_pct=199.93 steal_pct=0.07
+[141/400] 約剩 209 分  bridge_rootful_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  bridge_rootful_tcp_rr_n1_s1_r0_rep2 tps=50504.49 p50_us=19.00 p99_us=30.00 cpu_pct=88.56 steal_pct=0.08
+[142/400] 約剩 208 分  bridge_rootless_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  bridge_rootless_tcp_rr_n1_s1_r0_rep2 tps=48105.38 p50_us=20.00 p99_us=32.00 cpu_pct=88.52 steal_pct=0.08
+[143/400] 約剩 207 分  bridge_rootless_tcp_stream_n1_s1024_r0_rep2
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s1024_r0_rep2 gbps=1.65 cpu_pct=166.70 steal_pct=0.07
+[144/400] 約剩 206 分  pasta_rootless_sockperf_n1_s64_r50000_rep2
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r50000_rep2 tps=49999.70 p50_us=35.24 p99_us=79.63 cpu_pct=111.60 steal_pct=0.10
+[145/400] 約剩 205 分  host_rootful_iperf_tcp_n1_s0_r3_rep2
+  [1] rc=0 有效  host_rootful_iperf_tcp_n1_s0_r3_rep2 gbps=3.00 cpu_pct=9.01 steal_pct=0.03
+[146/400] 約剩 204 分  bridge-j_rootless_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s16384_r0_rep2 gbps=14.79 cpu_pct=175.95 steal_pct=0.05
+[147/400] 約剩 203 分  bridge-j_rootful_tcp_stream_n1_s16384_r0_rep2
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s16384_r0_rep2 gbps=15.35 cpu_pct=173.76 steal_pct=0.07
+[148/400] 約剩 202 分  bridge_rootful_iperf_tcp_n1_s0_r3_rep2
+  [1] rc=0 有效  bridge_rootful_iperf_tcp_n1_s0_r3_rep2 gbps=3.00 cpu_pct=12.16 steal_pct=0.01
+[149/400] 約剩 201 分  pasta_rootless_tcp_stream_n1_s131072_r0_f0-3_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s131072_r0_f0-3_rep2 gbps=0.45 cpu_pct=2.67 steal_pct=0.00
+[150/400] 約剩 200 分  bridge_rootless_sockperf_n1_s64_r50000_rep2
+  [1] rc=0 有效  bridge_rootless_sockperf_n1_s64_r50000_rep2 tps=49999.70 p50_us=10.46 p99_us=18.71 cpu_pct=108.01 steal_pct=0.04
+[151/400] 約剩 200 分  pasta_rootless_tcp_stream_n1_s1024_r0_f0-3_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s1024_r0_f0-3_rep2 gbps=7.06 cpu_pct=232.08 steal_pct=0.20
+[152/400] 約剩 199 分  pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep2
+  [1] rc=1 ss_tcp_crr_n1_s1_r0_f0-3_rep2/cost.out、cost.err
+==> /home/user/podman-network-performance-benchmark/results-raw/20261224T011043Z-p7/raw/pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep2/cost.err <==
+
+==> /home/user/podman-network-performance-benchmark/results-raw/20261224T011043Z-p7/raw/pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep2/cost.out <==
+INSTANCE=0
+Connection reset by peer
+netperf: remote error 104
+  [2] rc=1 rr_n1_s1_r0_f0-3_rep2/client.out、client.err
+==> /home/user/podman-network-performance-benchmark/results-raw/20261224T011043Z-p7/raw/pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep2/client.err <==
+
+==> /home/user/podman-network-performance-benchmark/results-raw/20261224T011043Z-p7/raw/pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep2/client.out <==
+INSTANCE=0
+Connection reset by peer
+netperf: remote error 104
+  [3] rc=0 有效  pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep2 tps=5384.37 p50_us=179.00 p99_us=273.00 cpu_pct=104.46 steal_pct=0.10
+[153/400] 約剩 200 分  bridge-j_rootless_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  bridge-j_rootless_tcp_rr_n1_s1_r0_rep2 tps=47888.26 p50_us=20.00 p99_us=32.00 cpu_pct=90.39 steal_pct=0.06
+[154/400] 約剩 200 分  pasta_rootless_tcp_crr_n1_s1_r0_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_crr_n1_s1_r0_rep2 tps=3654.87 p50_us=271.00 p99_us=342.00 cpu_pct=112.59 steal_pct=0.02
+[155/400] 約剩 199 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep2
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep2 gbps=0.47 cpu_pct=4.28 steal_pct=0.00
+[156/400] 約剩 198 分  ipvlan_rootful_rrul_n1_s0_r0_rep2
+  [1] rc=0 有效  ipvlan_rootful_rrul_n1_s0_r0_rep2 gbps=41.88 idle_p50_us=52.06 p50_us=2194.49 p99_us=8588.66 cpu_pct=199.96 steal_pct=0.07
+[157/400] 約剩 197 分  bridge-j_rootful_rrul_n1_s0_r0_rep2
+  [1] rc=0 有效  bridge-j_rootful_rrul_n1_s0_r0_rep2 gbps=38.36 idle_p50_us=57.50 p50_us=1892.55 p99_us=9059.03 cpu_pct=199.93 steal_pct=0.05
+[158/400] 約剩 197 分  host_rootful_sockperf_n1_s64_r50000_rep2
+  [1] rc=0 有效  host_rootful_sockperf_n1_s64_r50000_rep2 tps=49999.70 p50_us=10.09 p99_us=19.88 cpu_pct=115.02 steal_pct=0.05
+[159/400] 約剩 196 分  ipvlan_rootful_tcp_rr_n1_s1_r0_rep2
+  [1] rc=0 有效  ipvlan_rootful_tcp_rr_n1_s1_r0_rep2 tps=52889.96 p50_us=18.00 p99_us=29.00 cpu_pct=88.86 steal_pct=0.05
+[160/400] 約剩 195 分  bridge-j_rootful_tcp_stream_n1_s1024_r0_rep2
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s1024_r0_rep2 gbps=5.18 cpu_pct=161.47 steal_pct=0.05
+[161/400] 約剩 194 分  host_rootful_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s16384_r0_rep3 gbps=30.88 cpu_pct=156.29 steal_pct=0.04
+[162/400] 約剩 193 分  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep3 tps=15620.77 p50_us=61.00 p99_us=100.00 cpu_pct=117.37 steal_pct=0.06
+[163/400] 約剩 192 分  host_rootless_iperf_tcp_n1_s0_r3_rep3
+  [1] rc=0 有效  host_rootless_iperf_tcp_n1_s0_r3_rep3 gbps=3.00 cpu_pct=8.72 steal_pct=0.02
+[164/400] 約剩 191 分  bridge-j_rootless_rrul_n1_s0_r0_rep3
+  [1] rc=0 有效  bridge-j_rootless_rrul_n1_s0_r0_rep3 gbps=37.41 idle_p50_us=60.08 p50_us=2093.93 p99_us=10376.52 cpu_pct=199.93 steal_pct=0.05
+[165/400] 約剩 191 分  pasta_rootless_tcp_stream_n1_s131072_r0_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s131072_r0_rep3 gbps=0.16 cpu_pct=1.71 steal_pct=0.00
+[166/400] 約剩 190 分  pasta_rootless_tcp_stream_n1_s131072_r0_f0-3_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s131072_r0_f0-3_rep3 gbps=0.44 cpu_pct=3.39 steal_pct=0.02
+[167/400] 約剩 189 分  host_rootless_rrul_n1_s0_r0_rep3
+  [1] rc=0 有效  host_rootless_rrul_n1_s0_r0_rep3 gbps=65.72 idle_p50_us=63.99 p50_us=1203.74 p99_us=6830.98 cpu_pct=199.71 steal_pct=0.06
+[168/400] 約剩 189 分  host_rootless_tcp_stream_n1_s131072_r0_rep3
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s131072_r0_rep3 gbps=48.55 cpu_pct=166.28 steal_pct=0.09
+[169/400] 約剩 188 分  macvlan_rootful_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  macvlan_rootful_tcp_rr_n1_s1_r0_rep3 tps=52851.22 p50_us=18.00 p99_us=29.00 cpu_pct=89.37 steal_pct=0.07
+[170/400] 約剩 187 分  bridge_rootful_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s16384_r0_rep3 gbps=15.84 cpu_pct=177.95 steal_pct=0.05
+[171/400] 約剩 186 分  ipvlan_rootful_iperf_tcp_n1_s0_r3_rep3
+  [1] rc=0 有效  ipvlan_rootful_iperf_tcp_n1_s0_r3_rep3 gbps=3.00 cpu_pct=12.24 steal_pct=0.01
+[172/400] 約剩 185 分  bridge_rootful_tcp_stream_n1_s131072_r0_rep3
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s131072_r0_rep3 gbps=51.40 cpu_pct=169.73 steal_pct=0.06
+[173/400] 約剩 184 分  pasta_rootless_rrul_n1_s0_r0_rep3
+  [1] rc=0 有效  pasta_rootless_rrul_n1_s0_r0_rep3 gbps=1.55 idle_p50_us=120.03 p50_us=161.42 p99_us=2882.80 cpu_pct=12.78 steal_pct=0.03
+[174/400] 約剩 183 分  macvlan_rootful_tcp_stream_n1_s1024_r0_rep3
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s1024_r0_rep3 gbps=5.49 cpu_pct=160.80 steal_pct=0.05
+[175/400] 約剩 182 分  pasta_rootless_iperf_tcp_n1_s0_r3_rep3
+  [1] rc=0 有效  pasta_rootless_iperf_tcp_n1_s0_r3_rep3 gbps=3.00 cpu_pct=51.42 steal_pct=0.04
+[176/400] 約剩 181 分  bridge-j_rootful_tcp_crr_n1_s1_r0_rep3
+  [1] rc=0 有效  bridge-j_rootful_tcp_crr_n1_s1_r0_rep3 tps=19467.65 p50_us=49.00 p99_us=81.00 cpu_pct=126.13 steal_pct=0.05
+[177/400] 約剩 181 分  bridge_rootful_tcp_crr_n1_s1_r0_rep3
+  [1] rc=0 有效  bridge_rootful_tcp_crr_n1_s1_r0_rep3 tps=19447.51 p50_us=48.00 p99_us=86.00 cpu_pct=125.50 steal_pct=0.07
+[178/400] 約剩 180 分  pasta_rootless_sockperf_n1_s64_r50000_f0-3_rep3
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r50000_f0-3_rep3 tps=49999.70 p50_us=34.36 p99_us=66.04 cpu_pct=127.85 steal_pct=0.14
+[179/400] 約剩 179 分  host_rootless_sockperf_n1_s64_r50000_rep3
+  [1] rc=0 有效  host_rootless_sockperf_n1_s64_r50000_rep3 tps=49999.70 p50_us=10.54 p99_us=19.12 cpu_pct=15.46 steal_pct=0.03
+[180/400] 約剩 179 分  bridge-j_rootful_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s16384_r0_rep3 gbps=15.33 cpu_pct=174.08 steal_pct=0.07
+[181/400] 約剩 178 分  bridge_rootless_tcp_stream_n1_s1024_r0_rep3
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s1024_r0_rep3 gbps=1.67 cpu_pct=169.57 steal_pct=0.07
+[182/400] 約剩 177 分  bridge-j_rootless_tcp_stream_n1_s1024_r0_rep3
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s1024_r0_rep3 gbps=4.93 cpu_pct=158.88 steal_pct=0.06
+[183/400] 約剩 176 分  macvlan_rootful_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s16384_r0_rep3 gbps=16.15 cpu_pct=169.73 steal_pct=0.06
+[184/400] 約剩 175 分  host_rootless_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  host_rootless_tcp_rr_n1_s1_r0_rep3 tps=46364.81 p50_us=21.00 p99_us=33.00 cpu_pct=92.32 steal_pct=0.07
+[185/400] 約剩 174 分  pasta_rootless_tcp_stream_n1_s1024_r0_f0-3_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s1024_r0_f0-3_rep3 gbps=6.92 cpu_pct=229.31 steal_pct=0.18
+[186/400] 約剩 173 分  pasta_rootless_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_rep3 tps=14687.81 p50_us=65.00 p99_us=105.00 cpu_pct=116.11 steal_pct=0.05
+[187/400] 約剩 172 分  bridge-j_rootful_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  bridge-j_rootful_tcp_rr_n1_s1_r0_rep3 tps=49987.52 p50_us=19.00 p99_us=31.00 cpu_pct=87.40 steal_pct=0.07
+[188/400] 約剩 171 分  ipvlan_rootful_tcp_crr_n1_s1_r0_rep3
+  [1] rc=0 有效  ipvlan_rootful_tcp_crr_n1_s1_r0_rep3 tps=21150.17 p50_us=45.00 p99_us=77.00 cpu_pct=124.64 steal_pct=0.06
+[189/400] 約剩 170 分  pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep3 tps=5444.70 p50_us=177.00 p99_us=264.00 cpu_pct=102.24 steal_pct=0.07
+[190/400] 約剩 170 分  ipvlan_rootful_sockperf_n1_s64_r50000_rep3
+  [1] rc=0 有效  ipvlan_rootful_sockperf_n1_s64_r50000_rep3 tps=49999.36 p50_us=9.36 p99_us=18.10 cpu_pct=112.27 steal_pct=0.07
+[191/400] 約剩 169 分  host_rootless_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s16384_r0_rep3 gbps=29.88 cpu_pct=158.86 steal_pct=0.06
+[192/400] 約剩 168 分  bridge-j_rootless_tcp_crr_n1_s1_r0_rep3
+  [1] rc=0 有效  bridge-j_rootless_tcp_crr_n1_s1_r0_rep3 tps=19388.42 p50_us=49.00 p99_us=81.00 cpu_pct=126.99 steal_pct=0.03
+[193/400] 約剩 167 分  pasta_rootless_tcp_stream_n1_s1024_r0_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s1024_r0_rep3 gbps=8.14 cpu_pct=210.15 steal_pct=0.06
+[194/400] 約剩 167 分  bridge_rootless_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s16384_r0_rep3 gbps=15.77 cpu_pct=182.33 steal_pct=0.04
+[195/400] 約剩 166 分  bridge_rootless_tcp_crr_n1_s1_r0_rep3
+  [1] rc=0 有效  bridge_rootless_tcp_crr_n1_s1_r0_rep3 tps=19394.26 p50_us=49.00 p99_us=81.00 cpu_pct=126.82 steal_pct=0.04
+[196/400] 約剩 165 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep3 gbps=0.35 cpu_pct=3.42 steal_pct=0.00
+[197/400] 約剩 164 分  pasta_rootless_sockperf_n1_s64_r50000_rep3
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r50000_rep3 tps=50000.03 p50_us=35.48 p99_us=71.73 cpu_pct=105.91 steal_pct=0.07
+[198/400] 約剩 163 分  ipvlan_rootful_tcp_stream_n1_s1024_r0_rep3
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s1024_r0_rep3 gbps=5.44 cpu_pct=160.42 steal_pct=0.06
+[199/400] 約剩 162 分  bridge-j_rootful_iperf_tcp_n1_s0_r3_rep3
+  [1] rc=0 有效  bridge-j_rootful_iperf_tcp_n1_s0_r3_rep3 gbps=3.00 cpu_pct=12.44 steal_pct=0.02
+[200/400] 約剩 161 分  bridge-j_rootful_sockperf_n1_s64_r50000_rep3
+  [1] rc=0 有效  bridge-j_rootful_sockperf_n1_s64_r50000_rep3 tps=49999.36 p50_us=10.21 p99_us=19.35 cpu_pct=110.86 steal_pct=0.06
+[201/400] 約剩 161 分  bridge-j_rootful_rrul_n1_s0_r0_rep3
+  [1] rc=0 有效  bridge-j_rootful_rrul_n1_s0_r0_rep3 gbps=38.29 idle_p50_us=61.20 p50_us=2137.25 p99_us=8707.31 cpu_pct=199.82 steal_pct=0.08
+[202/400] 約剩 160 分  ipvlan_rootful_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  ipvlan_rootful_tcp_rr_n1_s1_r0_rep3 tps=53195.71 p50_us=18.00 p99_us=31.00 cpu_pct=86.19 steal_pct=0.08
+[203/400] 約剩 159 分  bridge_rootful_rrul_n1_s0_r0_rep3
+  [1] rc=0 有效  bridge_rootful_rrul_n1_s0_r0_rep3 gbps=38.30 idle_p50_us=53.09 p50_us=1749.55 p99_us=9874.97 cpu_pct=199.89 steal_pct=0.07
+[204/400] 約剩 159 分  bridge-j_rootless_tcp_stream_n1_s131072_r0_rep3
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s131072_r0_rep3 gbps=51.45 cpu_pct=169.61 steal_pct=0.06
+[205/400] 約剩 158 分  bridge_rootful_sockperf_n1_s64_r50000_rep3
+  [1] rc=0 有效  bridge_rootful_sockperf_n1_s64_r50000_rep3 tps=49999.70 p50_us=10.11 p99_us=18.77 cpu_pct=21.63 steal_pct=0.03
+[206/400] 約剩 157 分  pasta_rootless_iperf_tcp_n1_s0_r3_f0-3_rep3
+  [1] rc=0 有效  pasta_rootless_iperf_tcp_n1_s0_r3_f0-3_rep3 gbps=2.99 cpu_pct=36.75 steal_pct=0.05
+[207/400] 約剩 156 分  bridge_rootful_tcp_stream_n1_s1024_r0_rep3
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s1024_r0_rep3 gbps=1.74 cpu_pct=168.86 steal_pct=0.05
+[208/400] 約剩 155 分  host_rootful_sockperf_n1_s64_r50000_rep3
+  [1] rc=0 有效  host_rootful_sockperf_n1_s64_r50000_rep3 tps=50000.03 p50_us=10.35 p99_us=19.20 cpu_pct=15.72 steal_pct=0.06
+[209/400] 約剩 154 分  bridge-j_rootless_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  bridge-j_rootless_tcp_rr_n1_s1_r0_rep3 tps=47993.86 p50_us=20.00 p99_us=32.00 cpu_pct=90.79 steal_pct=0.05
+[210/400] 約剩 153 分  bridge_rootful_iperf_tcp_n1_s0_r3_rep3
+  [1] rc=0 有效  bridge_rootful_iperf_tcp_n1_s0_r3_rep3 gbps=3.00 cpu_pct=13.11 steal_pct=0.01
+[211/400] 約剩 153 分  bridge-j_rootful_tcp_stream_n1_s131072_r0_rep3
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s131072_r0_rep3 gbps=50.68 cpu_pct=171.19 steal_pct=0.06
+[212/400] 約剩 152 分  host_rootless_tcp_stream_n1_s1024_r0_rep3
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s1024_r0_rep3 gbps=6.83 cpu_pct=132.24 steal_pct=0.05
+[213/400] 約剩 151 分  ipvlan_rootful_rrul_n1_s0_r0_rep3
+  [1] rc=0 有效  ipvlan_rootful_rrul_n1_s0_r0_rep3 gbps=41.69 idle_p50_us=51.69 p50_us=2169.63 p99_us=8976.23 cpu_pct=199.86 steal_pct=0.08
+[214/400] 約剩 150 分  bridge_rootless_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  bridge_rootless_tcp_rr_n1_s1_r0_rep3 tps=48100.43 p50_us=20.00 p99_us=32.00 cpu_pct=89.66 steal_pct=0.08
+[215/400] 約剩 149 分  bridge_rootless_sockperf_n1_s64_r50000_rep3
+  [1] rc=0 有效  bridge_rootless_sockperf_n1_s64_r50000_rep3 tps=49999.70 p50_us=10.55 p99_us=20.26 cpu_pct=16.84 steal_pct=0.05
+[216/400] 約剩 149 分  bridge_rootful_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  bridge_rootful_tcp_rr_n1_s1_r0_rep3 tps=50413.43 p50_us=19.00 p99_us=30.00 cpu_pct=88.69 steal_pct=0.07
+[217/400] 約剩 148 分  host_rootful_tcp_stream_n1_s131072_r0_rep3
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s131072_r0_rep3 gbps=47.44 cpu_pct=163.39 steal_pct=0.06
+[218/400] 約剩 147 分  host_rootful_rrul_n1_s0_r0_rep3
+  [1] rc=0 有效  host_rootful_rrul_n1_s0_r0_rep3 gbps=66.87 idle_p50_us=64.46 p50_us=1320.62 p99_us=5545.01 cpu_pct=199.61 steal_pct=0.07
+[219/400] 約剩 146 分  pasta_rootless_rrul_n1_s0_r0_f0-3_rep3
+  [1] rc=0 有效  pasta_rootless_rrul_n1_s0_r0_f0-3_rep3 gbps=4.52 idle_p50_us=156.68 p50_us=184.03 p99_us=7051.79 cpu_pct=32.08 steal_pct=0.05
+[220/400] 約剩 146 分  bridge_rootless_iperf_tcp_n1_s0_r3_rep3
+  [1] rc=0 有效  bridge_rootless_iperf_tcp_n1_s0_r3_rep3 gbps=3.00 cpu_pct=12.96 steal_pct=0.01
+[221/400] 約剩 145 分  host_rootful_tcp_rr_n1_s1_r0_rep3
+  [1] rc=0 有效  host_rootful_tcp_rr_n1_s1_r0_rep3 tps=48759.59 p50_us=20.00 p99_us=31.00 cpu_pct=92.05 steal_pct=0.06
+[222/400] 約剩 144 分  host_rootful_tcp_stream_n1_s1024_r0_rep3
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s1024_r0_rep3 gbps=6.99 cpu_pct=129.43 steal_pct=0.02
+[223/400] 約剩 143 分  host_rootless_tcp_crr_n1_s1_r0_rep3
+  [1] rc=0 有效  host_rootless_tcp_crr_n1_s1_r0_rep3 tps=16997.50 p50_us=57.00 p99_us=87.00 cpu_pct=127.30 steal_pct=0.05
+[224/400] 約剩 142 分  bridge-j_rootless_iperf_tcp_n1_s0_r3_rep3
+  [1] rc=0 有效  bridge-j_rootless_iperf_tcp_n1_s0_r3_rep3 gbps=3.00 cpu_pct=13.58 steal_pct=0.02
+[225/400] 約剩 141 分  host_rootful_tcp_crr_n1_s1_r0_rep3
+  [1] rc=0 有效  host_rootful_tcp_crr_n1_s1_r0_rep3 tps=17256.84 p50_us=57.00 p99_us=86.00 cpu_pct=125.05 steal_pct=0.06
+[226/400] 約剩 141 分  macvlan_rootful_tcp_stream_n1_s131072_r0_rep3
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s131072_r0_rep3 gbps=55.88 cpu_pct=165.09 steal_pct=0.07
+[227/400] 約剩 140 分  bridge-j_rootful_tcp_stream_n1_s1024_r0_rep3
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s1024_r0_rep3 gbps=5.18 cpu_pct=160.75 steal_pct=0.07
+[228/400] 約剩 139 分  pasta_rootless_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_rep3 gbps=0.19 cpu_pct=2.07 steal_pct=0.00
+[229/400] 約剩 138 分  bridge-j_rootless_sockperf_n1_s64_r50000_rep3
+  [1] rc=0 有效  bridge-j_rootless_sockperf_n1_s64_r50000_rep3 tps=49999.70 p50_us=10.48 p99_us=18.73 cpu_pct=119.99 steal_pct=0.03
+[230/400] 約剩 137 分  ipvlan_rootful_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s16384_r0_rep3 gbps=15.90 cpu_pct=167.58 steal_pct=0.05
+[231/400] 約剩 136 分  ipvlan_rootful_tcp_stream_n1_s131072_r0_rep3
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s131072_r0_rep3 gbps=56.40 cpu_pct=165.18 steal_pct=0.06
+[232/400] 約剩 135 分  pasta_rootless_tcp_crr_n1_s1_r0_rep3
+  [1] rc=0 有效  pasta_rootless_tcp_crr_n1_s1_r0_rep3 tps=3665.40 p50_us=270.00 p99_us=343.00 cpu_pct=112.56 steal_pct=0.04
+[233/400] 約剩 135 分  bridge_rootless_rrul_n1_s0_r0_rep3
+  [1] rc=0 有效  bridge_rootless_rrul_n1_s0_r0_rep3 gbps=37.18 idle_p50_us=68.77 p50_us=1682.14 p99_us=10121.62 cpu_pct=199.82 steal_pct=0.07
+[234/400] 約剩 134 分  macvlan_rootful_rrul_n1_s0_r0_rep3
+  [1] rc=0 有效  macvlan_rootful_rrul_n1_s0_r0_rep3 gbps=41.77 idle_p50_us=62.06 p50_us=1778.88 p99_us=9207.65 cpu_pct=199.86 steal_pct=0.07
+[235/400] 約剩 133 分  bridge_rootless_tcp_stream_n1_s131072_r0_rep3
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s131072_r0_rep3 gbps=49.39 cpu_pct=165.83 steal_pct=0.06
+[236/400] 約剩 133 分  macvlan_rootful_iperf_tcp_n1_s0_r3_rep3
+  [1] rc=0 有效  macvlan_rootful_iperf_tcp_n1_s0_r3_rep3 gbps=3.00 cpu_pct=12.34 steal_pct=0.01
+[237/400] 約剩 132 分  macvlan_rootful_tcp_crr_n1_s1_r0_rep3
+  [1] rc=0 有效  macvlan_rootful_tcp_crr_n1_s1_r0_rep3 tps=21175.41 p50_us=45.00 p99_us=78.00 cpu_pct=124.89 steal_pct=0.10
+[238/400] 約剩 131 分  host_rootful_iperf_tcp_n1_s0_r3_rep3
+  [1] rc=0 有效  host_rootful_iperf_tcp_n1_s0_r3_rep3 gbps=3.00 cpu_pct=9.20 steal_pct=0.01
+[239/400] 約剩 130 分  macvlan_rootful_sockperf_n1_s64_r50000_rep3
+  [1] rc=0 有效  macvlan_rootful_sockperf_n1_s64_r50000_rep3 tps=49999.70 p50_us=9.90 p99_us=385.15 cpu_pct=27.52 steal_pct=0.05
+[240/400] 約剩 129 分  bridge-j_rootless_tcp_stream_n1_s16384_r0_rep3
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s16384_r0_rep3 gbps=14.78 cpu_pct=175.84 steal_pct=0.11
+[241/400] 約剩 128 分  pasta_rootless_rrul_n1_s0_r0_f0-3_rep4
+  [1] rc=0 有效  pasta_rootless_rrul_n1_s0_r0_f0-3_rep4 gbps=4.09 idle_p50_us=152.45 p50_us=150.94 p99_us=5107.18 cpu_pct=29.97 steal_pct=0.06
+[242/400] 約剩 128 分  macvlan_rootful_tcp_crr_n1_s1_r0_rep4
+  [1] rc=0 有效  macvlan_rootful_tcp_crr_n1_s1_r0_rep4 tps=21048.05 p50_us=45.00 p99_us=78.00 cpu_pct=125.08 steal_pct=0.05
+[243/400] 約剩 127 分  pasta_rootless_sockperf_n1_s64_r50000_rep4
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r50000_rep4 tps=50000.03 p50_us=35.97 p99_us=74.68 cpu_pct=199.87 steal_pct=0.11
+[244/400] 約剩 126 分  ipvlan_rootful_tcp_stream_n1_s131072_r0_rep4
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s131072_r0_rep4 gbps=55.91 cpu_pct=165.37 steal_pct=0.06
+[245/400] 約剩 125 分  pasta_rootless_tcp_stream_n1_s1024_r0_f0-3_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s1024_r0_f0-3_rep4 gbps=7.09 cpu_pct=230.85 steal_pct=0.15
+[246/400] 約剩 125 分  pasta_rootless_iperf_tcp_n1_s0_r3_f0-3_rep4
+  [1] rc=0 有效  pasta_rootless_iperf_tcp_n1_s0_r3_f0-3_rep4 gbps=3.00 cpu_pct=40.17 steal_pct=0.06
+[247/400] 約剩 124 分  bridge-j_rootful_tcp_crr_n1_s1_r0_rep4
+  [1] rc=0 有效  bridge-j_rootful_tcp_crr_n1_s1_r0_rep4 tps=18981.64 p50_us=51.00 p99_us=80.00 cpu_pct=127.38 steal_pct=0.06
+[248/400] 約剩 123 分  macvlan_rootful_iperf_tcp_n1_s0_r3_rep4
+  [1] rc=0 有效  macvlan_rootful_iperf_tcp_n1_s0_r3_rep4 gbps=3.00 cpu_pct=12.00 steal_pct=0.01
+[249/400] 約剩 122 分  pasta_rootless_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_rep4 gbps=0.24 cpu_pct=2.71 steal_pct=0.00
+[250/400] 約剩 121 分  ipvlan_rootful_iperf_tcp_n1_s0_r3_rep4
+  [1] rc=0 有效  ipvlan_rootful_iperf_tcp_n1_s0_r3_rep4 gbps=3.00 cpu_pct=12.66 steal_pct=0.01
+[251/400] 約剩 120 分  bridge_rootless_tcp_stream_n1_s131072_r0_rep4
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s131072_r0_rep4 gbps=51.28 cpu_pct=167.61 steal_pct=0.06
+[252/400] 約剩 120 分  bridge-j_rootful_rrul_n1_s0_r0_rep4
+  [1] rc=0 有效  bridge-j_rootful_rrul_n1_s0_r0_rep4 gbps=38.47 idle_p50_us=58.81 p50_us=1935.43 p99_us=9323.45 cpu_pct=200.04 steal_pct=0.05
+[253/400] 約剩 119 分  bridge_rootful_tcp_stream_n1_s131072_r0_rep4
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s131072_r0_rep4 gbps=51.33 cpu_pct=169.29 steal_pct=0.05
+[254/400] 約剩 118 分  macvlan_rootful_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s16384_r0_rep4 gbps=15.79 cpu_pct=167.85 steal_pct=0.05
+[255/400] 約剩 117 分  macvlan_rootful_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  macvlan_rootful_tcp_rr_n1_s1_r0_rep4 tps=52798.49 p50_us=18.00 p99_us=29.00 cpu_pct=87.23 steal_pct=0.06
+[256/400] 約剩 116 分  bridge-j_rootful_tcp_stream_n1_s1024_r0_rep4
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s1024_r0_rep4 gbps=5.16 cpu_pct=161.06 steal_pct=0.03
+[257/400] 約剩 115 分  pasta_rootless_rrul_n1_s0_r0_rep4
+  [1] rc=0 有效  pasta_rootless_rrul_n1_s0_r0_rep4 gbps=1.62 idle_p50_us=124.63 p50_us=130.85 p99_us=5024.12 cpu_pct=13.96 steal_pct=0.01
+[258/400] 約剩 115 分  pasta_rootless_iperf_tcp_n1_s0_r3_rep4
+  [1] rc=0 有效  pasta_rootless_iperf_tcp_n1_s0_r3_rep4 gbps=3.00 cpu_pct=51.71 steal_pct=0.04
+[259/400] 約剩 114 分  bridge_rootless_tcp_stream_n1_s1024_r0_rep4
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s1024_r0_rep4 gbps=1.65 cpu_pct=166.72 steal_pct=0.03
+[260/400] 約剩 113 分  host_rootful_tcp_stream_n1_s1024_r0_rep4
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s1024_r0_rep4 gbps=6.96 cpu_pct=129.72 steal_pct=0.04
+[261/400] 約剩 112 分  host_rootless_rrul_n1_s0_r0_rep4
+  [1] rc=0 有效  host_rootless_rrul_n1_s0_r0_rep4 gbps=65.80 idle_p50_us=68.83 p50_us=1275.24 p99_us=6655.27 cpu_pct=199.68 steal_pct=0.06
+[262/400] 約剩 112 分  ipvlan_rootful_tcp_crr_n1_s1_r0_rep4
+  [1] rc=0 有效  ipvlan_rootful_tcp_crr_n1_s1_r0_rep4 tps=21006.80 p50_us=46.00 p99_us=76.00 cpu_pct=125.89 steal_pct=0.05
+[263/400] 約剩 111 分  bridge-j_rootless_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s16384_r0_rep4 gbps=14.68 cpu_pct=175.50 steal_pct=0.07
+[264/400] 約剩 110 分  host_rootful_tcp_crr_n1_s1_r0_rep4
+  [1] rc=0 有效  host_rootful_tcp_crr_n1_s1_r0_rep4 tps=17231.49 p50_us=57.00 p99_us=89.00 cpu_pct=124.12 steal_pct=0.04
+[265/400] 約剩 109 分  ipvlan_rootful_tcp_stream_n1_s1024_r0_rep4
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s1024_r0_rep4 gbps=5.33 cpu_pct=160.73 steal_pct=0.07
+[266/400] 約剩 108 分  host_rootless_sockperf_n1_s64_r50000_rep4
+  [1] rc=0 有效  host_rootless_sockperf_n1_s64_r50000_rep4 tps=50001.05 p50_us=10.69 p99_us=19.07 cpu_pct=14.46 steal_pct=0.07
+[267/400] 約剩 108 分  macvlan_rootful_tcp_stream_n1_s131072_r0_rep4
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s131072_r0_rep4 gbps=56.02 cpu_pct=164.27 steal_pct=0.08
+[268/400] 約剩 107 分  host_rootful_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s16384_r0_rep4 gbps=30.88 cpu_pct=156.88 steal_pct=0.08
+[269/400] 約剩 106 分  pasta_rootless_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_rep4 tps=14868.79 p50_us=65.00 p99_us=103.00 cpu_pct=116.46 steal_pct=0.04
+[270/400] 約剩 105 分  bridge-j_rootless_tcp_stream_n1_s1024_r0_rep4
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s1024_r0_rep4 gbps=4.95 cpu_pct=158.81 steal_pct=0.05
+[271/400] 約剩 104 分  host_rootless_iperf_tcp_n1_s0_r3_rep4
+  [1] rc=0 有效  host_rootless_iperf_tcp_n1_s0_r3_rep4 gbps=3.00 cpu_pct=8.80 steal_pct=0.00
+[272/400] 約剩 103 分  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep4 tps=15476.96 p50_us=62.00 p99_us=101.00 cpu_pct=118.24 steal_pct=0.07
+[273/400] 約剩 102 分  bridge_rootless_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  bridge_rootless_tcp_rr_n1_s1_r0_rep4 tps=47926.29 p50_us=20.00 p99_us=31.00 cpu_pct=92.17 steal_pct=0.06
+[274/400] 約剩 102 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep4 gbps=0.37 cpu_pct=3.50 steal_pct=0.00
+[275/400] 約剩 101 分  bridge-j_rootless_iperf_tcp_n1_s0_r3_rep4
+  [1] rc=0 有效  bridge-j_rootless_iperf_tcp_n1_s0_r3_rep4 gbps=3.00 cpu_pct=13.75 steal_pct=0.02
+[276/400] 約剩 100 分  bridge_rootful_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s16384_r0_rep4 gbps=15.81 cpu_pct=177.64 steal_pct=0.06
+[277/400] 約剩 99 分  bridge-j_rootful_tcp_stream_n1_s131072_r0_rep4
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s131072_r0_rep4 gbps=49.39 cpu_pct=171.19 steal_pct=0.07
+[278/400] 約剩 98 分  host_rootful_sockperf_n1_s64_r50000_rep4
+  [1] rc=0 有效  host_rootful_sockperf_n1_s64_r50000_rep4 tps=49999.70 p50_us=10.01 p99_us=17.88 cpu_pct=11.78 steal_pct=0.04
+[279/400] 約剩 97 分  ipvlan_rootful_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  ipvlan_rootful_tcp_rr_n1_s1_r0_rep4 tps=52822.03 p50_us=18.00 p99_us=29.00 cpu_pct=88.69 steal_pct=0.07
+[280/400] 約剩 97 分  bridge-j_rootless_tcp_crr_n1_s1_r0_rep4
+  [1] rc=0 有效  bridge-j_rootless_tcp_crr_n1_s1_r0_rep4 tps=19412.58 p50_us=49.00 p99_us=81.00 cpu_pct=126.89 steal_pct=0.04
+[281/400] 約剩 96 分  macvlan_rootful_rrul_n1_s0_r0_rep4
+  [1] rc=0 有效  macvlan_rootful_rrul_n1_s0_r0_rep4 gbps=41.49 idle_p50_us=58.58 p50_us=1959.03 p99_us=9516.76 cpu_pct=199.90 steal_pct=0.07
+[282/400] 約剩 95 分  ipvlan_rootful_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s16384_r0_rep4 gbps=16.01 cpu_pct=170.37 steal_pct=0.05
+[283/400] 約剩 94 分  bridge-j_rootless_sockperf_n1_s64_r50000_rep4
+  [1] rc=0 有效  bridge-j_rootless_sockperf_n1_s64_r50000_rep4 tps=50000.71 p50_us=10.69 p99_us=19.27 cpu_pct=107.33 steal_pct=0.05
+[284/400] 約剩 94 分  bridge_rootless_iperf_tcp_n1_s0_r3_rep4
+  [1] rc=0 有效  bridge_rootless_iperf_tcp_n1_s0_r3_rep4 gbps=3.00 cpu_pct=11.11 steal_pct=0.00
+[285/400] 約剩 93 分  host_rootless_tcp_stream_n1_s1024_r0_rep4
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s1024_r0_rep4 gbps=6.84 cpu_pct=132.13 steal_pct=0.03
+[286/400] 約剩 92 分  bridge-j_rootless_rrul_n1_s0_r0_rep4
+  [1] rc=0 有效  bridge-j_rootless_rrul_n1_s0_r0_rep4 gbps=37.60 idle_p50_us=56.41 p50_us=1871.44 p99_us=9329.84 cpu_pct=199.97 steal_pct=0.06
+[287/400] 約剩 91 分  pasta_rootless_tcp_stream_n1_s1024_r0_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s1024_r0_rep4 gbps=8.05 cpu_pct=210.32 steal_pct=0.11
+[288/400] 約剩 90 分  bridge_rootless_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s16384_r0_rep4 gbps=15.70 cpu_pct=180.24 steal_pct=0.05
+[289/400] 約剩 90 分  bridge-j_rootful_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s16384_r0_rep4 gbps=15.34 cpu_pct=174.45 steal_pct=0.05
+[290/400] 約剩 89 分  pasta_rootless_tcp_stream_n1_s131072_r0_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s131072_r0_rep4 gbps=0.16 cpu_pct=1.57 steal_pct=0.00
+[291/400] 約剩 88 分  bridge_rootless_rrul_n1_s0_r0_rep4
+  [1] rc=0 有效  bridge_rootless_rrul_n1_s0_r0_rep4 gbps=36.67 idle_p50_us=57.45 p50_us=2105.15 p99_us=9525.83 cpu_pct=199.89 steal_pct=0.07
+[292/400] 約剩 87 分  bridge_rootless_tcp_crr_n1_s1_r0_rep4
+  [1] rc=0 有效  bridge_rootless_tcp_crr_n1_s1_r0_rep4 tps=19229.95 p50_us=49.00 p99_us=87.00 cpu_pct=126.37 steal_pct=0.07
+[293/400] 約剩 86 分  host_rootful_rrul_n1_s0_r0_rep4
+  [1] rc=0 有效  host_rootful_rrul_n1_s0_r0_rep4 gbps=66.36 idle_p50_us=66.34 p50_us=1225.37 p99_us=6406.90 cpu_pct=199.54 steal_pct=0.06
+[294/400] 約剩 86 分  host_rootless_tcp_stream_n1_s131072_r0_rep4
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s131072_r0_rep4 gbps=48.50 cpu_pct=168.12 steal_pct=0.03
+[295/400] 約剩 85 分  bridge-j_rootless_tcp_stream_n1_s131072_r0_rep4
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s131072_r0_rep4 gbps=51.31 cpu_pct=169.80 steal_pct=0.04
+[296/400] 約剩 84 分  host_rootless_tcp_crr_n1_s1_r0_rep4
+  [1] rc=0 有效  host_rootless_tcp_crr_n1_s1_r0_rep4 tps=17337.29 p50_us=55.00 p99_us=87.00 cpu_pct=127.29 steal_pct=0.03
+[297/400] 約剩 83 分  bridge_rootful_tcp_stream_n1_s1024_r0_rep4
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s1024_r0_rep4 gbps=1.74 cpu_pct=168.37 steal_pct=0.04
+[298/400] 約剩 82 分  bridge_rootful_sockperf_n1_s64_r50000_rep4
+  [1] rc=0 有效  bridge_rootful_sockperf_n1_s64_r50000_rep4 tps=49999.70 p50_us=9.98 p99_us=17.36 cpu_pct=109.07 steal_pct=0.02
+[299/400] 約剩 82 分  bridge_rootless_sockperf_n1_s64_r50000_rep4
+  [1] rc=0 有效  bridge_rootless_sockperf_n1_s64_r50000_rep4 tps=49999.70 p50_us=10.57 p99_us=18.43 cpu_pct=1.47 steal_pct=0.03
+[300/400] 約剩 81 分  pasta_rootless_tcp_crr_n1_s1_r0_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_crr_n1_s1_r0_rep4 tps=3669.49 p50_us=269.00 p99_us=347.00 cpu_pct=112.07 steal_pct=0.06
+[301/400] 約剩 80 分  pasta_rootless_sockperf_n1_s64_r50000_f0-3_rep4
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r50000_f0-3_rep4 tps=49999.70 p50_us=34.72 p99_us=70.71 cpu_pct=176.19 steal_pct=0.15
+[302/400] 約剩 79 分  host_rootful_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  host_rootful_tcp_rr_n1_s1_r0_rep4 tps=48493.49 p50_us=20.00 p99_us=32.00 cpu_pct=91.10 steal_pct=0.06
+[303/400] 約剩 78 分  bridge-j_rootful_sockperf_n1_s64_r50000_rep4
+  [1] rc=0 有效  bridge-j_rootful_sockperf_n1_s64_r50000_rep4 tps=49999.70 p50_us=10.05 p99_us=18.11 cpu_pct=105.96 steal_pct=0.06
+[304/400] 約剩 78 分  bridge-j_rootful_iperf_tcp_n1_s0_r3_rep4
+  [1] rc=0 有效  bridge-j_rootful_iperf_tcp_n1_s0_r3_rep4 gbps=3.00 cpu_pct=13.93 steal_pct=0.01
+[305/400] 約剩 77 分  host_rootless_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  host_rootless_tcp_rr_n1_s1_r0_rep4 tps=46420.43 p50_us=21.00 p99_us=33.00 cpu_pct=92.03 steal_pct=0.07
+[306/400] 約剩 76 分  pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep4 tps=5351.48 p50_us=180.00 p99_us=276.00 cpu_pct=103.61 steal_pct=0.10
+[307/400] 約剩 75 分  host_rootful_tcp_stream_n1_s131072_r0_rep4
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s131072_r0_rep4 gbps=47.77 cpu_pct=162.10 steal_pct=0.09
+[308/400] 約剩 74 分  ipvlan_rootful_rrul_n1_s0_r0_rep4
+  [1] rc=0 有效  ipvlan_rootful_rrul_n1_s0_r0_rep4 gbps=41.61 idle_p50_us=51.18 p50_us=1836.18 p99_us=9165.48 cpu_pct=199.96 steal_pct=0.04
+[309/400] 約剩 74 分  macvlan_rootful_tcp_stream_n1_s1024_r0_rep4
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s1024_r0_rep4 gbps=5.44 cpu_pct=160.96 steal_pct=0.07
+[310/400] 約剩 73 分  bridge-j_rootless_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  bridge-j_rootless_tcp_rr_n1_s1_r0_rep4 tps=48122.10 p50_us=20.00 p99_us=31.00 cpu_pct=91.20 steal_pct=0.06
+[311/400] 約剩 72 分  pasta_rootless_tcp_stream_n1_s131072_r0_f0-3_rep4
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s131072_r0_f0-3_rep4 gbps=0.49 cpu_pct=3.46 steal_pct=0.02
+[312/400] 約剩 71 分  host_rootless_tcp_stream_n1_s16384_r0_rep4
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s16384_r0_rep4 gbps=29.94 cpu_pct=158.86 steal_pct=0.04
+[313/400] 約剩 70 分  ipvlan_rootful_sockperf_n1_s64_r50000_rep4
+  [1] rc=0 有效  ipvlan_rootful_sockperf_n1_s64_r50000_rep4 tps=49999.36 p50_us=9.50 p99_us=17.77 cpu_pct=108.65 steal_pct=0.06
+[314/400] 約剩 70 分  bridge_rootful_iperf_tcp_n1_s0_r3_rep4
+  [1] rc=0 有效  bridge_rootful_iperf_tcp_n1_s0_r3_rep4 gbps=3.00 cpu_pct=11.99 steal_pct=0.02
+[315/400] 約剩 69 分  bridge_rootful_tcp_crr_n1_s1_r0_rep4
+  [1] rc=0 有效  bridge_rootful_tcp_crr_n1_s1_r0_rep4 tps=19371.98 p50_us=49.00 p99_us=81.00 cpu_pct=126.32 steal_pct=0.03
+[316/400] 約剩 68 分  macvlan_rootful_sockperf_n1_s64_r50000_rep4
+  [1] rc=0 有效  macvlan_rootful_sockperf_n1_s64_r50000_rep4 tps=50001.05 p50_us=9.48 p99_us=17.39 cpu_pct=11.35 steal_pct=0.05
+[317/400] 約剩 67 分  bridge_rootful_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  bridge_rootful_tcp_rr_n1_s1_r0_rep4 tps=50308.40 p50_us=19.00 p99_us=30.00 cpu_pct=89.53 steal_pct=0.07
+[318/400] 約剩 66 分  bridge_rootful_rrul_n1_s0_r0_rep4
+  [1] rc=0 有效  bridge_rootful_rrul_n1_s0_r0_rep4 gbps=37.95 idle_p50_us=58.37 p50_us=1855.57 p99_us=9302.60 cpu_pct=199.96 steal_pct=0.05
+[319/400] 約剩 66 分  bridge-j_rootful_tcp_rr_n1_s1_r0_rep4
+  [1] rc=0 有效  bridge-j_rootful_tcp_rr_n1_s1_r0_rep4 tps=50368.12 p50_us=19.00 p99_us=30.00 cpu_pct=89.18 steal_pct=0.05
+[320/400] 約剩 65 分  host_rootful_iperf_tcp_n1_s0_r3_rep4
+  [1] rc=0 有效  host_rootful_iperf_tcp_n1_s0_r3_rep4 gbps=3.00 cpu_pct=8.92 steal_pct=0.01
+[321/400] 約剩 64 分  host_rootful_tcp_stream_n1_s131072_r0_rep5
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s131072_r0_rep5 gbps=47.74 cpu_pct=162.84 steal_pct=0.07
+[322/400] 約剩 63 分  bridge_rootful_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s16384_r0_rep5 gbps=15.75 cpu_pct=175.98 steal_pct=0.05
+[323/400] 約剩 62 分  host_rootless_tcp_stream_n1_s131072_r0_rep5
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s131072_r0_rep5 gbps=48.41 cpu_pct=165.82 steal_pct=0.07
+[324/400] 約剩 62 分  host_rootful_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s16384_r0_rep5 gbps=31.12 cpu_pct=156.73 steal_pct=0.07
+[325/400] 約剩 61 分  ipvlan_rootful_sockperf_n1_s64_r50000_rep5
+  [1] rc=0 有效  ipvlan_rootful_sockperf_n1_s64_r50000_rep5 tps=49999.36 p50_us=9.54 p99_us=19.72 cpu_pct=109.48 steal_pct=0.07
+[326/400] 約剩 60 分  host_rootless_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  host_rootless_tcp_rr_n1_s1_r0_rep5 tps=46380.10 p50_us=21.00 p99_us=33.00 cpu_pct=92.70 steal_pct=0.06
+[327/400] 約剩 59 分  ipvlan_rootful_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s16384_r0_rep5 gbps=16.04 cpu_pct=170.17 steal_pct=0.07
+[328/400] 約剩 58 分  bridge_rootful_iperf_tcp_n1_s0_r3_rep5
+  [1] rc=0 有效  bridge_rootful_iperf_tcp_n1_s0_r3_rep5 gbps=3.00 cpu_pct=14.95 steal_pct=0.02
+[329/400] 約剩 57 分  bridge-j_rootful_rrul_n1_s0_r0_rep5
+  [1] rc=0 有效  bridge-j_rootful_rrul_n1_s0_r0_rep5 gbps=38.30 idle_p50_us=56.71 p50_us=2100.10 p99_us=9645.22 cpu_pct=199.89 steal_pct=0.06
+[330/400] 約剩 57 分  pasta_rootless_tcp_stream_n1_s1024_r0_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s1024_r0_rep5 gbps=8.11 cpu_pct=210.38 steal_pct=0.08
+[331/400] 約剩 56 分  bridge_rootless_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s16384_r0_rep5 gbps=15.70 cpu_pct=182.41 steal_pct=0.04
+[332/400] 約剩 55 分  host_rootless_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s16384_r0_rep5 gbps=29.92 cpu_pct=159.36 steal_pct=0.07
+[333/400] 約剩 54 分  bridge-j_rootless_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s16384_r0_rep5 gbps=14.93 cpu_pct=176.18 steal_pct=0.07
+[334/400] 約剩 53 分  bridge_rootless_tcp_stream_n1_s131072_r0_rep5
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s131072_r0_rep5 gbps=51.20 cpu_pct=167.14 steal_pct=0.06
+[335/400] 約剩 53 分  macvlan_rootful_tcp_stream_n1_s131072_r0_rep5
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s131072_r0_rep5 gbps=55.73 cpu_pct=165.30 steal_pct=0.04
+[336/400] 約剩 52 分  pasta_rootless_rrul_n1_s0_r0_f0-3_rep5
+  [1] rc=0 有效  pasta_rootless_rrul_n1_s0_r0_f0-3_rep5 gbps=4.66 idle_p50_us=141.62 p50_us=199.57 p99_us=6352.35 cpu_pct=34.94 steal_pct=0.04
+[337/400] 約剩 51 分  host_rootful_sockperf_n1_s64_r50000_rep5
+  [1] rc=0 有效  host_rootful_sockperf_n1_s64_r50000_rep5 tps=49999.70 p50_us=10.01 p99_us=17.99 cpu_pct=104.03 steal_pct=0.04
+[338/400] 約剩 50 分  pasta_rootless_tcp_stream_n1_s131072_r0_f0-3_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s131072_r0_f0-3_rep5 gbps=0.44 cpu_pct=2.71 steal_pct=0.01
+[339/400] 約剩 49 分  host_rootless_tcp_crr_n1_s1_r0_rep5
+  [1] rc=0 有效  host_rootless_tcp_crr_n1_s1_r0_rep5 tps=17255.18 p50_us=55.00 p99_us=88.00 cpu_pct=126.41 steal_pct=0.03
+[340/400] 約剩 49 分  ipvlan_rootful_rrul_n1_s0_r0_rep5
+  [1] rc=0 有效  ipvlan_rootful_rrul_n1_s0_r0_rep5 gbps=41.90 idle_p50_us=54.83 p50_us=1987.35 p99_us=9423.18 cpu_pct=199.78 steal_pct=0.07
+[341/400] 約剩 48 分  bridge-j_rootful_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  bridge-j_rootful_tcp_rr_n1_s1_r0_rep5 tps=50247.39 p50_us=19.00 p99_us=30.00 cpu_pct=90.75 steal_pct=0.06
+[342/400] 約剩 47 分  ipvlan_rootful_tcp_stream_n1_s1024_r0_rep5
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s1024_r0_rep5 gbps=5.44 cpu_pct=161.96 steal_pct=0.06
+[343/400] 約剩 46 分  bridge_rootful_rrul_n1_s0_r0_rep5
+  [1] rc=0 有效  bridge_rootful_rrul_n1_s0_r0_rep5 gbps=37.20 idle_p50_us=65.58 p50_us=1964.22 p99_us=8266.22 cpu_pct=199.93 steal_pct=0.07
+[344/400] 約剩 46 分  macvlan_rootful_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  macvlan_rootful_tcp_rr_n1_s1_r0_rep5 tps=52863.95 p50_us=18.00 p99_us=29.00 cpu_pct=89.10 steal_pct=0.06
+[345/400] 約剩 45 分  host_rootless_sockperf_n1_s64_r50000_rep5
+  [1] rc=0 有效  host_rootless_sockperf_n1_s64_r50000_rep5 tps=50001.05 p50_us=10.59 p99_us=19.96 cpu_pct=23.07 steal_pct=0.07
+[346/400] 約剩 44 分  bridge-j_rootless_tcp_stream_n1_s1024_r0_rep5
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s1024_r0_rep5 gbps=4.93 cpu_pct=158.84 steal_pct=0.07
+[347/400] 約剩 43 分  macvlan_rootful_iperf_tcp_n1_s0_r3_rep5
+  [1] rc=0 有效  macvlan_rootful_iperf_tcp_n1_s0_r3_rep5 gbps=3.00 cpu_pct=12.49 steal_pct=0.01
+[348/400] 約剩 42 分  bridge-j_rootless_sockperf_n1_s64_r50000_rep5
+  [1] rc=0 有效  bridge-j_rootless_sockperf_n1_s64_r50000_rep5 tps=50001.05 p50_us=10.63 p99_us=19.36 cpu_pct=14.06 steal_pct=0.08
+[349/400] 約剩 41 分  pasta_rootless_tcp_crr_n1_s1_r0_rep5
+  [1] rc=1 _rootless_tcp_crr_n1_s1_r0_rep5/client.out、client.err
+==> /home/user/podman-network-performance-benchmark/results-raw/20261224T011043Z-p7/raw/pasta_rootless_tcp_crr_n1_s1_r0_rep5/client.err <==
+
+==> /home/user/podman-network-performance-benchmark/results-raw/20261224T011043Z-p7/raw/pasta_rootless_tcp_crr_n1_s1_r0_rep5/client.out <==
+INSTANCE=0
+Connection reset by peer
+netperf: remote error 104
+  [2] rc=0 有效  pasta_rootless_tcp_crr_n1_s1_r0_rep5 tps=3650.15 p50_us=272.00 p99_us=341.00 cpu_pct=113.06 steal_pct=0.03
+[350/400] 約剩 41 分  bridge_rootless_tcp_stream_n1_s1024_r0_rep5
+  [1] rc=0 有效  bridge_rootless_tcp_stream_n1_s1024_r0_rep5 gbps=1.66 cpu_pct=167.82 steal_pct=0.05
+[351/400] 約剩 40 分  pasta_rootless_rrul_n1_s0_r0_rep5
+  [1] rc=0 有效  pasta_rootless_rrul_n1_s0_r0_rep5 gbps=1.43 idle_p50_us=167.01 p50_us=179.73 p99_us=4221.15 cpu_pct=11.01 steal_pct=0.01
+[352/400] 約剩 39 分  pasta_rootless_sockperf_n1_s64_r50000_rep5
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r50000_rep5 tps=50000.03 p50_us=35.72 p99_us=77.58 cpu_pct=106.50 steal_pct=0.07
+[353/400] 約剩 38 分  ipvlan_rootful_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  ipvlan_rootful_tcp_rr_n1_s1_r0_rep5 tps=53008.46 p50_us=18.00 p99_us=29.00 cpu_pct=82.71 steal_pct=0.07
+[354/400] 約剩 38 分  host_rootful_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  host_rootful_tcp_rr_n1_s1_r0_rep5 tps=48745.46 p50_us=20.00 p99_us=34.00 cpu_pct=88.27 steal_pct=0.05
+[355/400] 約剩 37 分  bridge_rootful_tcp_crr_n1_s1_r0_rep5
+  [1] rc=0 有效  bridge_rootful_tcp_crr_n1_s1_r0_rep5 tps=19551.76 p50_us=48.00 p99_us=81.00 cpu_pct=127.11 steal_pct=0.04
+[356/400] 約剩 36 分  bridge-j_rootless_iperf_tcp_n1_s0_r3_rep5
+  [1] rc=0 有效  bridge-j_rootless_iperf_tcp_n1_s0_r3_rep5 gbps=3.00 cpu_pct=13.40 steal_pct=0.02
+[357/400] 約剩 35 分  bridge_rootless_sockperf_n1_s64_r50000_rep5
+  [1] rc=0 有效  bridge_rootless_sockperf_n1_s64_r50000_rep5 tps=50000.03 p50_us=10.53 p99_us=19.13 cpu_pct=17.08 steal_pct=0.06
+[358/400] 約剩 34 分  bridge-j_rootful_tcp_stream_n1_s131072_r0_rep5
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s131072_r0_rep5 gbps=50.98 cpu_pct=170.74 steal_pct=0.06
+[359/400] 約剩 34 分  pasta_rootless_tcp_stream_n1_s131072_r0_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s131072_r0_rep5 gbps=0.16 cpu_pct=1.82 steal_pct=0.01
+[360/400] 約剩 33 分  bridge-j_rootless_tcp_stream_n1_s131072_r0_rep5
+  [1] rc=0 有效  bridge-j_rootless_tcp_stream_n1_s131072_r0_rep5 gbps=51.09 cpu_pct=169.14 steal_pct=0.07
+[361/400] 約剩 32 分  bridge-j_rootless_tcp_crr_n1_s1_r0_rep5
+  [1] rc=0 有效  bridge-j_rootless_tcp_crr_n1_s1_r0_rep5 tps=19315.84 p50_us=49.00 p99_us=81.00 cpu_pct=127.01 steal_pct=0.04
+[362/400] 約剩 31 分  pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_crr_n1_s1_r0_f0-3_rep5 tps=5404.67 p50_us=178.00 p99_us=266.00 cpu_pct=101.93 steal_pct=0.10
+[363/400] 約剩 30 分  macvlan_rootful_rrul_n1_s0_r0_rep5
+  [1] rc=0 有效  macvlan_rootful_rrul_n1_s0_r0_rep5 gbps=41.67 idle_p50_us=59.21 p50_us=1796.37 p99_us=8790.21 cpu_pct=199.86 steal_pct=0.07
+[364/400] 約剩 30 分  macvlan_rootful_tcp_stream_n1_s1024_r0_rep5
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s1024_r0_rep5 gbps=5.44 cpu_pct=159.47 steal_pct=0.04
+[365/400] 約剩 29 分  host_rootless_rrul_n1_s0_r0_rep5
+  [1] rc=0 有效  host_rootless_rrul_n1_s0_r0_rep5 gbps=65.47 idle_p50_us=62.71 p50_us=1220.86 p99_us=7311.80 cpu_pct=199.53 steal_pct=0.07
+[366/400] 約剩 28 分  host_rootless_tcp_stream_n1_s1024_r0_rep5
+  [1] rc=0 有效  host_rootless_tcp_stream_n1_s1024_r0_rep5 gbps=6.83 cpu_pct=133.84 steal_pct=0.04
+[367/400] 約剩 27 分  macvlan_rootful_tcp_crr_n1_s1_r0_rep5
+  [1] rc=0 有效  macvlan_rootful_tcp_crr_n1_s1_r0_rep5 tps=21232.71 p50_us=45.00 p99_us=75.00 cpu_pct=126.00 steal_pct=0.03
+[368/400] 約剩 26 分  pasta_rootless_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_rep5 gbps=0.23 cpu_pct=2.60 steal_pct=0.01
+[369/400] 約剩 26 分  bridge_rootless_iperf_tcp_n1_s0_r3_rep5
+  [1] rc=0 有效  bridge_rootless_iperf_tcp_n1_s0_r3_rep5 gbps=3.00 cpu_pct=12.07 steal_pct=0.00
+[370/400] 約剩 25 分  bridge-j_rootless_rrul_n1_s0_r0_rep5
+  [1] rc=0 有效  bridge-j_rootless_rrul_n1_s0_r0_rep5 gbps=37.39 idle_p50_us=51.51 p50_us=2185.26 p99_us=8922.63 cpu_pct=199.96 steal_pct=0.07
+[371/400] 約剩 24 分  bridge-j_rootful_iperf_tcp_n1_s0_r3_rep5
+  [1] rc=0 有效  bridge-j_rootful_iperf_tcp_n1_s0_r3_rep5 gbps=3.00 cpu_pct=13.08 steal_pct=0.01
+[372/400] 約剩 23 分  pasta_rootless_iperf_tcp_n1_s0_r3_f0-3_rep5
+  [1] rc=0 有效  pasta_rootless_iperf_tcp_n1_s0_r3_f0-3_rep5 gbps=2.98 cpu_pct=40.73 steal_pct=0.04
+[373/400] 約剩 22 分  bridge_rootless_tcp_crr_n1_s1_r0_rep5
+  [1] rc=0 有效  bridge_rootless_tcp_crr_n1_s1_r0_rep5 tps=19187.94 p50_us=50.00 p99_us=81.00 cpu_pct=128.44 steal_pct=0.04
+[374/400] 約剩 22 分  pasta_rootless_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_rep5 tps=14908.51 p50_us=64.00 p99_us=105.00 cpu_pct=116.53 steal_pct=0.05
+[375/400] 約剩 21 分  host_rootful_tcp_crr_n1_s1_r0_rep5
+  [1] rc=0 有效  host_rootful_tcp_crr_n1_s1_r0_rep5 tps=16803.99 p50_us=59.00 p99_us=87.00 cpu_pct=124.57 steal_pct=0.04
+[376/400] 約剩 20 分  bridge_rootful_tcp_stream_n1_s1024_r0_rep5
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s1024_r0_rep5 gbps=1.75 cpu_pct=165.31 steal_pct=0.04
+[377/400] 約剩 19 分  pasta_rootless_iperf_tcp_n1_s0_r3_rep5
+  [1] rc=0 有效  pasta_rootless_iperf_tcp_n1_s0_r3_rep5 gbps=3.00 cpu_pct=53.90 steal_pct=0.04
+[378/400] 約剩 18 分  pasta_rootless_sockperf_n1_s64_r50000_f0-3_rep5
+  [1] rc=0 有效  pasta_rootless_sockperf_n1_s64_r50000_f0-3_rep5 tps=50000.03 p50_us=34.05 p99_us=72.79 cpu_pct=171.89 steal_pct=0.17
+[379/400] 約剩 18 分  macvlan_rootful_sockperf_n1_s64_r50000_rep5
+  [1] rc=0 有效  macvlan_rootful_sockperf_n1_s64_r50000_rep5 tps=49999.36 p50_us=9.59 p99_us=17.75 cpu_pct=15.04 steal_pct=0.06
+[380/400] 約剩 17 分  ipvlan_rootful_tcp_crr_n1_s1_r0_rep5
+  [1] rc=0 有效  ipvlan_rootful_tcp_crr_n1_s1_r0_rep5 tps=21042.11 p50_us=45.00 p99_us=76.00 cpu_pct=125.46 steal_pct=0.04
+[381/400] 約剩 16 分  macvlan_rootful_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  macvlan_rootful_tcp_stream_n1_s16384_r0_rep5 gbps=16.04 cpu_pct=169.71 steal_pct=0.05
+[382/400] 約剩 15 分  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_rr_n1_s1_r0_f0-3_rep5 tps=15453.37 p50_us=63.00 p99_us=100.00 cpu_pct=111.50 steal_pct=0.07
+[383/400] 約剩 14 分  host_rootless_iperf_tcp_n1_s0_r3_rep5
+  [1] rc=0 有效  host_rootless_iperf_tcp_n1_s0_r3_rep5 gbps=3.00 cpu_pct=9.26 steal_pct=0.00
+[384/400] 約剩 14 分  ipvlan_rootful_tcp_stream_n1_s131072_r0_rep5
+  [1] rc=0 有效  ipvlan_rootful_tcp_stream_n1_s131072_r0_rep5 gbps=56.14 cpu_pct=164.70 steal_pct=0.04
+[385/400] 約剩 13 分  bridge_rootless_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  bridge_rootless_tcp_rr_n1_s1_r0_rep5 tps=48249.46 p50_us=20.00 p99_us=31.00 cpu_pct=91.53 steal_pct=0.04
+[386/400] 約剩 12 分  ipvlan_rootful_iperf_tcp_n1_s0_r3_rep5
+  [1] rc=0 有效  ipvlan_rootful_iperf_tcp_n1_s0_r3_rep5 gbps=3.00 cpu_pct=12.41 steal_pct=0.02
+[387/400] 約剩 11 分  bridge-j_rootful_tcp_crr_n1_s1_r0_rep5
+  [1] rc=0 有效  bridge-j_rootful_tcp_crr_n1_s1_r0_rep5 tps=19427.01 p50_us=49.00 p99_us=81.00 cpu_pct=127.49 steal_pct=0.04
+[388/400] 約剩 10 分  pasta_rootless_tcp_stream_n1_s1024_r0_f0-3_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s1024_r0_f0-3_rep5 gbps=7.24 cpu_pct=230.95 steal_pct=0.17
+[389/400] 約剩 10 分  bridge-j_rootful_sockperf_n1_s64_r50000_rep5
+  [1] rc=0 有效  bridge-j_rootful_sockperf_n1_s64_r50000_rep5 tps=49999.70 p50_us=10.00 p99_us=19.52 cpu_pct=19.78 steal_pct=0.04
+[390/400] 約剩 9 分  bridge-j_rootful_tcp_stream_n1_s1024_r0_rep5
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s1024_r0_rep5 gbps=5.17 cpu_pct=161.31 steal_pct=0.06
+[391/400] 約剩 8 分  host_rootful_rrul_n1_s0_r0_rep5
+  [1] rc=0 有效  host_rootful_rrul_n1_s0_r0_rep5 gbps=66.25 idle_p50_us=60.86 p50_us=1101.80 p99_us=6327.47 cpu_pct=199.57 steal_pct=0.07
+[392/400] 約剩 7 分  bridge_rootless_rrul_n1_s0_r0_rep5
+  [1] rc=0 有效  bridge_rootless_rrul_n1_s0_r0_rep5 gbps=36.68 idle_p50_us=60.52 p50_us=1801.47 p99_us=10292.69 cpu_pct=199.82 steal_pct=0.09
+[393/400] 約剩 6 分  bridge_rootful_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  bridge_rootful_tcp_rr_n1_s1_r0_rep5 tps=50285.19 p50_us=19.00 p99_us=30.00 cpu_pct=91.11 steal_pct=0.07
+[394/400] 約剩 6 分  host_rootful_tcp_stream_n1_s1024_r0_rep5
+  [1] rc=0 有效  host_rootful_tcp_stream_n1_s1024_r0_rep5 gbps=6.98 cpu_pct=129.28 steal_pct=0.05
+[395/400] 約剩 5 分  bridge_rootful_sockperf_n1_s64_r50000_rep5
+  [1] rc=0 有效  bridge_rootful_sockperf_n1_s64_r50000_rep5 tps=49999.70 p50_us=10.05 p99_us=18.41 cpu_pct=105.08 steal_pct=0.05
+[396/400] 約剩 4 分  host_rootful_iperf_tcp_n1_s0_r3_rep5
+  [1] rc=0 有效  host_rootful_iperf_tcp_n1_s0_r3_rep5 gbps=3.00 cpu_pct=9.01 steal_pct=0.01
+[397/400] 約剩 3 分  bridge_rootful_tcp_stream_n1_s131072_r0_rep5
+  [1] rc=0 有效  bridge_rootful_tcp_stream_n1_s131072_r0_rep5 gbps=51.06 cpu_pct=169.08 steal_pct=0.06
+[398/400] 約剩 2 分  bridge-j_rootless_tcp_rr_n1_s1_r0_rep5
+  [1] rc=0 有效  bridge-j_rootless_tcp_rr_n1_s1_r0_rep5 tps=47892.39 p50_us=20.00 p99_us=32.00 cpu_pct=91.93 steal_pct=0.06
+[399/400] 約剩 2 分  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep5
+  [1] rc=0 有效  pasta_rootless_tcp_stream_n1_s16384_r0_f0-3_rep5 gbps=0.45 cpu_pct=3.84 steal_pct=0.02
+[400/400] 約剩 1 分  bridge-j_rootful_tcp_stream_n1_s16384_r0_rep5
+  [1] rc=0 有效  bridge-j_rootful_tcp_stream_n1_s16384_r0_rep5 gbps=15.19 cpu_pct=173.05 steal_pct=0.08
+已合併 400 筆：20261224T011043Z-p7/summary.csv
+完成：有效 400、作廢 0、失敗 0
+
+: __STEP_COMPLETE__
+exit=0
