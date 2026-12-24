@@ -1,0 +1,77 @@
+---
+title: 同一台主機的結果
+---
+
+import BarChart from '@site/src/components/BarChart';
+
+# 同一台主機的結果
+
+client 和 server 都是 container，在同一台主機上。每個數字是兩次開機的中位數再取平均，每次開機各測 5 次、每次 30 秒。
+
+滑鼠移到橫條上，可以看到每次測量的範圍。
+
+測試時 pasta 固定只用一顆 CPU，實際使用時 Podman 不會這樣固定。不固定時，pasta 的大量傳輸約 0.4 Gbit/s，每秒建立連線的次數多約 46%，但和其他網路的差距仍然很大。
+
+## 大量傳輸
+
+每次寫入的資料大小不同，結果差很多，所以分開看。
+
+<BarChart data="local.tcp_stream_131072.gbps" title="每次寫入 128 KB" unit="Gbit/s" better="high" />
+
+<BarChart data="local.tcp_stream_16384.gbps" title="每次寫入 16 KB" unit="Gbit/s" better="high" />
+
+<BarChart data="local.tcp_stream_1024.gbps" title="每次寫入 1 KB" unit="Gbit/s" better="high" />
+
+- **128 KB**：macvlan 和 ipvlan 比 host 快約 18%，bridge 快約 7% 到 9%。
+- **16 KB**：host 約是其他網路的 2 倍。這個差距的原因沒有查。
+- **1 KB**：MTU 1500 的 bridge 只有 host 的四分之一，改成 MTU 9000 後提高到約四分之三。
+- **pasta**：16 KB 以上幾乎停住，1 KB 時反而正常。原因見[為什麼會有差距](causes.md#pasta-在同一台主機會卡住)。
+
+## 一問一答
+
+在同一條連線上，送出一個小訊息，等對方回覆，再送下一個。
+
+<BarChart data="local.tcp_rr.tps" title="每秒完成的問答次數" unit="次" better="high" />
+
+- macvlan 和 ipvlan 比 host 快約 8%。
+- 同一種網路，rootless 比 rootful 慢約 5%。host 和兩種 bridge 都是這樣。
+- pasta 比 host 慢約 69%。
+
+## 每次都重新連線
+
+<BarChart data="local.tcp_crr.tps" title="每秒建立連線的次數" unit="次" better="high" />
+
+- macvlan 和 ipvlan 比 host 快約 26%，bridge 快約 15%。
+- 看不出 rootless 和 rootful 有明確差別。
+- pasta 比 host 慢約 78%。這一項有幾次連線被重設，重測後才成功，所以 pasta 的數字可能偏高。
+
+## 固定節奏下的延遲
+
+每秒固定送出 5 萬個小訊息，看大部分訊息多久會到。
+
+<BarChart data="local.sockperf.p50_us" title="一半的訊息在這個時間內到達" unit="微秒" better="low" />
+
+- pasta 約是 host 的 3.5 倍。
+- 其他網路都在 9 到 11 微秒之間。
+
+## 傳同樣的資料要花多少 CPU
+
+所有網路都限制在 3 Gbit/s，比較處理每 byte 要用掉多少 CPU 週期。
+
+<BarChart data="local.iperf_tcp.cycles_per_byte" title="每 byte 用掉的 CPU 週期" unit="週期" better="low" />
+
+- pasta 約是 host 的 4 倍。
+- 其他網路比 host 多 5% 到 15%。
+
+## 同時大量上傳和下載
+
+<BarChart data="local.rrul.gbps" title="上傳加下載的總速度" unit="Gbit/s" better="high" />
+
+- host 最快，其他網路少約 37% 到 45%。
+- pasta 只剩約 1.4 Gbit/s。可能和前面的停住是同一個原因，沒有另外查。
+
+## 原始資料
+
+- [第一次開機](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/results/20261223T193239Z-p7/summary.csv)
+- [第二次開機](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/results/20261224T011043Z-p7/summary.csv)
+- [每一組比較的差距、信賴區間和檢定結果](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/analysis/out/comparisons.csv)

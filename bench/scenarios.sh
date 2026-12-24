@@ -76,6 +76,15 @@ server_start() { # server_start <情境> <模式> [netperf|iperf3|sockperf|flent
   if is_published "$1"; then
     for p in "${ports[@]}"; do args+=(-p "${p%/*}:${p}"); done
   fi
+  # rootful 的 Podman 保留 port 時沒有設 SO_REUSEADDR，前一個測試在主機上留下的 TIME_WAIT（60 秒）會讓它啟動失敗
+  if [[ $2 == rootful ]] && is_published "$1"; then
+    local i
+    for i in $(seq 91); do
+      [[ -n $(ss -Htan state time-wait "( sport >= :${CTRL_PORT} and sport <= :$((DATA_PORT + 3)) ) or sport = :5201 or ( sport >= :${FLENT_PORTS%-*} and sport <= :${FLENT_PORTS#*-} )") ]] || break
+      if ((i == 91)); then echo "等了 90 秒，port 還在 TIME_WAIT，仍然嘗試啟動" >&2; break; fi
+      sleep 1
+    done
+  fi
   pm "$2" run -d --name "${SERVER}" "${args[@]}" "${BENCH_IMAGE}" \
     ${SERVER_CPU:+taskset -c "${SERVER_CPU}"} "${cmd[@]}" >/dev/null
 }

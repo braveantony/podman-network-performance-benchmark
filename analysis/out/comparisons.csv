@@ -1,0 +1,251 @@
+group,kind,target,base,test,size,metric,diff_pct,ci_lo_pct,ci_hi_pct,per_boot_pct,cliff,p,noise_floor_pct,verdict,p_holm
+單機,和 rootful host 比,bridge/rootful/0,host/rootful/0,tcp_stream,131072,gbps,8.65,7.51,12.48,9.64 7.67,1.00 1.00,3.1e-05,4,較好,0.0028
+單機,和 rootful host 比,bridge/rootful/0,host/rootful/0,tcp_stream,16384,gbps,-50.06,-50.61,-49.76,-51.15 -48.94,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge/rootful/0,host/rootful/0,tcp_stream,1024,gbps,-76.66,-76.75,-76.58,-78.22 -74.98,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge/rootful/0,host/rootful/0,tcp_rr,1,tps,3.07,2.82,3.6,2.71 3.42,1.00 1.00,3.1e-05,1.3,較好,0.0028
+單機,和 rootful host 比,bridge/rootful/0,host/rootful/0,tcp_crr,1,tps,14.9,11.56,16.34,14.52 15.28,1.00 1.00,3.1e-05,1.3,較好,0.0028
+單機,和 rootful host 比,bridge/rootful/0,host/rootful/0,sockperf,64,p50_us,-0.99,-2.33,0.08,-1.04 -0.94,-0.60 -0.52,0.039,5,不能下結論,0.36
+單機,和 rootful host 比,bridge/rootful/0,host/rootful/0,sockperf,64,p99_us,-2.55,-6.62,0.97,-3.98 -1.09,-0.84 -0.36,0.03,5,不能下結論,0.33
+單機,和 rootful host 比,bridge/rootful/0,host/rootful/0,iperf_tcp,0,cycles_per_byte,7.67,6.27,10.96,7.47 7.87,1.00 1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge/rootful/0,host/rootful/0,rrul,0,gbps,-43.32,-43.95,-42.84,-43.61 -43.03,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge/rootful/0,host/rootful/0,rrul,0,p50_us,67.1,47.41,76.69,72.86 61.54,1.00 1.00,3.1e-05,5,較差,0.0028
+單機,和 rootful host 比,bridge/rootless/0,host/rootful/0,tcp_stream,131072,gbps,7.65,5.68,11.57,8.02 7.27,1.00 1.00,3.1e-05,4,較好,0.0028
+單機,和 rootful host 比,bridge/rootless/0,host/rootful/0,tcp_stream,16384,gbps,-50.65,-51.08,-50.33,-51.89 -49.39,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge/rootless/0,host/rootful/0,tcp_stream,1024,gbps,-77.65,-77.75,-77.19,-78.97 -76.24,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge/rootless/0,host/rootful/0,tcp_rr,1,tps,-1.72,-1.98,-1.27,-2.13 -1.31,-1.00 -1.00,3.1e-05,1.3,較差,0.0028
+單機,和 rootful host 比,bridge/rootless/0,host/rootful/0,tcp_crr,1,tps,14.24,11.79,15.57,14.03 14.44,1.00 1.00,3.1e-05,1.3,較好,0.0028
+單機,和 rootful host 比,bridge/rootless/0,host/rootful/0,sockperf,64,p50_us,4.39,2.69,5.37,4.31 4.46,1.00 1.00,3.1e-05,5,不能下結論,0.0028
+單機,和 rootful host 比,bridge/rootless/0,host/rootful/0,sockperf,64,p99_us,3.98,-0.6,9.24,7.50 0.58,0.84 0.20,0.064,5,不能下結論,0.51
+單機,和 rootful host 比,bridge/rootless/0,host/rootful/0,iperf_tcp,0,cycles_per_byte,10.71,9.41,39.78,10.54 10.88,1.00 1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge/rootless/0,host/rootful/0,rrul,0,gbps,-44.94,-45.27,-43.64,-45.15 -44.72,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge/rootless/0,host/rootful/0,rrul,0,p50_us,61.91,39.86,70.4,64.02 59.83,1.00 1.00,3.1e-05,5,較差,0.0028
+單機,和 rootful host 比,bridge-j/rootful/0,host/rootful/0,tcp_stream,131072,gbps,7.42,5.73,11.08,8.07 6.77,1.00 1.00,3.1e-05,4,較好,0.0028
+單機,和 rootful host 比,bridge-j/rootful/0,host/rootful/0,tcp_stream,16384,gbps,-51.9,-52.72,-51.6,-53.18 -50.58,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge-j/rootful/0,host/rootful/0,tcp_stream,1024,gbps,-27.03,-27.43,-25.98,-28.11 -25.94,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge-j/rootful/0,host/rootful/0,tcp_rr,1,tps,3.05,2.61,3.6,3.01 3.08,1.00 1.00,3.1e-05,1.3,較好,0.0028
+單機,和 rootful host 比,bridge-j/rootful/0,host/rootful/0,tcp_crr,1,tps,15.43,12.53,16.57,15.25 15.61,1.00 1.00,3.1e-05,1.3,較好,0.0028
+單機,和 rootful host 比,bridge-j/rootful/0,host/rootful/0,sockperf,64,p50_us,-0.4,-1.85,0.96,-0.05 -0.74,-0.12 -0.52,0.26,5,不能下結論,1
+單機,和 rootful host 比,bridge-j/rootful/0,host/rootful/0,sockperf,64,p99_us,2.58,-1.27,7.36,2.66 2.49,0.60 0.36,0.089,5,不能下結論,0.63
+單機,和 rootful host 比,bridge-j/rootful/0,host/rootful/0,iperf_tcp,0,cycles_per_byte,12.06,10.85,12.75,11.16 12.97,1.00 1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge-j/rootful/0,host/rootful/0,rrul,0,gbps,-42.4,-42.82,-42.11,-42.52 -42.28,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge-j/rootful/0,host/rootful/0,rrul,0,p50_us,74.35,53.99,85.05,76.00 72.72,1.00 1.00,3.1e-05,5,較差,0.0028
+單機,和 rootful host 比,bridge-j/rootless/0,host/rootful/0,tcp_stream,131072,gbps,7.28,6.23,11.1,7.03 7.52,1.00 1.00,3.1e-05,4,較好,0.0028
+單機,和 rootful host 比,bridge-j/rootless/0,host/rootful/0,tcp_stream,16384,gbps,-52.96,-53.43,-52.56,-53.60 -52.30,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge-j/rootless/0,host/rootful/0,tcp_stream,1024,gbps,-27.35,-27.7,-26.89,-25.62 -29.04,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge-j/rootless/0,host/rootful/0,tcp_rr,1,tps,-1.63,-2.02,-1.26,-1.72 -1.54,-1.00 -1.00,3.1e-05,1.3,較差,0.0028
+單機,和 rootful host 比,bridge-j/rootless/0,host/rootful/0,tcp_crr,1,tps,14.49,12.22,15.73,13.58 15.40,1.00 1.00,3.1e-05,1.3,較好,0.0028
+單機,和 rootful host 比,bridge-j/rootless/0,host/rootful/0,sockperf,64,p50_us,4.83,3.27,6.01,4.20 5.46,1.00 1.00,3.1e-05,5,不能下結論,0.0028
+單機,和 rootful host 比,bridge-j/rootless/0,host/rootful/0,sockperf,64,p99_us,2.65,-1.45,7.87,3.08 2.23,0.60 0.36,0.089,5,不能下結論,0.63
+單機,和 rootful host 比,bridge-j/rootless/0,host/rootful/0,iperf_tcp,0,cycles_per_byte,14.7,11.44,17.37,14.60 14.81,1.00 1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge-j/rootless/0,host/rootful/0,rrul,0,gbps,-43.88,-44.13,-43.55,-44.14 -43.62,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,bridge-j/rootless/0,host/rootful/0,rrul,0,p50_us,78.51,58.38,93.87,85.18 72.07,1.00 1.00,3.1e-05,5,較差,0.0028
+單機,和 rootful host 比,host/rootless/0,host/rootful/0,tcp_stream,131072,gbps,2.01,1.04,5.66,2.32 1.70,1.00 1.00,3.1e-05,4,不能下結論,0.0028
+單機,和 rootful host 比,host/rootless/0,host/rootful/0,tcp_stream,16384,gbps,-3.84,-4.7,-3.14,-4.22 -3.46,-1.00 -1.00,3.1e-05,4,不能下結論,0.0028
+單機,和 rootful host 比,host/rootless/0,host/rootful/0,tcp_stream,1024,gbps,-1.8,-2.05,-1.35,-1.63 -1.96,-1.00 -1.00,3.1e-05,4,不能下結論,0.0028
+單機,和 rootful host 比,host/rootless/0,host/rootful/0,tcp_rr,1,tps,-4.9,-5.25,-4.46,-5.03 -4.77,-1.00 -1.00,3.1e-05,1.3,較差,0.0028
+單機,和 rootful host 比,host/rootless/0,host/rootful/0,tcp_crr,1,tps,1.64,-0.79,3.0,0.61 2.69,0.12 0.60,0.21,1.3,不能下結論,1
+單機,和 rootful host 比,host/rootless/0,host/rootful/0,sockperf,64,p50_us,4.86,3.46,5.79,4.67 5.06,1.00 1.00,3.1e-05,5,不能下結論,0.0028
+單機,和 rootful host 比,host/rootless/0,host/rootful/0,sockperf,64,p99_us,4.19,0.01,7.95,3.16 5.22,0.68 0.60,0.019,5,不能下結論,0.23
+單機,和 rootful host 比,host/rootless/0,host/rootful/0,iperf_tcp,0,cycles_per_byte,4.45,3.28,5.57,4.27 4.63,1.00 1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,host/rootless/0,host/rootful/0,rrul,0,gbps,-0.93,-1.67,-0.49,-0.90 -0.96,-0.92 -1.00,9.4e-05,4,不能下結論,0.0028
+單機,和 rootful host 比,host/rootless/0,host/rootful/0,rrul,0,p50_us,4.58,-8.08,9.86,10.47 -1.00,0.52 -0.28,0.72,5,不能下結論,1
+單機,和 rootful host 比,ipvlan/rootful/0,host/rootful/0,tcp_stream,131072,gbps,18.15,15.29,22.27,18.70 17.59,1.00 1.00,3.1e-05,4,較好,0.0028
+單機,和 rootful host 比,ipvlan/rootful/0,host/rootful/0,tcp_stream,16384,gbps,-50.85,-51.23,-50.32,-53.27 -48.29,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,ipvlan/rootful/0,host/rootful/0,tcp_stream,1024,gbps,-26.14,-26.92,-25.28,-30.09 -21.97,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,ipvlan/rootful/0,host/rootful/0,tcp_rr,1,tps,8.53,8.24,9.02,8.32 8.75,1.00 1.00,3.1e-05,1.3,較好,0.0028
+單機,和 rootful host 比,ipvlan/rootful/0,host/rootful/0,tcp_crr,1,tps,25.66,23.02,27.3,25.45 25.86,1.00 1.00,3.1e-05,1.3,較好,0.0028
+單機,和 rootful host 比,ipvlan/rootful/0,host/rootful/0,sockperf,64,p50_us,-6.61,-7.85,-4.84,-6.33 -6.90,-1.00 -1.00,3.1e-05,5,較好,0.0028
+單機,和 rootful host 比,ipvlan/rootful/0,host/rootful/0,sockperf,64,p99_us,-4.32,-9.0,2.37,-3.68 -4.96,-0.28 -0.44,0.21,5,不能下結論,1
+單機,和 rootful host 比,ipvlan/rootful/0,host/rootful/0,iperf_tcp,0,cycles_per_byte,7.37,5.82,8.43,6.68 8.06,1.00 1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,ipvlan/rootful/0,host/rootful/0,rrul,0,gbps,-36.88,-37.22,-36.32,-36.88 -36.89,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,ipvlan/rootful/0,host/rootful/0,rrul,0,p50_us,67.82,49.27,85.2,68.31 67.33,1.00 1.00,3.1e-05,5,較差,0.0028
+單機,和 rootful host 比,macvlan/rootful/0,host/rootful/0,tcp_stream,131072,gbps,17.73,15.83,21.86,18.18 17.28,1.00 1.00,3.1e-05,4,較好,0.0028
+單機,和 rootful host 比,macvlan/rootful/0,host/rootful/0,tcp_stream,16384,gbps,-50.58,-51.29,-50.09,-53.04 -47.99,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,macvlan/rootful/0,host/rootful/0,tcp_stream,1024,gbps,-26.14,-26.42,-25.67,-30.33 -21.69,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,macvlan/rootful/0,host/rootful/0,tcp_rr,1,tps,8.21,7.92,8.62,7.97 8.45,1.00 1.00,3.1e-05,1.3,較好,0.0028
+單機,和 rootful host 比,macvlan/rootful/0,host/rootful/0,tcp_crr,1,tps,25.78,23.18,27.16,25.20 26.36,1.00 1.00,3.1e-05,1.3,較好,0.0028
+單機,和 rootful host 比,macvlan/rootful/0,host/rootful/0,sockperf,64,p50_us,-6.01,-7.27,-3.78,-6.07 -5.95,-1.00 -1.00,3.1e-05,5,較好,0.0028
+單機,和 rootful host 比,macvlan/rootful/0,host/rootful/0,sockperf,64,p99_us,-4.16,-7.77,345.91,-3.65 -4.67,-0.84 -0.36,0.03,5,不能下結論,0.33
+單機,和 rootful host 比,macvlan/rootful/0,host/rootful/0,iperf_tcp,0,cycles_per_byte,8.06,6.51,10.26,6.60 9.54,1.00 1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,macvlan/rootful/0,host/rootful/0,rrul,0,gbps,-37.19,-37.55,-36.99,-37.18 -37.20,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,macvlan/rootful/0,host/rootful/0,rrul,0,p50_us,63.73,43.51,75.37,66.38 61.12,1.00 1.00,3.1e-05,5,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0,host/rootful/0,tcp_stream,131072,gbps,-99.66,-99.69,-99.53,-99.65 -99.67,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0,host/rootful/0,tcp_stream,16384,gbps,-99.31,-99.36,-99.11,-99.35 -99.26,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0,host/rootful/0,tcp_stream,1024,gbps,15.68,15.16,16.1,15.00 16.37,1.00 1.00,3.1e-05,4,較好,0.0028
+單機,和 rootful host 比,pasta/rootless/0,host/rootful/0,tcp_rr,1,tps,-69.07,-69.35,-68.93,-68.72 -69.42,-1.00 -1.00,3.1e-05,1.3,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0,host/rootful/0,tcp_crr,1,tps,-78.19,-78.65,-77.94,-78.20 -78.19,-1.00 -1.00,3.1e-05,1.3,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0,host/rootful/0,sockperf,64,p50_us,251.28,246.46,256.24,250.54 252.01,1.00 1.00,3.1e-05,5,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0,host/rootful/0,sockperf,64,p99_us,291.09,262.36,320.2,286.15 296.09,1.00 1.00,3.1e-05,5,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0,host/rootful/0,iperf_tcp,0,cycles_per_byte,311.7,306.29,316.67,305.69 317.81,1.00 1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0,host/rootful/0,rrul,0,gbps,-97.9,-97.95,-97.7,-98.03 -97.77,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0,host/rootful/0,rrul,0,p50_us,-88.36,-89.68,-85.52,-88.40 -88.33,-1.00 -1.00,3.1e-05,5,較好,0.0028
+單機,和 rootful host 比,pasta/rootless/0-3,host/rootful/0,tcp_stream,131072,gbps,-99.11,-99.37,-99.02,-99.15 -99.07,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0-3,host/rootful/0,tcp_stream,16384,gbps,-98.82,-98.99,-98.62,-99.00 -98.62,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0-3,host/rootful/0,tcp_stream,1024,gbps,-0.52,-1.73,1.13,-2.13 1.11,-0.60 0.28,0.61,4,不能下結論,1
+單機,和 rootful host 比,pasta/rootless/0-3,host/rootful/0,tcp_rr,1,tps,-68.64,-68.83,-68.44,-68.98 -68.30,-1.00 -1.00,3.1e-05,1.3,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0-3,host/rootful/0,tcp_crr,1,tps,-68.06,-68.73,-67.69,-68.29 -67.84,-1.00 -1.00,3.1e-05,1.3,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0-3,host/rootful/0,sockperf,64,p50_us,240.23,234.33,244.36,238.15 242.34,1.00 1.00,3.1e-05,5,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0-3,host/rootful/0,sockperf,64,p99_us,272.69,252.95,298.49,270.33 275.06,1.00 1.00,3.1e-05,5,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0-3,host/rootful/0,iperf_tcp,0,cycles_per_byte,340.31,334.55,344.84,334.28 346.43,1.00 1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0-3,host/rootful/0,rrul,0,gbps,-93.41,-94.13,-92.93,-93.63 -93.19,-1.00 -1.00,3.1e-05,4,較差,0.0028
+單機,和 rootful host 比,pasta/rootless/0-3,host/rootful/0,rrul,0,p50_us,-84.21,-86.83,-82.91,-83.52 -84.86,-1.00 -1.00,3.1e-05,5,較好,0.0028
+單機,rootless 和 rootful 比,host/rootless/0,host/rootful/0,tcp_stream,131072,gbps,2.01,1.04,5.57,2.32 1.70,1.00 1.00,3.1e-05,4,不能下結論,0.00094
+單機,rootless 和 rootful 比,host/rootless/0,host/rootful/0,tcp_stream,16384,gbps,-3.84,-4.7,-3.14,-4.22 -3.46,-1.00 -1.00,3.1e-05,4,不能下結論,0.00094
+單機,rootless 和 rootful 比,host/rootless/0,host/rootful/0,tcp_stream,1024,gbps,-1.8,-2.06,-1.36,-1.63 -1.96,-1.00 -1.00,3.1e-05,4,不能下結論,0.00094
+單機,rootless 和 rootful 比,host/rootless/0,host/rootful/0,tcp_rr,1,tps,-4.9,-5.25,-4.47,-5.03 -4.77,-1.00 -1.00,3.1e-05,1.3,較差,0.00094
+單機,rootless 和 rootful 比,host/rootless/0,host/rootful/0,tcp_crr,1,tps,1.64,-0.8,3.0,0.61 2.69,0.12 0.60,0.21,1.3,不能下結論,1
+單機,rootless 和 rootful 比,host/rootless/0,host/rootful/0,sockperf,64,p50_us,4.86,3.42,5.75,4.67 5.06,1.00 1.00,3.1e-05,5,不能下結論,0.00094
+單機,rootless 和 rootful 比,host/rootless/0,host/rootful/0,sockperf,64,p99_us,4.19,0.0,8.15,3.16 5.22,0.68 0.60,0.019,5,不能下結論,0.25
+單機,rootless 和 rootful 比,host/rootless/0,host/rootful/0,iperf_tcp,0,cycles_per_byte,4.45,3.3,5.58,4.27 4.63,1.00 1.00,3.1e-05,4,較差,0.00094
+單機,rootless 和 rootful 比,host/rootless/0,host/rootful/0,rrul,0,gbps,-0.93,-1.68,-0.49,-0.90 -0.96,-0.92 -1.00,9.4e-05,4,不能下結論,0.0018
+單機,rootless 和 rootful 比,host/rootless/0,host/rootful/0,rrul,0,p50_us,4.58,-8.08,9.55,10.47 -1.00,0.52 -0.28,0.72,5,不能下結論,1
+單機,rootless 和 rootful 比,bridge/rootless/0,bridge/rootful/0,tcp_stream,131072,gbps,-0.92,-2.71,-0.09,-1.47 -0.37,-0.76 -0.44,0.03,4,不能下結論,0.36
+單機,rootless 和 rootful 比,bridge/rootless/0,bridge/rootful/0,tcp_stream,16384,gbps,-1.19,-1.6,-0.11,-1.51 -0.87,-0.52 -0.92,0.0073,4,不能下結論,0.1
+單機,rootless 和 rootful 比,bridge/rootless/0,bridge/rootful/0,tcp_stream,1024,gbps,-4.25,-4.73,-2.24,-3.45 -5.04,-0.68 -1.00,0.0012,4,不能下結論,0.02
+單機,rootless 和 rootful 比,bridge/rootless/0,bridge/rootful/0,tcp_rr,1,tps,-4.65,-4.97,-4.36,-4.72 -4.58,-1.00 -1.00,3.1e-05,1.3,較差,0.00094
+單機,rootless 和 rootful 比,bridge/rootless/0,bridge/rootful/0,tcp_crr,1,tps,-0.58,-1.36,1.24,-0.43 -0.73,-0.28 -0.12,0.51,1.3,不能下結論,1
+單機,rootless 和 rootful 比,bridge/rootless/0,bridge/rootful/0,sockperf,64,p50_us,5.43,4.03,6.32,5.40 5.46,1.00 1.00,3.1e-05,5,較差,0.00094
+單機,rootless 和 rootful 比,bridge/rootless/0,bridge/rootful/0,sockperf,64,p99_us,6.7,2.93,11.55,11.95 1.69,1.00 0.68,0.0012,5,不能下結論,0.02
+單機,rootless 和 rootful 比,bridge/rootless/0,bridge/rootful/0,iperf_tcp,0,cycles_per_byte,2.82,-0.13,30.25,2.85 2.79,1.00 0.76,0.00057,4,不能下結論,0.01
+單機,rootless 和 rootful 比,bridge/rootless/0,bridge/rootful/0,rrul,0,gbps,-2.85,-3.64,-0.23,-2.73 -2.97,-0.60 -0.92,0.0043,4,不能下結論,0.064
+單機,rootless 和 rootful 比,bridge/rootless/0,bridge/rootful/0,rrul,0,p50_us,-3.11,-12.2,4.43,-5.11 -1.06,-0.60 -0.20,0.16,5,不能下結論,1
+單機,rootless 和 rootful 比,bridge-j/rootless/0,bridge-j/rootful/0,tcp_stream,131072,gbps,-0.13,-0.65,1.48,-0.96 0.71,-0.76 0.92,0.83,4,不能下結論,1
+單機,rootless 和 rootful 比,bridge-j/rootless/0,bridge-j/rootful/0,tcp_stream,16384,gbps,-2.21,-2.87,-0.44,-0.91 -3.49,-0.36 -0.84,0.03,4,不能下結論,0.36
+單機,rootless 和 rootful 比,bridge-j/rootless/0,bridge-j/rootful/0,tcp_stream,1024,gbps,-0.43,-1.85,0.28,3.47 -4.18,0.92 -1.00,0.94,4,不能下結論,1
+單機,rootless 和 rootful 比,bridge-j/rootless/0,bridge-j/rootful/0,tcp_rr,1,tps,-4.54,-5.0,-4.16,-4.59 -4.48,-1.00 -1.00,3.1e-05,1.3,較差,0.00094
+單機,rootless 和 rootful 比,bridge-j/rootless/0,bridge-j/rootful/0,tcp_crr,1,tps,-0.82,-1.2,0.5,-1.45 -0.18,-0.60 -0.28,0.12,1.3,不能下結論,1
+單機,rootless 和 rootful 比,bridge-j/rootless/0,bridge-j/rootful/0,sockperf,64,p50_us,5.25,3.73,6.37,4.26 6.25,1.00 1.00,3.1e-05,5,不能下結論,0.00094
+單機,rootless 和 rootful 比,bridge-j/rootless/0,bridge-j/rootful/0,sockperf,64,p99_us,0.07,-3.46,4.71,0.40 -0.26,0.04 0.04,0.94,5,不能下結論,1
+單機,rootless 和 rootful 比,bridge-j/rootless/0,bridge-j/rootful/0,iperf_tcp,0,cycles_per_byte,2.36,-0.43,4.91,3.10 1.63,0.60 0.60,0.03,4,不能下結論,0.36
+單機,rootless 和 rootful 比,bridge-j/rootless/0,bridge-j/rootful/0,rrul,0,gbps,-2.57,-3.07,-1.78,-2.81 -2.32,-1.00 -1.00,3.1e-05,4,不能下結論,0.00094
+單機,rootless 和 rootful 比,bridge-j/rootless/0,bridge-j/rootful/0,rrul,0,p50_us,2.38,-3.64,12.09,5.22 -0.37,1.00 -0.20,0.16,5,不能下結論,1
+單機,轉送程式不限 CPU 和固定比,pasta/rootless/0-3,pasta/rootless/0,tcp_stream,131072,gbps,161.44,46.49,195.0,144.46 179.58,1.00 0.92,9.4e-05,4,不能下結論,0.00047
+單機,轉送程式不限 CPU 和固定比,pasta/rootless/0-3,pasta/rootless/0,tcp_stream,16384,gbps,70.11,28.22,100.42,54.20 87.66,0.68 1.00,0.0012,4,不能下結論,0.0048
+單機,轉送程式不限 CPU 和固定比,pasta/rootless/0-3,pasta/rootless/0,tcp_stream,1024,gbps,-14.01,-15.14,-12.58,-14.89 -13.11,-1.00 -1.00,3.1e-05,4,較差,0.00031
+單機,轉送程式不限 CPU 和固定比,pasta/rootless/0-3,pasta/rootless/0,tcp_rr,1,tps,1.39,0.73,2.39,-0.83 3.65,-0.60 1.00,0.51,1.3,不能下結論,0.55
+單機,轉送程式不限 CPU 和固定比,pasta/rootless/0-3,pasta/rootless/0,tcp_crr,1,tps,46.44,45.5,47.2,45.44 47.45,1.00 1.00,3.1e-05,1.3,較好,0.00031
+單機,轉送程式不限 CPU 和固定比,pasta/rootless/0-3,pasta/rootless/0,sockperf,64,p50_us,-3.14,-4.8,-2.04,-3.54 -2.75,-1.00 -1.00,3.1e-05,5,不能下結論,0.00031
+單機,轉送程式不限 CPU 和固定比,pasta/rootless/0-3,pasta/rootless/0,sockperf,64,p99_us,-4.71,-12.04,5.01,-4.10 -5.31,-0.12 -0.52,0.27,5,不能下結論,0.55
+單機,轉送程式不限 CPU 和固定比,pasta/rootless/0-3,pasta/rootless/0,iperf_tcp,0,cycles_per_byte,6.95,5.21,8.38,7.05 6.85,1.00 1.00,3.1e-05,4,較差,0.00031
+單機,轉送程式不限 CPU 和固定比,pasta/rootless/0-3,pasta/rootless/0,rrul,0,gbps,214.51,165.88,239.44,223.00 206.24,1.00 1.00,3.1e-05,4,較好,0.00031
+單機,轉送程式不限 CPU 和固定比,pasta/rootless/0-3,pasta/rootless/0,rrul,0,p50_us,35.74,2.41,49.99,42.12 29.64,0.52 0.76,0.019,5,不能下結論,0.058
+跨主機,和 rootful host 比,x-bridge/rootful/0,x-host/rootful/0,tcp_stream,131072,gbps,-4.91,-4.91,-4.9,-4.91,-1.00,0.012,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootful/0,x-host/rootful/0,tcp_stream,16384,gbps,-4.91,-4.91,-4.9,-4.91,-1.00,0.012,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootful/0,x-host/rootful/0,tcp_stream,1024,gbps,-7.44,-8.06,-2.99,-7.44,-1.00,0.0079,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootful/0,x-host/rootful/0,tcp_rr,1,tps,-0.83,-6.71,2.58,-0.83,-0.52,0.22,1.3,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootful/0,x-host/rootful/0,tcp_crr,1,tps,-7.02,-7.43,-6.02,-7.02,-1.00,0.0079,1.3,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootful/0,x-host/rootful/0,sockperf,64,p50_us,3.14,-8.83,17.71,3.14,0.68,0.095,5,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootful/0,x-host/rootful/0,sockperf,64,p99_us,4.33,-10.09,20.15,4.33,0.68,0.095,5,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootful/0,x-host/rootful/0,iperf_tcp,0,cycles_per_byte,21.27,13.93,26.65,21.27,1.00,0.0079,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootful/0,x-host/rootful/0,rrul,0,gbps,-5.0,-5.02,-4.82,-5.00,-1.00,0.0079,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootful/0,x-host/rootful/0,rrul,0,p50_us,21.16,-5.4,53.45,21.16,0.52,0.22,5,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootless/0,x-host/rootful/0,tcp_stream,131072,gbps,0.0,-0.0,0.01,0.00,0.00,1,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootless/0,x-host/rootful/0,tcp_stream,16384,gbps,0.0,-0.0,0.0,0.00,0.08,0.91,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootless/0,x-host/rootful/0,tcp_stream,1024,gbps,0.53,-4.8,5.57,0.53,0.52,0.22,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootless/0,x-host/rootful/0,tcp_rr,1,tps,-13.27,-19.1,-11.48,-13.27,-1.00,0.0079,1.3,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootless/0,x-host/rootful/0,tcp_crr,1,tps,-44.68,-44.81,-44.08,-44.68,-1.00,0.0079,1.3,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootless/0,x-host/rootful/0,sockperf,64,p50_us,16.91,3.34,31.81,16.91,1.00,0.0079,5,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootless/0,x-host/rootful/0,sockperf,64,p99_us,27.18,9.6,40.25,27.18,1.00,0.0079,5,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootless/0,x-host/rootful/0,iperf_tcp,0,cycles_per_byte,131.25,125.49,138.25,131.25,1.00,0.0079,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootless/0,x-host/rootful/0,rrul,0,gbps,0.03,-0.19,0.22,0.03,0.36,0.42,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootless/0,x-host/rootful/0,rrul,0,p50_us,25.66,2.42,62.64,25.66,0.84,0.032,5,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootless/0-3,x-host/rootful/0,tcp_stream,131072,gbps,-0.0,-0.01,0.0,-0.00,-0.44,0.29,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootless/0-3,x-host/rootful/0,tcp_stream,16384,gbps,-0.0,-0.0,0.0,-0.00,-0.04,1,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootless/0-3,x-host/rootful/0,tcp_stream,1024,gbps,-4.51,-4.93,0.09,-4.51,-0.68,0.095,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootless/0-3,x-host/rootful/0,tcp_rr,1,tps,-16.51,-21.62,-16.04,-16.51,-1.00,0.0079,1.3,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootless/0-3,x-host/rootful/0,tcp_crr,1,tps,-46.25,-46.35,-45.67,-46.25,-1.00,0.0079,1.3,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootless/0-3,x-host/rootful/0,sockperf,64,p50_us,17.17,3.57,18.41,17.17,1.00,0.0079,5,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootless/0-3,x-host/rootful/0,sockperf,64,p99_us,26.17,8.73,29.13,26.17,1.00,0.0079,5,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootless/0-3,x-host/rootful/0,iperf_tcp,0,cycles_per_byte,144.54,139.47,151.92,144.54,1.00,0.0079,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge/rootless/0-3,x-host/rootful/0,rrul,0,gbps,-0.09,-0.34,0.11,-0.09,-0.68,0.095,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge/rootless/0-3,x-host/rootful/0,rrul,0,p50_us,27.99,4.31,62.27,27.99,0.84,0.032,5,不能下結論,1
+跨主機,和 rootful host 比,x-bridge-j/rootful/0,x-host/rootful/0,tcp_stream,131072,gbps,0.0,-0.0,0.01,0.00,0.64,0.11,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge-j/rootful/0,x-host/rootful/0,tcp_stream,16384,gbps,-0.0,-0.13,0.0,-0.00,-0.36,0.39,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge-j/rootful/0,x-host/rootful/0,tcp_stream,1024,gbps,0.2,-4.53,5.76,0.20,0.28,0.55,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge-j/rootful/0,x-host/rootful/0,tcp_rr,1,tps,1.66,-4.83,5.57,1.66,0.04,1,1.3,不能下結論,1
+跨主機,和 rootful host 比,x-bridge-j/rootful/0,x-host/rootful/0,tcp_crr,1,tps,-6.84,-7.14,-5.83,-6.84,-1.00,0.0079,1.3,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge-j/rootful/0,x-host/rootful/0,sockperf,64,p50_us,3.08,-8.89,3.37,3.08,0.60,0.15,5,不能下結論,1
+跨主機,和 rootful host 比,x-bridge-j/rootful/0,x-host/rootful/0,sockperf,64,p99_us,3.82,-10.53,4.32,3.82,0.60,0.15,5,不能下結論,1
+跨主機,和 rootful host 比,x-bridge-j/rootful/0,x-host/rootful/0,iperf_tcp,0,cycles_per_byte,17.53,9.89,24.98,17.53,1.00,0.0079,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-bridge-j/rootful/0,x-host/rootful/0,rrul,0,gbps,0.02,-0.04,0.21,0.02,0.52,0.22,4,不能下結論,1
+跨主機,和 rootful host 比,x-bridge-j/rootful/0,x-host/rootful/0,rrul,0,p50_us,-6.81,-28.08,34.88,-6.81,-0.28,0.55,5,不能下結論,1
+跨主機,和 rootful host 比,x-host/rootless/0,x-host/rootful/0,tcp_stream,131072,gbps,0.0,-0.0,0.01,0.00,0.48,0.23,4,不能下結論,1
+跨主機,和 rootful host 比,x-host/rootless/0,x-host/rootful/0,tcp_stream,16384,gbps,0.0,-0.0,0.0,0.00,0.00,1,4,不能下結論,1
+跨主機,和 rootful host 比,x-host/rootless/0,x-host/rootful/0,tcp_stream,1024,gbps,0.39,-5.18,5.59,0.39,0.28,0.55,4,不能下結論,1
+跨主機,和 rootful host 比,x-host/rootless/0,x-host/rootful/0,tcp_rr,1,tps,5.25,-5.57,7.85,5.25,0.20,0.69,1.3,不能下結論,1
+跨主機,和 rootful host 比,x-host/rootless/0,x-host/rootful/0,tcp_crr,1,tps,-0.87,-3.5,0.2,-0.87,-0.68,0.095,1.3,不能下結論,1
+跨主機,和 rootful host 比,x-host/rootless/0,x-host/rootful/0,sockperf,64,p50_us,0.05,-11.56,13.96,0.05,0.28,0.55,5,不能下結論,1
+跨主機,和 rootful host 比,x-host/rootless/0,x-host/rootful/0,sockperf,64,p99_us,0.1,-13.74,16.23,0.10,0.20,0.69,5,不能下結論,1
+跨主機,和 rootful host 比,x-host/rootless/0,x-host/rootful/0,iperf_tcp,0,cycles_per_byte,4.48,-2.05,7.22,4.48,0.36,0.42,4,不能下結論,1
+跨主機,和 rootful host 比,x-host/rootless/0,x-host/rootful/0,rrul,0,gbps,0.01,-0.02,0.2,0.01,0.36,0.42,4,不能下結論,1
+跨主機,和 rootful host 比,x-host/rootless/0,x-host/rootful/0,rrul,0,p50_us,16.5,-22.43,47.55,16.50,0.20,0.69,5,不能下結論,1
+跨主機,和 rootful host 比,x-macvlan/rootful/0,x-host/rootful/0,tcp_stream,131072,gbps,0.0,-0.0,0.01,0.00,0.16,0.75,4,不能下結論,1
+跨主機,和 rootful host 比,x-macvlan/rootful/0,x-host/rootful/0,tcp_stream,16384,gbps,0.0,-0.0,0.0,0.00,0.20,0.66,4,不能下結論,1
+跨主機,和 rootful host 比,x-macvlan/rootful/0,x-host/rootful/0,tcp_stream,1024,gbps,0.96,-5.37,5.82,0.96,0.52,0.22,4,不能下結論,1
+跨主機,和 rootful host 比,x-macvlan/rootful/0,x-host/rootful/0,tcp_rr,1,tps,5.45,-5.52,9.82,5.45,0.28,0.55,1.3,不能下結論,1
+跨主機,和 rootful host 比,x-macvlan/rootful/0,x-host/rootful/0,tcp_crr,1,tps,2.49,2.22,3.6,2.49,1.00,0.0079,1.3,較好（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-macvlan/rootful/0,x-host/rootful/0,sockperf,64,p50_us,-2.03,-13.4,9.04,-2.03,-0.36,0.42,5,不能下結論,1
+跨主機,和 rootful host 比,x-macvlan/rootful/0,x-host/rootful/0,sockperf,64,p99_us,-2.06,-15.59,14.79,-2.06,-0.36,0.42,5,不能下結論,1
+跨主機,和 rootful host 比,x-macvlan/rootful/0,x-host/rootful/0,iperf_tcp,0,cycles_per_byte,-7.74,-11.2,-3.98,-7.74,-1.00,0.0079,4,較好（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-macvlan/rootful/0,x-host/rootful/0,rrul,0,gbps,-0.04,-0.08,0.16,-0.04,-0.52,0.22,4,不能下結論,1
+跨主機,和 rootful host 比,x-macvlan/rootful/0,x-host/rootful/0,rrul,0,p50_us,26.76,-10.7,60.55,26.76,0.68,0.095,5,不能下結論,1
+跨主機,和 rootful host 比,x-pasta/rootless/0,x-host/rootful/0,tcp_stream,131072,gbps,-0.0,-0.02,0.0,-0.00,-0.44,0.29,4,不能下結論,1
+跨主機,和 rootful host 比,x-pasta/rootless/0,x-host/rootful/0,tcp_stream,16384,gbps,-0.01,-0.06,-0.0,-0.01,-0.96,0.016,4,不能下結論,0.7
+跨主機,和 rootful host 比,x-pasta/rootless/0,x-host/rootful/0,tcp_stream,1024,gbps,0.55,-4.85,5.57,0.55,0.28,0.55,4,不能下結論,1
+跨主機,和 rootful host 比,x-pasta/rootless/0,x-host/rootful/0,tcp_rr,1,tps,-18.76,-23.81,-17.08,-18.76,-1.00,0.0079,1.3,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0,x-host/rootful/0,tcp_crr,1,tps,-16.61,-16.76,-15.71,-16.61,-1.00,0.0079,1.3,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0,x-host/rootful/0,sockperf,64,p50_us,14.0,0.77,27.72,14.00,1.00,0.0079,5,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0,x-host/rootful/0,sockperf,64,p99_us,15.86,-0.15,29.35,15.86,0.76,0.056,5,不能下結論,1
+跨主機,和 rootful host 比,x-pasta/rootless/0,x-host/rootful/0,iperf_tcp,0,cycles_per_byte,201.69,196.7,208.04,201.69,1.00,0.0079,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0,x-host/rootful/0,rrul,0,gbps,-35.29,-37.86,-33.52,-35.29,-1.00,0.0079,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0,x-host/rootful/0,rrul,0,p50_us,177.45,126.13,278.71,177.45,1.00,0.0079,5,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0-3,x-host/rootful/0,tcp_stream,131072,gbps,-0.01,-0.01,-0.0,-0.01,-0.96,0.015,4,不能下結論,0.69
+跨主機,和 rootful host 比,x-pasta/rootless/0-3,x-host/rootful/0,tcp_stream,16384,gbps,-0.01,-0.01,-0.0,-0.01,-1.00,0.012,4,不能下結論,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0-3,x-host/rootful/0,tcp_stream,1024,gbps,0.12,-0.37,4.94,0.12,0.36,0.42,4,不能下結論,1
+跨主機,和 rootful host 比,x-pasta/rootless/0-3,x-host/rootful/0,tcp_rr,1,tps,-20.7,-25.6,-20.08,-20.70,-1.00,0.0079,1.3,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0-3,x-host/rootful/0,tcp_crr,1,tps,-14.76,-15.32,-13.83,-14.76,-1.00,0.0079,1.3,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0-3,x-host/rootful/0,sockperf,64,p50_us,16.23,2.74,30.42,16.23,1.00,0.0079,5,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0-3,x-host/rootful/0,sockperf,64,p99_us,18.29,1.94,34.32,18.29,1.00,0.0079,5,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0-3,x-host/rootful/0,iperf_tcp,0,cycles_per_byte,201.49,196.51,212.53,201.49,1.00,0.0079,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0-3,x-host/rootful/0,rrul,0,gbps,-20.49,-22.99,-18.59,-20.49,-1.00,0.0079,4,較差（只有一次開機）,0.63
+跨主機,和 rootful host 比,x-pasta/rootless/0-3,x-host/rootful/0,rrul,0,p50_us,64.7,34.24,121.8,64.70,1.00,0.0079,5,較差（只有一次開機）,0.63
+跨主機,rootless 和 rootful 比,x-host/rootless/0,x-host/rootful/0,tcp_stream,131072,gbps,0.0,-0.0,0.01,0.00,0.48,0.23,4,不能下結論,1
+跨主機,rootless 和 rootful 比,x-host/rootless/0,x-host/rootful/0,tcp_stream,16384,gbps,0.0,-0.0,0.0,0.00,0.00,1,4,不能下結論,1
+跨主機,rootless 和 rootful 比,x-host/rootless/0,x-host/rootful/0,tcp_stream,1024,gbps,0.39,-5.18,5.59,0.39,0.28,0.55,4,不能下結論,1
+跨主機,rootless 和 rootful 比,x-host/rootless/0,x-host/rootful/0,tcp_rr,1,tps,5.25,-5.57,7.85,5.25,0.20,0.69,1.3,不能下結論,1
+跨主機,rootless 和 rootful 比,x-host/rootless/0,x-host/rootful/0,tcp_crr,1,tps,-0.87,-3.5,0.2,-0.87,-0.68,0.095,1.3,不能下結論,1
+跨主機,rootless 和 rootful 比,x-host/rootless/0,x-host/rootful/0,sockperf,64,p50_us,0.05,-11.56,13.96,0.05,0.28,0.55,5,不能下結論,1
+跨主機,rootless 和 rootful 比,x-host/rootless/0,x-host/rootful/0,sockperf,64,p99_us,0.1,-13.74,16.23,0.10,0.20,0.69,5,不能下結論,1
+跨主機,rootless 和 rootful 比,x-host/rootless/0,x-host/rootful/0,iperf_tcp,0,cycles_per_byte,4.48,-2.05,7.22,4.48,0.36,0.42,4,不能下結論,1
+跨主機,rootless 和 rootful 比,x-host/rootless/0,x-host/rootful/0,rrul,0,gbps,0.01,-0.02,0.2,0.01,0.36,0.42,4,不能下結論,1
+跨主機,rootless 和 rootful 比,x-host/rootless/0,x-host/rootful/0,rrul,0,p50_us,16.5,-22.43,47.55,16.50,0.20,0.69,5,不能下結論,1
+跨主機,rootless 和 rootful 比,x-bridge/rootless/0,x-bridge/rootful/0,tcp_stream,131072,gbps,5.16,5.16,5.17,5.16,1.00,0.012,4,較好（只有一次開機）,0.16
+跨主機,rootless 和 rootful 比,x-bridge/rootless/0,x-bridge/rootful/0,tcp_stream,16384,gbps,5.16,5.16,5.16,5.16,1.00,0.011,4,較好（只有一次開機）,0.16
+跨主機,rootless 和 rootful 比,x-bridge/rootless/0,x-bridge/rootful/0,tcp_stream,1024,gbps,8.62,2.85,9.55,8.62,1.00,0.0079,4,較好（只有一次開機）,0.16
+跨主機,rootless 和 rootful 比,x-bridge/rootless/0,x-bridge/rootful/0,tcp_rr,1,tps,-12.54,-15.54,-10.74,-12.54,-1.00,0.0079,1.3,較差（只有一次開機）,0.16
+跨主機,rootless 和 rootful 比,x-bridge/rootless/0,x-bridge/rootful/0,tcp_crr,1,tps,-40.5,-40.66,-40.12,-40.50,-1.00,0.0079,1.3,較差（只有一次開機）,0.16
+跨主機,rootless 和 rootful 比,x-bridge/rootless/0,x-bridge/rootful/0,sockperf,64,p50_us,13.35,-0.68,27.8,13.35,0.68,0.095,5,不能下結論,1
+跨主機,rootless 和 rootful 比,x-bridge/rootless/0,x-bridge/rootful/0,sockperf,64,p99_us,21.91,5.85,34.43,21.91,1.00,0.0079,5,較差（只有一次開機）,0.16
+跨主機,rootless 和 rootful 比,x-bridge/rootless/0,x-bridge/rootful/0,iperf_tcp,0,cycles_per_byte,90.69,81.6,102.98,90.69,1.00,0.0079,4,較差（只有一次開機）,0.16
+跨主機,rootless 和 rootful 比,x-bridge/rootless/0,x-bridge/rootful/0,rrul,0,gbps,5.29,5.07,5.33,5.29,1.00,0.0079,4,較好（只有一次開機）,0.16
+跨主機,rootless 和 rootful 比,x-bridge/rootless/0,x-bridge/rootful/0,rrul,0,p50_us,3.72,-14.06,39.3,3.72,0.36,0.42,5,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-bridge/rootless/0-3,x-bridge/rootless/0,tcp_stream,131072,gbps,-0.0,-0.01,0.0,-0.00,-0.64,0.11,4,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-bridge/rootless/0-3,x-bridge/rootless/0,tcp_stream,16384,gbps,-0.0,-0.0,0.0,-0.00,-0.16,0.73,4,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-bridge/rootless/0-3,x-bridge/rootless/0,tcp_stream,1024,gbps,-5.02,-5.79,0.31,-5.02,-0.68,0.095,4,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-bridge/rootless/0-3,x-bridge/rootless/0,tcp_rr,1,tps,-3.74,-5.77,-2.19,-3.74,-1.00,0.0079,1.3,較差（只有一次開機）,0.16
+跨主機,轉送程式不限 CPU 和固定比,x-bridge/rootless/0-3,x-bridge/rootless/0,tcp_crr,1,tps,-2.83,-3.45,-2.6,-2.83,-1.00,0.0079,1.3,較差（只有一次開機）,0.16
+跨主機,轉送程式不限 CPU 和固定比,x-bridge/rootless/0-3,x-bridge/rootless/0,sockperf,64,p50_us,0.23,-11.1,1.28,0.23,0.20,0.69,5,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-bridge/rootless/0-3,x-bridge/rootless/0,sockperf,64,p99_us,-0.8,-10.04,2.13,-0.80,-0.36,0.42,5,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-bridge/rootless/0-3,x-bridge/rootless/0,iperf_tcp,0,cycles_per_byte,5.75,2.68,9.53,5.75,1.00,0.0079,4,較差（只有一次開機）,0.16
+跨主機,轉送程式不限 CPU 和固定比,x-bridge/rootless/0-3,x-bridge/rootless/0,rrul,0,gbps,-0.11,-0.37,0.1,-0.11,-0.68,0.095,4,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-bridge/rootless/0-3,x-bridge/rootless/0,rrul,0,p50_us,1.85,-18.85,25.24,1.85,0.12,0.84,5,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-pasta/rootless/0-3,x-pasta/rootless/0,tcp_stream,131072,gbps,-0.01,-0.01,0.01,-0.01,-0.44,0.29,4,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-pasta/rootless/0-3,x-pasta/rootless/0,tcp_stream,16384,gbps,0.0,-0.01,0.05,0.00,0.20,0.67,4,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-pasta/rootless/0-3,x-pasta/rootless/0,tcp_stream,1024,gbps,-0.42,-1.21,5.13,-0.42,-0.20,0.69,4,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-pasta/rootless/0-3,x-pasta/rootless/0,tcp_rr,1,tps,-2.39,-4.88,-0.98,-2.39,-1.00,0.0079,1.3,較差（只有一次開機）,0.16
+跨主機,轉送程式不限 CPU 和固定比,x-pasta/rootless/0-3,x-pasta/rootless/0,tcp_crr,1,tps,2.22,1.42,2.51,2.22,1.00,0.0079,1.3,較好（只有一次開機）,0.16
+跨主機,轉送程式不限 CPU 和固定比,x-pasta/rootless/0-3,x-pasta/rootless/0,sockperf,64,p50_us,1.96,-8.99,14.4,1.96,0.68,0.095,5,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-pasta/rootless/0-3,x-pasta/rootless/0,sockperf,64,p99_us,2.1,-8.55,15.93,2.10,0.44,0.31,5,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-pasta/rootless/0-3,x-pasta/rootless/0,iperf_tcp,0,cycles_per_byte,-0.06,-1.53,3.02,-0.06,0.12,0.84,4,不能下結論,1
+跨主機,轉送程式不限 CPU 和固定比,x-pasta/rootless/0-3,x-pasta/rootless/0,rrul,0,gbps,22.87,18.26,30.66,22.87,1.00,0.0079,4,較好（只有一次開機）,0.16
+跨主機,轉送程式不限 CPU 和固定比,x-pasta/rootless/0-3,x-pasta/rootless/0,rrul,0,p50_us,-40.64,-53.18,-27.14,-40.64,-1.00,0.0079,5,較好（只有一次開機）,0.16

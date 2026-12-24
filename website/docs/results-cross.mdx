@@ -1,0 +1,55 @@
+---
+title: 兩台主機之間的結果
+---
+
+import BarChart from '@site/src/components/BarChart';
+
+# 兩台主機之間的結果
+
+server 在 host-a 的 container 裡，client 在 host-b，中間經過 10 Gbit/s 的實體網路。每個數字是 5 次的中位數，每次 30 秒，都在同一次開機裡測。
+
+:::note 只測了一次開機
+次數不足以做嚴格的統計判斷。下面只列出 5 次測量完全沒有重疊的差距，請當成這次觀察到的現象。
+:::
+
+## 大量傳輸
+
+<BarChart data="cross.tcp_stream_16384.gbps" title="每次寫入 16 KB" unit="Gbit/s" better="high" />
+
+幾乎都跑滿實體網路。rootful 的 bridge 是 9.4，因為 MTU 是 1500，每個封包裝的資料少，標頭占掉的比例比較高。rootless 的 bridge 雖然也設 1500，但連線先由主機上的 `rootlessport` 接下，實體網路上的封包仍是 9000，所以不受影響。每次寫入 128 KB 的結果相同。
+
+## 一問一答
+
+<BarChart data="cross.tcp_rr.tps" title="每秒完成的問答次數" unit="次" better="high" />
+
+- 對外開放連接埠的 rootless bridge，比 rootful 慢約 13%。
+- pasta 比 host 慢約 19%。
+- host、macvlan 和 rootful 的 bridge 分不出高低，同一種網路自己就會差到 10%。
+
+## 每次都重新連線
+
+<BarChart data="cross.tcp_crr.tps" title="每秒建立連線的次數" unit="次" better="high" />
+
+- rootless bridge 比 rootful 少約 40%。
+- pasta 比 host 少約 17%，rootful 的 bridge 少約 7%。
+
+## 傳同樣的資料要花多少 CPU
+
+<BarChart data="cross.iperf_tcp.cycles_per_byte" title="限制在 3 Gbit/s，每 byte 用掉的 CPU 週期" unit="週期" better="low" />
+
+這裡只量 server 那台主機。
+
+- pasta 約是 host 的 3 倍，rootless bridge 約是 rootful bridge 的 1.9 倍。
+- 跑滿 9.9 Gbit/s 時差距會縮小：pasta 約 2.1 倍，rootless bridge 約 1.4 倍。
+
+## 同時大量上傳和下載
+
+<BarChart data="cross.rrul.gbps" title="上傳加下載的總速度" unit="Gbit/s" better="high" />
+
+pasta 的兩個方向不平均，一個方向 10.4，另一個方向只有 2.4 Gbit/s。測試時 pasta 固定只用一顆 CPU；不限制之後，較慢的方向升到 5.8。
+
+## 原始資料
+
+- [正式測量](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/results/20261224T105009Z-p8/summary.csv)
+- [粗略測過所有組合](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/results/20261224T063839Z-p8-coarse/summary.csv)
+- [每一組比較的差距和檢定結果](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/analysis/out/comparisons.csv)

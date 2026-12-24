@@ -1,0 +1,1162 @@
+{
+ "local.iperf_tcp.cycles_per_byte": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 2.0313,
+   "min": 1.9635,
+   "max": 2.091
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 2.1218,
+   "min": 2.0323,
+   "max": 2.1888
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 2.1958,
+   "min": 2.0772,
+   "max": 2.333
+  },
+  {
+   "name": "ipvlan",
+   "mode": "rootful",
+   "value": 2.1814,
+   "min": 2.07,
+   "max": 2.2666
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 2.1872,
+   "min": 2.1098,
+   "max": 2.3713
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 2.2489,
+   "min": 2.1609,
+   "max": 3.656
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 2.2767,
+   "min": 2.2005,
+   "max": 2.3432
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootless",
+   "value": 2.3301,
+   "min": 2.1629,
+   "max": 2.4858
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 8.3664,
+   "min": 8.0429,
+   "max": 8.85
+  }
+ ],
+ "local.rrul.gbps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 68.2953,
+   "min": 66.2307,
+   "max": 70.6714
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 67.6609,
+   "min": 65.4668,
+   "max": 69.9633
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 42.897,
+   "min": 41.4894,
+   "max": 44.1524
+  },
+  {
+   "name": "ipvlan",
+   "mode": "rootful",
+   "value": 43.1048,
+   "min": 41.611,
+   "max": 44.4888
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 38.7032,
+   "min": 37.0504,
+   "max": 40.1488
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 37.6022,
+   "min": 36.5199,
+   "max": 40.2217
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 39.3339,
+   "min": 37.9869,
+   "max": 40.5719
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootless",
+   "value": 38.3222,
+   "min": 37.3653,
+   "max": 39.4234
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 1.431,
+   "min": 1.324,
+   "max": 1.6176
+  }
+ ],
+ "local.rrul.p50_us": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 1166.2258,
+   "min": 1069.6705,
+   "max": 1418.2998
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 1218.5958,
+   "min": 1100.6872,
+   "max": 1305.7963
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 1908.3635,
+   "min": 1757.4075,
+   "max": 2147.8179
+  },
+  {
+   "name": "ipvlan",
+   "mode": "rootful",
+   "value": 1956.9365,
+   "min": 1792.6991,
+   "max": 2279.404
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 1947.1136,
+   "min": 1749.5534,
+   "max": 2119.4642
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 1887.3659,
+   "min": 1682.1428,
+   "max": 2105.1463
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 2032.6083,
+   "min": 1892.553,
+   "max": 2302.4094
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootless",
+   "value": 2079.925,
+   "min": 1871.4418,
+   "max": 2443.7765
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 135.7192,
+   "min": 117.732,
+   "max": 191.4413
+  }
+ ],
+ "local.sockperf.p50_us": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 9.859,
+   "min": 9.544,
+   "max": 10.354
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 10.339,
+   "min": 10.004,
+   "max": 10.694
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 9.2665,
+   "min": 8.974,
+   "max": 9.899
+  },
+  {
+   "name": "ipvlan",
+   "mode": "rootful",
+   "value": 9.2065,
+   "min": 8.939,
+   "max": 9.544
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 9.7615,
+   "min": 9.399,
+   "max": 10.109
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 10.2915,
+   "min": 9.894,
+   "max": 10.574
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 9.819,
+   "min": 9.509,
+   "max": 10.209
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootless",
+   "value": 10.3365,
+   "min": 9.919,
+   "max": 10.699
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 34.634,
+   "min": 33.399,
+   "max": 35.969
+  }
+ ],
+ "local.sockperf.p99_us": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 18.5315,
+   "min": 17.574,
+   "max": 19.884
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 19.3115,
+   "min": 18.379,
+   "max": 19.964
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 17.759,
+   "min": 17.044,
+   "max": 385.148
+  },
+  {
+   "name": "ipvlan",
+   "mode": "rootful",
+   "value": 17.729,
+   "min": 16.379,
+   "max": 19.724
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 18.0665,
+   "min": 17.019,
+   "max": 18.774
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 19.269,
+   "min": 18.254,
+   "max": 20.894
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 19.009,
+   "min": 18.109,
+   "max": 19.589
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootless",
+   "value": 19.0215,
+   "min": 18.189,
+   "max": 21.054
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 72.4965,
+   "min": 63.609,
+   "max": 79.628
+  }
+ ],
+ "local.tcp_crr.tps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 17360.27,
+   "min": 16594.02,
+   "max": 18310.21
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 17640.355,
+   "min": 16997.5,
+   "max": 18255.67
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 21831.9,
+   "min": 21048.05,
+   "max": 22517.22
+  },
+  {
+   "name": "ipvlan",
+   "mode": "rootful",
+   "value": 21812.98,
+   "min": 21006.8,
+   "max": 22610.77
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 19945.325,
+   "min": 18874.95,
+   "max": 20692.22
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 19830.515,
+   "min": 19187.94,
+   "max": 20575.77
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 20037.75,
+   "min": 18981.64,
+   "max": 20745.29
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootless",
+   "value": 19870.65,
+   "min": 19315.84,
+   "max": 20493.05
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 3785.865,
+   "min": 3650.15,
+   "max": 3920.43
+  }
+ ],
+ "local.tcp_rr.tps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 50222.035,
+   "min": 48493.49,
+   "max": 51777.82
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 47758.96,
+   "min": 46364.81,
+   "max": 49254.55
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 54340.92,
+   "min": 52798.49,
+   "max": 55842.74
+  },
+  {
+   "name": "ipvlan",
+   "mode": "rootful",
+   "value": 54505.25,
+   "min": 52822.03,
+   "max": 56072.15
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 51757.395,
+   "min": 50285.19,
+   "max": 53307.05
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 49350.435,
+   "min": 47926.29,
+   "max": 50667.86
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 51751.775,
+   "min": 49987.52,
+   "max": 53462.93
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootless",
+   "value": 49402.045,
+   "min": 47888.26,
+   "max": 50899.87
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 15540.805,
+   "min": 14687.81,
+   "max": 16207.24
+  }
+ ],
+ "local.tcp_stream_1024.gbps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 7.6395,
+   "min": 6.9562,
+   "max": 8.3189
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 7.5034,
+   "min": 6.8251,
+   "max": 8.1928
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 5.6239,
+   "min": 5.4415,
+   "max": 5.7851
+  },
+  {
+   "name": "ipvlan",
+   "mode": "rootful",
+   "value": 5.6242,
+   "min": 5.3306,
+   "max": 5.8266
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 1.7767,
+   "min": 1.7353,
+   "max": 1.8136
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 1.7016,
+   "min": 1.6485,
+   "max": 1.8127
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 5.5676,
+   "min": 5.1649,
+   "max": 6.1348
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootless",
+   "value": 5.5631,
+   "min": 4.9314,
+   "max": 6.2334
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 8.8331,
+   "min": 8.0491,
+   "max": 9.5611
+  }
+ ],
+ "local.tcp_stream_131072.gbps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 48.0827,
+   "min": 44.5591,
+   "max": 49.2197
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 49.0501,
+   "min": 48.4142,
+   "max": 49.8779
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 56.6096,
+   "min": 55.3967,
+   "max": 57.439
+  },
+  {
+   "name": "ipvlan",
+   "mode": "rootful",
+   "value": 56.8107,
+   "min": 54.7491,
+   "max": 57.8108
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 52.246,
+   "min": 51.0561,
+   "max": 53.1292
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 51.7604,
+   "min": 49.3851,
+   "max": 52.5338
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 51.6522,
+   "min": 49.3894,
+   "max": 52.4926
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootless",
+   "value": 51.5815,
+   "min": 51.0862,
+   "max": 51.944
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 0.1638,
+   "min": 0.1406,
+   "max": 0.2984
+  }
+ ],
+ "local.tcp_stream_16384.gbps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 32.1024,
+   "min": 30.8759,
+   "max": 33.7956
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 30.8664,
+   "min": 29.8838,
+   "max": 32.0329
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 15.8581,
+   "min": 15.2591,
+   "max": 16.1772
+  },
+  {
+   "name": "ipvlan",
+   "mode": "rootful",
+   "value": 15.7724,
+   "min": 15.4576,
+   "max": 16.3444
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 16.0236,
+   "min": 15.754,
+   "max": 16.262
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 15.8328,
+   "min": 15.6772,
+   "max": 16.0936
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 15.4341,
+   "min": 14.9245,
+   "max": 15.6842
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootless",
+   "value": 15.096,
+   "min": 14.6843,
+   "max": 15.4858
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 0.2219,
+   "min": 0.1937,
+   "max": 0.3533
+  }
+ ],
+ "cross.iperf_tcp.cycles_per_byte": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 3.2168,
+   "min": 3.1561,
+   "max": 3.2709
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 3.3608,
+   "min": 3.1532,
+   "max": 3.396
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 2.9679,
+   "min": 2.8586,
+   "max": 3.0668
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 3.9011,
+   "min": 3.6648,
+   "max": 4.0394
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 7.4389,
+   "min": 7.2591,
+   "max": 7.546
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 3.7807,
+   "min": 3.5351,
+   "max": 4.0204
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 9.7047,
+   "min": 9.5719,
+   "max": 9.7725
+  }
+ ],
+ "cross.rrul.gbps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 19.7376,
+   "min": 19.6992,
+   "max": 19.7402
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 19.7388,
+   "min": 19.7344,
+   "max": 19.7448
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 19.73,
+   "min": 19.7212,
+   "max": 19.7366
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 18.7503,
+   "min": 18.7487,
+   "max": 18.7636
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 19.743,
+   "min": 19.7002,
+   "max": 19.749
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 19.7412,
+   "min": 19.7304,
+   "max": 19.7496
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 12.772,
+   "min": 12.2652,
+   "max": 13.122
+  }
+ ],
+ "cross.rrul.p50_us": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 1015.5981,
+   "min": 801.8778,
+   "max": 1246.0825
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 1183.1666,
+   "min": 831.7997,
+   "max": 1248.3371
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 1287.3783,
+   "min": 922.7323,
+   "max": 1293.7634
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 1230.4696,
+   "min": 1014.5162,
+   "max": 1362.8513
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 1276.1856,
+   "min": 1124.4319,
+   "max": 1470.0891
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 946.3901,
+   "min": 771.2337,
+   "max": 1369.8044
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 2817.7868,
+   "min": 2426.7346,
+   "max": 3423.2513
+  }
+ ],
+ "cross.sockperf.p50_us": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 62.085,
+   "min": 61.907,
+   "max": 70.239
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 62.119,
+   "min": 62.036,
+   "max": 70.749
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 60.824,
+   "min": 59.079,
+   "max": 67.699
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 64.034,
+   "min": 63.689,
+   "max": 73.078
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 72.584,
+   "min": 72.144,
+   "max": 81.833
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 63.995,
+   "min": 63.735,
+   "max": 64.099
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 70.778,
+   "min": 70.385,
+   "max": 79.294
+  }
+ ],
+ "cross.sockperf.p99_us": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 83.079,
+   "min": 82.735,
+   "max": 96.403
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 83.159,
+   "min": 82.596,
+   "max": 96.563
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 81.369,
+   "min": 80.823,
+   "max": 95.363
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 86.673,
+   "min": 85.464,
+   "max": 99.817
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 105.659,
+   "min": 103.923,
+   "max": 116.518
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 86.25,
+   "min": 85.95,
+   "max": 86.489
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 96.255,
+   "min": 95.318,
+   "max": 107.464
+  }
+ ],
+ "cross.tcp_crr.tps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 3541.86,
+   "min": 3503.9,
+   "max": 3546.56
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 3510.93,
+   "min": 3417.95,
+   "max": 3529.79
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 3629.99,
+   "min": 3622.5,
+   "max": 3637.32
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 3293.09,
+   "min": 3278.83,
+   "max": 3301.43
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 1959.26,
+   "min": 1955.93,
+   "max": 1971.83
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 3299.63,
+   "min": 3288.91,
+   "max": 3304.4
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 2953.56,
+   "min": 2948.48,
+   "max": 2969.36
+  }
+ ],
+ "cross.tcp_rr.tps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 9512.01,
+   "min": 9467.42,
+   "max": 10076.75
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 10011.12,
+   "min": 9466.26,
+   "max": 10258.55
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 10030.51,
+   "min": 9424.28,
+   "max": 10446.55
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 9432.69,
+   "min": 9310.37,
+   "max": 9756.95
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 8249.54,
+   "min": 8119.39,
+   "max": 8419.93
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 9669.55,
+   "min": 9285.65,
+   "max": 10041.64
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 7727.25,
+   "min": 7628.01,
+   "max": 7874.78
+  }
+ ],
+ "cross.tcp_stream_1024.gbps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 7.2345,
+   "min": 6.9022,
+   "max": 7.264
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 7.2629,
+   "min": 6.8594,
+   "max": 7.4109
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 7.304,
+   "min": 6.8459,
+   "max": 7.3072
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 6.6959,
+   "min": 6.6514,
+   "max": 6.7212
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 7.2732,
+   "min": 6.887,
+   "max": 7.3329
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 7.2492,
+   "min": 6.9135,
+   "max": 7.3388
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 7.2744,
+   "min": 6.8903,
+   "max": 7.3255
+  }
+ ],
+ "cross.tcp_stream_131072.gbps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 9.8997,
+   "min": 9.8992,
+   "max": 9.8999
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 9.8998,
+   "min": 9.8997,
+   "max": 9.8999
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 9.8997,
+   "min": 9.8996,
+   "max": 9.8999
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 9.4137,
+   "min": 9.4134,
+   "max": 9.4139
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 9.8997,
+   "min": 9.8995,
+   "max": 9.8998
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 9.8998,
+   "min": 9.8997,
+   "max": 9.9
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 9.8996,
+   "min": 9.8982,
+   "max": 9.8998
+  }
+ ],
+ "cross.tcp_stream_16384.gbps": [
+  {
+   "name": "host",
+   "mode": "rootful",
+   "value": 9.8997,
+   "min": 9.8995,
+   "max": 9.8998
+  },
+  {
+   "name": "host",
+   "mode": "rootless",
+   "value": 9.8997,
+   "min": 9.8995,
+   "max": 9.8998
+  },
+  {
+   "name": "macvlan",
+   "mode": "rootful",
+   "value": 9.8998,
+   "min": 9.8994,
+   "max": 9.8998
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootful",
+   "value": 9.4137,
+   "min": 9.4136,
+   "max": 9.4142
+  },
+  {
+   "name": "bridge（MTU 1500）",
+   "mode": "rootless",
+   "value": 9.8997,
+   "min": 9.8996,
+   "max": 9.8998
+  },
+  {
+   "name": "bridge（MTU 9000）",
+   "mode": "rootful",
+   "value": 9.8996,
+   "min": 9.8864,
+   "max": 9.8997
+  },
+  {
+   "name": "pasta",
+   "mode": "rootless",
+   "value": 9.8989,
+   "min": 9.8941,
+   "max": 9.8995
+  }
+ ]
+}

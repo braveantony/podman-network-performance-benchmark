@@ -12,7 +12,7 @@ title: 測試環境
 |---|---|---|
 | 用途 | 同一台主機的測試；兩台主機測試的 server | 兩台主機測試的 client |
 | 作業系統 | Ubuntu 24.04.5 | Ubuntu 24.04.5 |
-| Linux kernel | 6.8.0-155 | 6.8.0-136 |
+| Linux kernel | 6.8.0-155 | 6.8.0-155 |
 | CPU | 4 vCPU（AMD Ryzen 9 7950X） | 4 vCPU（AMD Ryzen 9 7950X） |
 | 記憶體 | 7 GiB | 7 GiB |
 | 虛擬化平台 | Proxmox（KVM） | Proxmox（KVM） |
