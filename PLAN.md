@@ -208,8 +208,8 @@
   - **未解的問題**：`pasta` 的 `TCP_CRR` 偶爾出現 `Connection reset by peer`，P5 有 1 次，P6 試跑又有 1 次，原因沒有查。
   - **不採用的資料**：P6 裡觀察工具對 `TCP_CRR` 的比較。實驗用隨機 port，短時間產生太多連線，主機的連線追蹤表滿了。P4、P5 期間沒有發生。
 - **P7 第一輪完成**（2026-12-24，`results/20261223T193239Z-p7/`）：400 筆全部有效，第二輪在 host-a 重開機後執行，兩輪比較完才下結論。
-  - **重複性**：`pasta` 以外，各組頻寬、tps 和每 byte cycles 的變異係數（標準差除以平均）都在 3% 以內。`pasta` 大訊息頻寬的變異係數是 13–37%，因為傳輸會停頓。
-  - **重試**：4 次，都是 `pasta` 的 `TCP_CRR`，錯誤是「Connection reset by peer」，都發生在量 CPU 成本的第二次負載。「CPU 0–3」有 3 次，「只用 CPU 0」有 1 次。原因還沒查。
+  - **重複性**：`pasta` 以外，各組頻寬、tps 和每 byte cycles 的變異係數（標準差除以平均）都在 3% 以內。`pasta` 大訊息頻寬的變異係數是 13–37%，滿載延遲測試的頻寬是 9–13%。大訊息的原因是傳輸會停頓（見 P6）。
+  - **重試**：3 組測試共重試 4 次，都是 `pasta` 的 `TCP_CRR`，錯誤是「Connection reset by peer」，都發生在量 CPU 成本的第二次負載。「CPU 0–3」有 3 次，「只用 CPU 0」有 1 次。原因還沒查。
 
 所有在 VM 上執行的步驟都寫成腳本並錄影，產出 `.cast` 和 `.txt`。P0、P1 用 `host-setup/record.sh`，P2 開始用 `tools/rec-publish.sh`。
 
