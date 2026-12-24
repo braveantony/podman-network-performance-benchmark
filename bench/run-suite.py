@@ -142,6 +142,8 @@ def main():
         print(f"[{i}/{len(todo)}] 約剩 {eta:.0f} 分  {case_id(*item)}", flush=True)
         count[run_case(args, *item)] += 1
     subprocess.run(["python3", "-I", "bench/summarize.py", "run", str(run_dir)], cwd=ROOT, check=True)
+    for d in sorted((run_dir / "raw").glob("*.fail*")) + sorted((run_dir / "raw").glob("*.void*")):
+        print(f"重測過：{d.name}")   # 只留成功的結果會偏好，次數要和結果一起報告
     print(f"完成：有效 {count['ok']}、作廢 {count['void']}、失敗 {count['fail']}")
     return 0 if count["void"] + count["fail"] == 0 else 1
 

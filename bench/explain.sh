@@ -4,6 +4,7 @@
 #   bench/explain.sh sockperf <次數>    client 用 1 顆或 2 顆 CPU 時的尾端延遲
 #   bench/explain.sh pacing <次數>      iperf3 兩種限速方式的 CPU 用量
 #   bench/explain.sh observer <次數>    觀察工具會不會拖慢測試
+#   bench/explain.sh depth <次數>       cgroup 層數對每筆交易指令數的影響
 #   bench/explain.sh segments          1 KB 訊息時實際送出的封包大小
 set -Eeuo pipefail
 if [[ -n ${PNB_TRACE:-} ]]; then set -x; fi
@@ -59,6 +60,30 @@ rr_once() { # rr_once <變體> <模式> <server 參數> <client 參數> <位址�
 }
 
 case "${what}" in
+  depth)
+    for r in $(seq "${reps}"); do for v in $(shuf -e rootful-預設 rootful-2層slice rootful-3層slice rootful-4層slice rootful-5層slice rootless-預設); do
+      cleanup
+      mode=${v%%-*}; opt=()
+      case "${v}" in
+        *2層*) opt=(--cgroup-parent=pnb-a.slice) ;;
+        *3層*) opt=(--cgroup-parent=pnb-a-b.slice) ;;
+        *4層*) opt=(--cgroup-parent=pnb-a-b-c.slice) ;;
+        *5層*) opt=(--cgroup-parent=pnb-a-b-c-d.slice) ;;
+      esac
+      pm "${mode}" run -d --name "${SERVER}" --network host "${opt[@]}" "${BENCH_IMAGE}" taskset -c "${SERVER_CPU}" netserver -D -4 -p "${CTRL_PORT}" >/dev/null
+      pm "${mode}" run -d --name "${CLIENT}" --network host "${opt[@]}" "${BENCH_IMAGE}" sleep infinity >/dev/null
+      sleep 0.5
+      levels="$(tr -cd / <"/proc/$(pm "${mode}" inspect -f '{{.State.Pid}}' "${SERVER}")/cgroup" | wc -c)"
+      pm "${mode}" exec "${CLIENT}" taskset -c "${CLIENT_CPU}" netperf -H 127.0.0.1 -4 -p "${CTRL_PORT}" -t TCP_RR -P 0 -l 7 -- -P ",${DATA_PORT}" -r 1,1 -k THROUGHPUT </dev/null >"${tmp}/np" & np=$!
+      sleep 1.5
+      sudo podman run --rm --name pnb-observer --privileged --pid=host --network=host --cpuset-cpus "${OBSERVER_CPU}" "${OBS}" \
+        perf stat -a -x, -e instructions,cycles sleep 4 </dev/null 2>"${tmp}/perf" >/dev/null
+      wait "${np}"
+      record "${v}" "cgroup層數=${levels}" $(python3 -I -c 'import sys
+tps=float(sys.argv[2]); n={l.split(",")[2].split(":")[0]: float(l.split(",")[0]) for l in open(sys.argv[1]) if l.count(",")>3}
+print("每筆指令=%.0f 每筆cycles=%.0f" % (n["instructions"]/4/tps, n["cycles"]/4/tps))' "${tmp}/perf" "$(sed -n 's/^THROUGHPUT=//p' "${tmp}/np")")
+    done; done
+    report ;;
   rr)
     deep="--cgroup-parent=pnb-a-b-c-d.slice"
     for r in $(seq "${reps}"); do

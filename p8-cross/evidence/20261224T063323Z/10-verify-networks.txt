@@ -1,0 +1,29 @@
+# evidence: p8-cross/10-verify-networks.sh host=local user=user run=20261224T063323Z attempt=1 converted=2026-12-24T06:34:16Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p8-cross/evidence/20261224T063323Z
+# 兩台重開機後，確認每個跨主機情境都連得通
+echo "host-a $(uname -r)  host-b $(source bench/scenarios.sh; ssh -n -o BatchMode=yes "$HOST_B" uname -r)"
+host-a 6.8.0-155-generic  host-b 6.8.0-155-generic
+bench/networks.sh up </dev/null
+已存在  rootful pnb-br1500
+已存在  rootful pnb-br9000
+已存在  rootless pnb-br1500
+已存在  rootless pnb-br9000
+已存在  rootful pnb-macvlan
+已存在  rootful pnb-ipvlan
+已存在  rootful pnb-xmacvlan
+bench/verify-networks.sh cross </dev/null
+198.18.6.128/26 沒有機器回應，可以使用
+情境      模式    server          MTU    MSS    TCP   UDP   停掉後
+x-host      rootful   198.18.6.22     -      8948   通   通   連不上
+x-host      rootless  198.18.6.22     -      8948   通   通   連不上
+x-bridge    rootful   198.18.6.22     1500   1448   通   通   連不上
+x-bridge    rootless  198.18.6.22     1500   8948   通   通   連不上
+x-bridge-j  rootful   198.18.6.22     9000   8948   通   通   連不上
+x-bridge-j  rootless  198.18.6.22     9000   8948   通   通   連不上
+x-pasta     rootful   不支援：啟動失敗，Error: invalid config provided: pasta networking is only supported for rootless mode or when inside a nested userns
+x-pasta     rootless  198.18.6.22     65520  8948   通   通   連不上
+x-macvlan   rootful   198.18.6.129    9000   8948   通   通   連不上
+x-macvlan   rootless  不支援：能啟動，但 client 連不到 198.18.6.129
+
+: __STEP_COMPLETE__
+exit=0
