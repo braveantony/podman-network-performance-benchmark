@@ -17,12 +17,20 @@ container 用 `pasta` 連到同一台主機上的服務，大量傳輸時，只�
 ## 重現方法
 
 ```bash
-podman run -d --name server --network pasta -p 5201:5201 localhost/pnb-bench:3 iperf3 -s
-podman run --rm --network pasta localhost/pnb-bench:3 iperf3 -c 169.254.1.2 -t 10
+IMAGE=docker.io/networkstatic/iperf3
+podman run -d --name server --network pasta -p 5201:5201 $IMAGE iperf3 -s
+podman run --rm --network pasta $IMAGE iperf3 -c host.containers.internal -t 10
 ```
 
-- `localhost/pnb-bench:3`：這個專案自己建的 image，要先在本機建好，建置檔是 `images/bench/Containerfile`。英文版目前寫的是代稱 `IMAGE`。
-- `169.254.1.2`：Podman 用 `--map-guest-addr` 傳給 `pasta` 的位址，在 container 裡代表這台主機。
+- `docker.io/networkstatic/iperf3`：公開的 iperf3 image，任何人都能下載。
+- `host.containers.internal`：在 container 裡代表這台主機，對應 `169.254.1.2`，也就是 Podman 用 `--map-guest-addr` 傳給 `pasta` 的位址。
+
+用這些指令實測的結果：
+
+- 上面的測試環境：0.24–0.49 Gbit/s（3 次）
+- 另一台主機（Ubuntu 26.04.1、Linux 7.0、Podman 5.7.0）：0.29 Gbit/s（1 次，有 19 次重傳）
+
+追蹤原因只在第一台做過，第二台只確認速度同樣很慢。
 
 不一定要兩個 `pasta` 才會發生。server 直接用主機網路，再用一個忙碌的程式佔用 server 的 CPU，速度也會從 33–45 掉到 0.16–0.33 Gbit/s（`pasta` 固定在一顆 CPU 上）。
 
@@ -51,7 +59,7 @@ podman run --rm --network pasta localhost/pnb-bench:3 iperf3 -c 169.254.1.2 -t 1
 
 ## 測試結果
 
-單位是 Gbit/s。a39d958 版，每種情況測 10 次，每次 3 秒。
+單位是 Gbit/s。a39d958 版，每種情況測 10 次，每次 3 秒，用的是這個專案自己建的 image（iperf3 3.16），不是上面的公開 image。
 
 `pasta` 不固定 CPU：
 
@@ -71,6 +79,11 @@ podman run --rm --network pasta localhost/pnb-bench:3 iperf3 -c 169.254.1.2 -t 1
 
 - 沒有修改：0.29–0.58（5 次）
 - 兩個都修正：20.4–22.9（10 次）
+
+4f22a85 版，改用上面的公開 image，不固定 CPU，各 3 次：
+
+- 沒有修改：0.18–0.45
+- 兩個都修正：22.3–22.9
 
 **只修正其中一個，無法解決所有情況：**
 

@@ -13,11 +13,17 @@ Podman 6.2.1 rootless.
 Reproducer
 ----------
 
-    podman run -d --name server --network pasta -p 5201:5201 IMAGE iperf3 -s
-    podman run --rm --network pasta IMAGE iperf3 -c 169.254.1.2 -t 10
+    IMAGE=docker.io/networkstatic/iperf3
+    podman run -d --name server --network pasta -p 5201:5201 $IMAGE iperf3 -s
+    podman run --rm --network pasta $IMAGE iperf3 -c host.containers.internal -t 10
 
-(169.254.1.2 is the address Podman passes as --map-guest-addr.) Two pasta
-instances are not required: with the server on the host network and a busy
+(host.containers.internal is 169.254.1.2, the address Podman passes as
+--map-guest-addr.) With these commands I get 0.24 - 0.49 Gbit/s (3 runs). On
+a second machine, with Ubuntu 26.04.1, Linux 7.0 and Podman 5.7.0, the result
+was 0.29 Gbit/s (one run, with 19 retransmissions). I only traced the cause on
+the first machine.
+
+Two pasta instances are not required: with the server on the host network and a busy
 loop on the server's CPU, throughput falls from 33-45 to 0.16-0.33 Gbit/s
 (pasta pinned to one CPU).
 
@@ -41,7 +47,8 @@ in the instance on the sending side:
    is then short, the rest is dropped, and the container waits for its
    retransmission timeout (200 ms, often followed by another 400 ms).
 
-Results, Gbit/s, 10 runs of 3 s each, a39d958:
+Results, Gbit/s, 10 runs of 3 s each, a39d958 (measured with iperf3 3.16 from
+my own image, not the one above):
 
                               pasta not pinned    both pastas on one CPU
     unmodified                0.21 - 0.47         0.13 - 0.21
@@ -50,7 +57,8 @@ Results, Gbit/s, 10 runs of 3 s each, a39d958:
     both fixed                22.1 - 22.9         12.8 - 13.4
 
 On 4f22a85, not pinned: 0.29 - 0.58 unmodified (5 runs), 20.4 - 22.9 with both
-(10 runs).
+(10 runs). With the image above, 3 runs each: 0.18 - 0.45 unmodified,
+22.3 - 22.9 with both.
 
 Neither is enough in every case. The table shows that 2. alone does not help
 the unpinned case. If the receiver stops reading for 8 s and then resumes,
