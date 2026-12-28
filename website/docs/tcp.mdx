@@ -31,11 +31,38 @@ import TcpFlow from '@site/src/components/TcpFlow';
 
 **流程**
 
-1. **ACK**：client 送出 90 KB 資料，server 收到後回覆 ACK。
-2. **receive buffer**：server 的程式還沒讀，資料先放在 receive buffer，100 KB 用掉 90 KB。
-3. **window**：server 在 ACK 裡附上 window，client 最多再送 10 KB，用完就要停下來等。這和第 1 步是同一個封包，圖上分開畫方便說明。
-4. **window update**：程式把資料讀走，receive buffer 空了。server 通知 window 變成 100 KB，client 繼續送。
-5. **RTO**：資料沒有送到，client 等不到 ACK，RTO 到期後重送。200 ms 是 Linux 的最小值。
+例子：client 要傳一個大檔案給 server。server 這台有兩個角色：
+
+- **Linux**：負責收資料，放進 receive buffer。
+- **程式**：負責從 receive buffer 把資料讀走。
+
+receive buffer 最多放 100 KB。
+
+1. **ACK**
+   - client 先送出 90 KB。
+   - server 的 Linux 收到了，回覆 ACK，意思是「90 KB 都收到了」。
+2. **receive buffer**
+   - 程式正在忙，還沒來讀。
+   - 90 KB 先留在 receive buffer，只剩 10 KB 的空間。
+3. **window**
+   - server 告訴 client：「我還能收 10 KB。」這個數字就是 window。
+   - client 再送 10 KB，receive buffer 就滿了。
+   - client 停下來等。
+4. **window update**
+   - 程式忙完了，把 100 KB 全部讀走，receive buffer 空了。
+   - server 通知 client：「我現在能收 100 KB。」這個通知就是 window update。
+   - client 收到通知，繼續送。
+5. **RTO**
+   - client 送出下一份資料，但這次在路上不見了。
+   - server 沒收到，所以不會回覆 ACK。
+   - client 一直等不到 ACK。等到 RTO 的時間到了，就把同一份資料再送一次。
+
+pasta 的兩個問題，就出在這裡：
+
+- **第 4 步少了通知**：client 不知道可以繼續送，每次都要停約 0.2 秒。
+- **第 3 步的數字太大**：pasta 說的 window 比自己放得下的還多，放不下的資料被丟掉，就變成第 5 步。
+
+第 3 步的 window 其實和第 1 步的 ACK 一起送出，圖上分開畫，比較容易看懂。
 
 **圖示**
 
