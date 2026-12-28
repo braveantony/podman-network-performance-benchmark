@@ -71,6 +71,84 @@ pasta 的兩個問題，就出在這裡：
 - 橘色的叉：資料沒有送到
 - 長條：receive buffer，有顏色的部分是已經用掉的空間
 
+## 對照實際的執行結果
+
+上面的 90 KB、100 KB 是例子。下面是照[自己動手確認原因](verify.md)執行時，真正抓到的封包。
+
+### 先看懂欄位
+
+- **第一欄**：封包編號。
+- **第二欄**：時間，單位是秒。
+- **Seq**：這份資料從第幾號 byte 開始。
+- **Len**：這份資料有幾 bytes。
+- **Ack**：這個編號以前的資料都收到了，也就是 ACK。
+- **Win**：window，還能收幾 bytes。
+
+流程裡的 server，在這裡是 pasta：client 送出的資料由 pasta 接收，也由 pasta 回覆 ACK 和 window。
+
+有一個方法可以自己核對：**Seq 加 Len，會等於收到後回覆的 Ack。**
+
+為了好讀，下面把 IP 換成名稱，並省略用不到的欄位。每段後面都附原始紀錄。
+
+### 正常的時候
+
+```text
+168  0.008642  client → pasta  Seq=6823974 Len=61440
+169  0.008646  client → pasta  Seq=6885414 Len=61440
+170  0.008665  pasta → client  Ack=6823974 Win=9728
+171  0.008691  pasta → client  Ack=6946854 Win=275584
+172  0.008703  client → pasta  Seq=6946854 Len=61440
+```
+
+- **第 168、169 個**：client 送資料。流程第 1 步。
+- **第 170 個**：pasta 說第 6,823,974 號以前的資料收到了，也就是第 168 個之前的，window 只剩 9,728。流程第 1、3 步。
+- **第 171 個**：不到 0.0001 秒，pasta 又回覆一次。第 168、169 個也收到了（6,885,414 + 61,440 = 6,946,854），window 變成 275,584。client 因此知道 window 變大，作用和流程第 4 步相同。
+- **第 172 個**：client 馬上繼續送，沒有停頓。
+
+[原始紀錄](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/p11-verify/evidence/20261228T084130Z/70-map-window.txt)
+
+### 沒有送 window update
+
+```text
+326  0.216909  client → pasta  Seq=15732774 Len=61440
+327  0.216913  client → pasta  Seq=15794214 Len=61440
+328  0.216938  pasta → client  Ack=15855654 Win=1536
+329  0.421421  client → pasta  Seq=15855654 Len=1536  [TCP Window Full]
+330  0.421579  pasta → client  Ack=15857190 Win=3131776
+331  0.421587  client → pasta  Seq=15857190 Len=59904
+```
+
+- **第 327 個**：client 送出 61,440 bytes。流程第 1 步。
+- **第 328 個**：pasta 回覆收到了（15,794,214 + 61,440 = 15,855,654），window 只剩 1,536。流程第 1、3 步。
+- **第 328 到 329 個之間**：停了 0.2 秒，沒有任何封包。**這裡應該要有流程第 4 步的 window update，但是沒有出現。**
+- **第 329 個**：client 等到 persist timer 到期，自己送出 1,536 bytes，剛好把 window 用完，所以標成 `[TCP Window Full]`。
+- **第 330 個**：pasta 回覆收到了（15,855,654 + 1,536 = 15,857,190），window 已經是 3,131,776。
+- **第 331 個**：client 這時才知道可以送，繼續送。
+
+[原始紀錄](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/p11-verify/evidence/20261228T084130Z/70-map-window.txt)
+
+### window 超過 send buffer
+
+```text
+449  0.228930  client → pasta  Seq=19013670 Len=61440
+450  0.228933  pasta → client  Ack=16233932 Win=4401024  [TCP Dup ACK 445#1]
+451  0.634443  client → pasta  Seq=16233932 Len=43610  [TCP Retransmission]
+452  0.634621  pasta → client  Ack=16277542 Win=5308416
+453  0.634638  client → pasta  Seq=16277542 Len=61440  [TCP Retransmission]
+```
+
+- **第 449 個**：client 送出資料，已經送到第 19,075,110 號（19,013,670 + 61,440）。流程第 1 步。
+- **第 450 個**：pasta 說只收到第 16,233,932 號，但 window 還有 4,401,024。流程第 3 步。client 送的量沒有超過這個 window，後面的資料卻沒有收到。
+- **第 450 到 451 個之間**：停了 0.4 秒。流程第 5 步，client 在等 RTO 到期。
+- **第 451 個**：client 從第 16,233,932 號開始重送，所以標成 `[TCP Retransmission]`。這個編號和第 450 個的 Ack 相同。
+- **第 452 個**：pasta 回覆收到了（16,233,932 + 43,610 = 16,277,542）。
+
+[原始紀錄](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/p11-verify/evidence/20261228T084130Z/80-map-drop.txt)
+
+### 封包裡看不到的步驟
+
+流程第 2 步的 receive buffer 在電腦的記憶體裡，不會出現在封包上。能看到的是它的結果：空間變少，`Win` 就跟著變小。
+
 ## 每份資料都要回報收到
 
 client 把資料切成一個個封包送出，每個 byte 都有編號。server 收到後回一個 **ACK**：「到第 1000 號為止我都收到了。」

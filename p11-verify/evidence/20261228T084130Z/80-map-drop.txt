@@ -1,0 +1,104 @@
+# evidence: p11-verify/80-map-drop.sh host=local user=user run=20261228T084130Z attempt=1 converted=2026-12-28T08:41:47Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p11-verify/evidence/20261228T084130Z
+# 把流程對到實際封包：window 超過 send buffer
+taskset -c 0 podman run -d --name server --network pasta -p 5201:5201 docker.io/nicolaka/netshoot iperf3 -s
+0f8bf5e89d5af4f9a3b471ca805eec601e6d78578167e42df7413d0a7d939b20
+taskset -c 0 podman run -d --name client --network pasta --cap-add NET_RAW docker.io/nicolaka/netshoot sleep infinity
+886b32a4e1828968bbd134d48e67c246ca8159f2b5a463b86332f993ab0eb5c6
+podman exec -d client tcpdump -i any -s 120 -w /tmp/a.pcap port 5201
+43f318b543ddab90619705bf5970b9101fb91a9891bb669bbaaeb6ad7688c30d
+sleep 1
+podman exec client iperf3 -c host.containers.internal -t 5
+Connecting to host host.containers.internal, port 5201
+[  5] local 198.18.6.22 port 35466 connected to 169.254.1.2 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  29.0 MBytes   243 Mbits/sec  164   2.52 MBytes
+[  5]   1.00-2.00   sec  12.6 MBytes   106 Mbits/sec  100   1.05 MBytes
+[  5]   2.00-3.00   sec  25.5 MBytes   214 Mbits/sec   78    660 KBytes
+[  5]   3.00-4.00   sec  35.4 MBytes   297 Mbits/sec   44   1.29 MBytes
+[  5]   4.00-5.00   sec  24.6 MBytes   207 Mbits/sec   85    660 KBytes
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec   127 MBytes   213 Mbits/sec  471            sender
+[  5]   0.00-5.00   sec   124 MBytes   208 Mbits/sec                  receiver
+
+iperf Done.
+podman exec client pkill tcpdump
+sleep 1
+podman exec client tshark -r /tmp/a.pcap -Y 'frame.time_delta > 0.15'
+  312   0.226461  198.18.6.22 → 169.254.1.2  TCP 34948 [TCP Retransmission] 35466 → 5201 [ACK] Seq=11139038 Ack=1 Win=65536 Len=34888
+  451   0.634443  198.18.6.22 → 169.254.1.2  TCP 43670 [TCP Retransmission] 35466 → 5201 [ACK] Seq=16233932 Ack=1 Win=65536 Len=43610
+  590   0.842431  198.18.6.22 → 169.254.1.2  TCP 43670 [TCP Retransmission] 35466 → 5201 [ACK] Seq=21366220 Ack=1 Win=65536 Len=43610
+  725   1.050455  198.18.6.22 → 169.254.1.2  TCP 35478 [TCP Retransmission] 35466 → 5201 [ACK] Seq=26478028 Ack=1 Win=65536 Len=35418
+  808   1.458446  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [PSH, ACK] Seq=29036582 Ack=1 Win=65536 Len=61440
+  989   1.666430  198.18.6.22 → 169.254.1.2  TCP 2392 [TCP Retransmission] 35466 → 5201 [PSH, ACK] Seq=37877514 Ack=1 Win=65536 Len=2332
+ 1043   2.074443  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=39477286 Ack=1 Win=65536 Len=61440
+ 1392   2.290451  198.18.6.22 → 169.254.1.2  TCP 59047 [TCP Retransmission] 35466 → 5201 [ACK] Seq=57973179 Ack=1 Win=65536 Len=58987
+ 1445   2.698427  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=59519014 Ack=1 Win=65536 Len=61440
+ 1583   2.906425  198.18.6.22 → 169.254.1.2  TCP 5693 [TCP Retransmission] 35466 → 5201 [ACK] Seq=66333221 Ack=1 Win=65536 Len=5633
+ 1618   3.314434  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=67260454 Ack=1 Win=65536 Len=61440
+ 2122   3.538444  198.18.6.22 → 169.254.1.2  TCP 17468 [TCP Window Full] 35466 → 5201 [PSH, ACK] Seq=96137254 Ack=1 Win=65536 Len=17408
+ 2245   3.746435  198.18.6.22 → 169.254.1.2  TCP 17822 [TCP Retransmission] 35466 → 5201 [ACK] Seq=101341892 Ack=1 Win=65536 Len=17762
+ 2309   4.154427  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=103325734 Ack=1 Win=65536 Len=61440
+ 2626   4.370443  198.18.6.22 → 169.254.1.2  TCP 42080 [TCP Retransmission] 35466 → 5201 [ACK] Seq=119995394 Ack=1 Win=65536 Len=42020
+ 2681   4.778429  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=121696294 Ack=1 Win=65536 Len=61440
+ 2832   4.986429  198.18.6.22 → 169.254.1.2  TCP 26703 [TCP Retransmission] 35466 → 5201 [ACK] Seq=129165331 Ack=1 Win=65536 Len=26643
+# 前三次停頓，各看前 12 個和後 3 個封包
+for n in $(podman exec client tshark -r /tmp/a.pcap -Y 'frame.time_delta > 0.15' -T fields -e frame.number | head -3); do echo "== 停頓在第 $n 個封包之前"; podman exec client tshark -r /tmp/a.pcap -Y "frame.number >= $((n-12)) && frame.number <= $((n+3))"; done
+== 停頓在第 312 個封包之前
+  300   0.021573  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=14557222 Ack=1 Win=65536 Len=61440
+  301   0.021579  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [PSH, ACK] Seq=14618662 Ack=1 Win=65536 Len=61440
+  302   0.021586  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=14680102 Ack=1 Win=65536 Len=61440
+  303   0.021593  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=14741542 Ack=1 Win=65536 Len=61440
+  304   0.021601  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=14802982 Ack=1 Win=65536 Len=61440
+  305   0.021608  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=14864422 Ack=1 Win=65536 Len=61440
+  306   0.021616  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=14925862 Ack=1 Win=65536 Len=61440
+  307   0.021622  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=14987302 Ack=1 Win=65536 Len=61440
+  308   0.021628  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=15048742 Ack=1 Win=65536 Len=61440
+  309   0.021634  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=15110182 Ack=1 Win=65536 Len=61440
+  310   0.021642  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=15171622 Ack=1 Win=65536 Len=61440
+  311   0.021650  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=15233062 Ack=1 Win=65536 Len=61440
+  312   0.226461  198.18.6.22 → 169.254.1.2  TCP 34948 [TCP Retransmission] 35466 → 5201 [ACK] Seq=11139038 Ack=1 Win=65536 Len=34888
+  313   0.226652  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 35466 [ACK] Seq=1 Ack=11173926 Win=5316992 Len=0
+  314   0.226668  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=11173926 Ack=1 Win=65536 Len=61440
+  315   0.226676  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=11235366 Ack=1 Win=65536 Len=61440
+== 停頓在第 451 個封包之前
+  439   0.228580  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=18460710 Ack=1 Win=65536 Len=61440
+  440   0.228584  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=18522150 Ack=1 Win=65536 Len=61440
+  441   0.228593  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=18583590 Ack=1 Win=65536 Len=61440
+  442   0.228599  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=18645030 Ack=1 Win=65536 Len=61440
+  443   0.228607  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=18706470 Ack=1 Win=65536 Len=61440
+  444   0.228613  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=18767910 Ack=1 Win=65536 Len=61440
+  445   0.228892  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 35466 [ACK] Seq=1 Ack=16233932 Win=4401024 Len=0
+  446   0.228920  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=18829350 Ack=1 Win=65536 Len=61440
+  447   0.228924  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=18890790 Ack=1 Win=65536 Len=61440
+  448   0.228927  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=18952230 Ack=1 Win=65536 Len=61440
+  449   0.228930  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [PSH, ACK] Seq=19013670 Ack=1 Win=65536 Len=61440
+  450   0.228933  169.254.1.2 → 198.18.6.22  TCP 66 [TCP Dup ACK 445#1] 5201 → 35466 [ACK] Seq=1 Ack=16233932 Win=4401024 Len=0
+  451   0.634443  198.18.6.22 → 169.254.1.2  TCP 43670 [TCP Retransmission] 35466 → 5201 [ACK] Seq=16233932 Ack=1 Win=65536 Len=43610
+  452   0.634621  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 35466 [ACK] Seq=1 Ack=16277542 Win=5308416 Len=0
+  453   0.634638  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=16277542 Ack=1 Win=65536 Len=61440
+  454   0.634645  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=16338982 Ack=1 Win=65536 Len=61440
+== 停頓在第 590 個封包之前
+  578   0.636720  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=23572518 Ack=1 Win=65536 Len=61440
+  579   0.639125  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 35466 [ACK] Seq=1 Ack=21366220 Win=3066880 Len=0
+  580   0.639170  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=23633958 Ack=1 Win=65536 Len=61440
+  581   0.639178  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=23695398 Ack=1 Win=65536 Len=61440
+  582   0.639183  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=23756838 Ack=1 Win=65536 Len=61440
+  583   0.639188  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=23818278 Ack=1 Win=65536 Len=61440
+  584   0.639194  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=23879718 Ack=1 Win=65536 Len=61440
+  585   0.639201  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=23941158 Ack=1 Win=65536 Len=61440
+  586   0.639214  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=24002598 Ack=1 Win=65536 Len=61440
+  587   0.639220  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=24064038 Ack=1 Win=65536 Len=61440
+  588   0.639225  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [ACK] Seq=24125478 Ack=1 Win=65536 Len=61440
+  589   0.639231  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [PSH, ACK] Seq=24186918 Ack=1 Win=65536 Len=61440
+  590   0.842431  198.18.6.22 → 169.254.1.2  TCP 43670 [TCP Retransmission] 35466 → 5201 [ACK] Seq=21366220 Ack=1 Win=65536 Len=43610
+  591   0.842537  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 35466 [ACK] Seq=1 Ack=21409830 Win=5308416 Len=0
+  592   0.842549  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=21409830 Ack=1 Win=65536 Len=61440
+  593   0.842554  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=21471270 Ack=1 Win=65536 Len=61440
+podman rm -f -t 0 server client
+server
+client
+
+: __STEP_COMPLETE__
+exit=0

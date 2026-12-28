@@ -94,6 +94,8 @@ title: 自己動手確認原因
 - **第 620 個**：client 等不下去，把這 31,872 bytes 送出去。
 - **第 621 個**：pasta 回覆的 window 變成 4,423,680 bytes。client 主動送了，才知道 window 已經變大，中間沒有收到 window update。
 
+每個數字對應 TCP 的哪一步，見[對照實際的執行結果](tcp.mdx#對照實際的執行結果)。
+
 想用圖形介面看，可以把封包檔複製出來，用 [Wireshark](https://www.wireshark.org) 打開，在上方輸入 `frame.time_delta > 0.15`。檔案裡有你的主機 IP，不要公開。
 
 ```bash
