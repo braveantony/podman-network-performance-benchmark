@@ -81,7 +81,7 @@
 .tf-peer { display: flex; align-items: center; justify-content: center; gap: .6em; font-size: 1.1em; }
 .np-figure .tf li { padding: .9em 0; border-top: 1px solid var(--edge); }
 .tf-title { display: flex; align-items: center; gap: .9em; margin-bottom: .5em; font-size: 1.08em; }
-.tf-card { padding: .7em .9em; border-radius: .6em; background: var(--zone); box-shadow: inset 0 0 0 1px var(--edge); text-wrap: pretty; }
+.tf-card { padding: .7em .9em; text-align: center; font-weight: 600; border-radius: .6em; background: var(--zone); box-shadow: inset 0 0 0 1px var(--edge); }
 .tf-arrows { display: grid; gap: .5em; }
 .np-figure .tf-arrow { display: block; width: 100%; height: auto; }
 .tf-line, .tf-cross { fill: none; stroke: var(--tone); stroke-width: 4; stroke-linecap: round; }
@@ -89,10 +89,11 @@
 .tf-data { --tone: var(--a); }
 .tf-reply { --tone: var(--proc); }
 .tf-lost { --tone: var(--b); }
-.tf-buffer { display: block; margin-top: .6em; }
+.tf-buffer { display: block; }
+.tf-card > span + .tf-buffer { margin-top: .6em; }
 .tf-gauge { display: block; height: 1.1em; border-radius: .3em; overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--line); }
 .tf-gauge > span { display: block; height: 100%; background: var(--a); }
-.tf-gauge-text { display: flex; justify-content: space-between; margin-top: .25em; color: var(--muted); }
+.tf-gauge-text { display: block; margin-top: .25em; }
 
 /* 窄畫面：改成由上往下 */
 @container (max-width: 600px) {
@@ -126,7 +127,6 @@
   .tf-peers { grid-template-columns: 1fr 3.6em 1fr; }
   .tf-peer { flex-direction: column; gap: 0; }
   .tf-card { padding: .6em; }
-  .tf-gauge-text { flex-direction: column; }
 }
 
 /* 放大檢視 */

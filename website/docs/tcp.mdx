@@ -13,11 +13,11 @@ import TcpFlow from '@site/src/components/TcpFlow';
 <TcpFlow
   label="TCP 用 ACK、window 和重送控制傳輸的過程"
   steps={[
-    {name: 'ACK', client: '送出 90 KB 資料', arrows: ['data', 'reply'], server: '收到了，回覆 ACK'},
-    {name: 'receive buffer', server: '程式還沒讀，資料先放在 receive buffer', buffer: 90},
-    {name: 'window', client: '最多再送 10 KB，用完就要停下來等', arrows: ['reply'], server: 'ACK 裡附上 window：10 KB'},
-    {name: 'window update', client: '知道 window 變大，繼續送', arrows: ['reply'], server: '程式把資料讀走了，送出 window update：100 KB', buffer: 0},
-    {name: 'RTO', client: '沒有等到 ACK，RTO 到期後重送', arrows: ['lost', 'data'], server: '第一次沒收到，重送後才收到'},
+    {name: 'ACK', client: '90 KB', arrows: ['data', 'reply'], server: 'ACK'},
+    {name: 'receive buffer', buffer: 90},
+    {name: 'window', arrows: ['reply'], server: 'window = 10 KB'},
+    {name: 'window update', arrows: ['reply'], server: 'window = 100 KB', buffer: 0},
+    {name: 'RTO', client: 'RTO ≥ 200 ms', arrows: ['lost', 'data']},
   ]}
 />
 
@@ -31,9 +31,18 @@ import TcpFlow from '@site/src/components/TcpFlow';
 
 **流程**
 
-- 藍色箭頭是資料，綠色箭頭是 server 的回覆，橘色的叉是資料沒有送到。
-- 第 1 步和第 3 步是同一個回覆：ACK 和 window 放在同一個封包裡。圖上分開畫，方便說明。
-- 長條是 receive buffer，有顏色的部分是已經用掉的空間。
+1. **ACK**：client 送出 90 KB 資料，server 收到後回覆 ACK。
+2. **receive buffer**：server 的程式還沒讀，資料先放在 receive buffer，100 KB 用掉 90 KB。
+3. **window**：server 在 ACK 裡附上 window，client 最多再送 10 KB，用完就要停下來等。這和第 1 步是同一個封包，圖上分開畫方便說明。
+4. **window update**：程式把資料讀走，receive buffer 空了。server 通知 window 變成 100 KB，client 繼續送。
+5. **RTO**：資料沒有送到，client 等不到 ACK，RTO 到期後重送。200 ms 是 Linux 的最小值。
+
+**圖示**
+
+- 藍色箭頭：資料
+- 綠色箭頭：server 的回覆
+- 橘色的叉：資料沒有送到
+- 長條：receive buffer，有顏色的部分是已經用掉的空間
 
 ## 每份資料都要回報收到
 

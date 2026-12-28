@@ -18,14 +18,14 @@ function Buffer({used}) {
   return (
     <span className="tf-buffer">
       <span className="tf-gauge"><span style={{width: `${used}%`}} /></span>
-      <span className="tf-gauge-text"><span>已用 {used} KB</span><span>剩 {100 - used} KB</span></span>
+      <span className="tf-gauge-text">{used} / 100 KB</span>
     </span>
   );
 }
 
 function Card({text, buffer}) {
-  if (!text) return <div />;
-  return <div className="tf-card">{text}{buffer !== undefined && <Buffer used={buffer} />}</div>;
+  if (!text && buffer === undefined) return <div />;
+  return <div className="tf-card">{text && <span>{text}</span>}{buffer !== undefined && <Buffer used={buffer} />}</div>;
 }
 
 function Peer({name}) {
