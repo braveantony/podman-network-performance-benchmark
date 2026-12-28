@@ -54,18 +54,27 @@ podman exec server ss -tnp
 
 規則只有一條：**client 的 pasta 說還能收多少，client 才能送多少。** 這個數字叫做 **window**。
 
-這是真正抓到的三個封包，都在第 1 段連線：
+下面是 `tshark` 的執行結果，三個封包都在第 1 段連線：
 
-```text
-0.216938 秒  client 的 pasta → client  還能收 1536
-0.421421 秒  client → client 的 pasta  送出 1536
-0.421579 秒  client 的 pasta → client  還能收 3131776
+```output
+  328   0.216938  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 57590 [ACK] Seq=1 Ack=15855654 Win=1536 Len=0
+  329   0.421421  198.18.6.22 → 169.254.1.2  TCP 1596 [TCP Window Full] 57590 → 5201 [PSH, ACK] Seq=15855654 Ack=1 Win=65536 Len=1536
+  330   0.421579  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 57590 [ACK] Seq=1 Ack=15857190 Win=3131776 Len=0
 ```
 
-1. client 的 pasta 說還能收 1,536 bytes。這個量太少，client 先等。
-2. 接下來約 0.2 秒，client 的 pasta 什麼都沒說，client 就一直等。
-3. client 等太久了，先把 1,536 bytes 送出去。
-4. client 的 pasta 馬上回答，還能收 3,131,776 bytes。
+**怎麼看**
+
+- `169.254.1.2` 是 client 的 pasta，`198.18.6.22` 是 client。箭頭是傳送方向。client 的 IP 是公開前換掉的假 IP，其他內容沒有改。
+- 第二欄是時間，單位是秒。
+- client 的 pasta 送出的封包，看 `Win`：還能收幾 bytes。
+- client 送出的封包，看 `Len`：送了幾 bytes。
+
+**發生了什麼事**
+
+1. **第 328 個封包**：client 的 pasta 說還能收 1,536 bytes（`Win=1536`）。這個量太少，client 先等。
+2. **0.216938 秒到 0.421421 秒**：約 0.2 秒沒有任何封包。client 的 pasta 什麼都沒說，client 就一直等。
+3. **第 329 個封包**：client 等太久了，先把 1,536 bytes 送出去（`Len=1536`）。
+4. **第 330 個封包**：client 的 pasta 馬上回答，還能收 3,131,776 bytes（`Win=3131776`）。
 
 **問題在第 2 步**：window 變大時，應該要主動通知 client，這個通知叫做 **window update**。client 的 pasta 沒有送。
 
@@ -140,16 +149,16 @@ podman exec server ss -tnp
 
 有一個方法可以自己核對：**資料全部收到時，Seq 加 Len 會等於對方回覆的 Ack。**
 
-為了好讀，下面把 IP 換成名稱，並省略用不到的欄位。每段後面都附原始紀錄。
+下面都是 `tshark` 的執行結果。`169.254.1.2` 是 client 的 pasta，`198.18.6.22` 是 client。client 送出的封包看 `Seq` 和 `Len`，pasta 送出的封包看 `Ack` 和 `Win`，其他欄位可以先不管。
 
 ### 正常的時候
 
-```text
-168  0.008642  client → pasta  Seq=6823974 Len=61440
-169  0.008646  client → pasta  Seq=6885414 Len=61440
-170  0.008665  pasta → client  Ack=6823974 Win=9728
-171  0.008691  pasta → client  Ack=6946854 Win=275584
-172  0.008703  client → pasta  Seq=6946854 Len=61440
+```output
+  168   0.008642  198.18.6.22 → 169.254.1.2  TCP 61500 57590 → 5201 [ACK] Seq=6823974 Ack=1 Win=65536 Len=61440
+  169   0.008646  198.18.6.22 → 169.254.1.2  TCP 61500 57590 → 5201 [PSH, ACK] Seq=6885414 Ack=1 Win=65536 Len=61440
+  170   0.008665  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 57590 [ACK] Seq=1 Ack=6823974 Win=9728 Len=0
+  171   0.008691  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 57590 [ACK] Seq=1 Ack=6946854 Win=275584 Len=0
+  172   0.008703  198.18.6.22 → 169.254.1.2  TCP 61500 57590 → 5201 [ACK] Seq=6946854 Ack=1 Win=65536 Len=61440
 ```
 
 - **第 168、169 個**：client 送資料。第 1 步。
@@ -161,13 +170,13 @@ podman exec server ss -tnp
 
 ### 沒有送 window update
 
-```text
-326  0.216909  client → pasta  Seq=15732774 Len=61440
-327  0.216913  client → pasta  Seq=15794214 Len=61440
-328  0.216938  pasta → client  Ack=15855654 Win=1536
-329  0.421421  client → pasta  Seq=15855654 Len=1536  [TCP Window Full]
-330  0.421579  pasta → client  Ack=15857190 Win=3131776
-331  0.421587  client → pasta  Seq=15857190 Len=59904
+```output
+  326   0.216909  198.18.6.22 → 169.254.1.2  TCP 61500 57590 → 5201 [ACK] Seq=15732774 Ack=1 Win=65536 Len=61440
+  327   0.216913  198.18.6.22 → 169.254.1.2  TCP 61500 57590 → 5201 [ACK] Seq=15794214 Ack=1 Win=65536 Len=61440
+  328   0.216938  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 57590 [ACK] Seq=1 Ack=15855654 Win=1536 Len=0
+  329   0.421421  198.18.6.22 → 169.254.1.2  TCP 1596 [TCP Window Full] 57590 → 5201 [PSH, ACK] Seq=15855654 Ack=1 Win=65536 Len=1536
+  330   0.421579  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 57590 [ACK] Seq=1 Ack=15857190 Win=3131776 Len=0
+  331   0.421587  198.18.6.22 → 169.254.1.2  TCP 59964 57590 → 5201 [PSH, ACK] Seq=15857190 Ack=1 Win=65536 Len=59904
 ```
 
 - **第 327 個**：client 送出 61,440 bytes。第 1 步。
@@ -181,12 +190,12 @@ podman exec server ss -tnp
 
 ### window 超過 send buffer
 
-```text
-449  0.228930  client → pasta  Seq=19013670 Len=61440
-450  0.228933  pasta → client  Ack=16233932 Win=4401024  [TCP Dup ACK 445#1]
-451  0.634443  client → pasta  Seq=16233932 Len=43610  [TCP Retransmission]
-452  0.634621  pasta → client  Ack=16277542 Win=5308416
-453  0.634638  client → pasta  Seq=16277542 Len=61440  [TCP Retransmission]
+```output
+  449   0.228930  198.18.6.22 → 169.254.1.2  TCP 61500 35466 → 5201 [PSH, ACK] Seq=19013670 Ack=1 Win=65536 Len=61440
+  450   0.228933  169.254.1.2 → 198.18.6.22  TCP 66 [TCP Dup ACK 445#1] 5201 → 35466 [ACK] Seq=1 Ack=16233932 Win=4401024 Len=0
+  451   0.634443  198.18.6.22 → 169.254.1.2  TCP 43670 [TCP Retransmission] 35466 → 5201 [ACK] Seq=16233932 Ack=1 Win=65536 Len=43610
+  452   0.634621  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 35466 [ACK] Seq=1 Ack=16277542 Win=5308416 Len=0
+  453   0.634638  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 35466 → 5201 [ACK] Seq=16277542 Ack=1 Win=65536 Len=61440
 ```
 
 - **第 449 個**：client 送出資料，已經送到第 19,075,110 號（19,013,670 + 61,440）。第 1 步。
