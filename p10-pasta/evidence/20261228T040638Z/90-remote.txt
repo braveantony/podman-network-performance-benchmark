@@ -1,0 +1,57 @@
+# evidence: p10-pasta/90-remote.sh host=local user=user run=20261228T040638Z attempt=1 converted=2026-12-28T04:13:20Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p10-pasta/evidence/20261228T040638Z
+# client 用 pasta 連到另一台主機，原版和修正版交錯
+export REPS=5
+L=~/.cache/pnb/passt-lab
+for v in $L/base $L/window-poll host $L/window-poll $L/base $L/poll $L/base $L/window-poll; do bench/pasta-risk.sh remote $v </dev/null; done
+== remote base
+7.86 Gbit/s，重傳 626，pasta CPU 54%，TCP_RR 每秒 7659.72
+3.04 Gbit/s，重傳 819，pasta CPU 22%，TCP_RR 每秒 7741.16
+9.89 Gbit/s，重傳 43，pasta CPU 74%，TCP_RR 每秒 7464.04
+9.89 Gbit/s，重傳 30，pasta CPU 66%，TCP_RR 每秒 7491.68
+3.86 Gbit/s，重傳 881，pasta CPU 27%，TCP_RR 每秒 7748.67
+== remote window-poll
+5.86 Gbit/s，重傳 708，pasta CPU 48%，TCP_RR 每秒 7276.88
+7.87 Gbit/s，重傳 64，pasta CPU 61%，TCP_RR 每秒 7468.64
+7.88 Gbit/s，重傳 267，pasta CPU 72%，TCP_RR 每秒 7347.86
+9.26 Gbit/s，重傳 95，pasta CPU 82%，TCP_RR 每秒 7164.49
+5.19 Gbit/s，重傳 578，pasta CPU 69%，TCP_RR 每秒 7160.07
+== remote host
+9.90 Gbit/s，重傳 0，pasta CPU 0%，TCP_RR 每秒 9578.78
+9.89 Gbit/s，重傳 0，pasta CPU 0%，TCP_RR 每秒 9516.18
+9.89 Gbit/s，重傳 0，pasta CPU 0%，TCP_RR 每秒 9640.20
+9.90 Gbit/s，重傳 0，pasta CPU 0%，TCP_RR 每秒 9532.23
+9.90 Gbit/s，重傳 0，pasta CPU 0%，TCP_RR 每秒 9458.82
+== remote window-poll
+5.85 Gbit/s，重傳 651，pasta CPU 53%，TCP_RR 每秒 7535.27
+7.87 Gbit/s，重傳 266，pasta CPU 58%，TCP_RR 每秒 7569.53
+9.89 Gbit/s，重傳 123，pasta CPU 91%，TCP_RR 每秒 7476.71
+7.88 Gbit/s，重傳 304，pasta CPU 79%，TCP_RR 每秒 7239.04
+7.86 Gbit/s，重傳 206，pasta CPU 83%，TCP_RR 每秒 7459.00
+== remote base
+5.89 Gbit/s，重傳 390，pasta CPU 41%，TCP_RR 每秒 7722.35
+9.89 Gbit/s，重傳 131，pasta CPU 68%，TCP_RR 每秒 7558.20
+5.88 Gbit/s，重傳 590，pasta CPU 41%，TCP_RR 每秒 7469.20
+9.89 Gbit/s，重傳 90，pasta CPU 67%，TCP_RR 每秒 7407.14
+7.87 Gbit/s，重傳 362，pasta CPU 56%，TCP_RR 每秒 7515.69
+== remote poll
+2.74 Gbit/s，重傳 1016，pasta CPU 27%，TCP_RR 每秒 7698.56
+2.29 Gbit/s，重傳 505，pasta CPU 35%，TCP_RR 每秒 7640.33
+7.88 Gbit/s，重傳 201，pasta CPU 67%，TCP_RR 每秒 7741.68
+0.47 Gbit/s，重傳 905，pasta CPU 27%，TCP_RR 每秒 7337.18
+9.89 Gbit/s，重傳 47，pasta CPU 97%，TCP_RR 每秒 7354.14
+== remote base
+1.86 Gbit/s，重傳 1190，pasta CPU 13%，TCP_RR 每秒 7408.17
+9.89 Gbit/s，重傳 0，pasta CPU 66%，TCP_RR 每秒 7906.29
+0.42 Gbit/s，重傳 1258，pasta CPU 4%，TCP_RR 每秒 7384.64
+1.56 Gbit/s，重傳 1073，pasta CPU 14%，TCP_RR 每秒 7527.61
+1.84 Gbit/s，重傳 1459，pasta CPU 16%，TCP_RR 每秒 7720.99
+== remote window-poll
+7.21 Gbit/s，重傳 401，pasta CPU 68%，TCP_RR 每秒 7552.15
+9.89 Gbit/s，重傳 135，pasta CPU 83%，TCP_RR 每秒 7670.04
+7.89 Gbit/s，重傳 319，pasta CPU 87%，TCP_RR 每秒 7323.59
+5.86 Gbit/s，重傳 829，pasta CPU 76%，TCP_RR 每秒 7083.26
+9.88 Gbit/s，重傳 24，pasta CPU 96%，TCP_RR 每秒 6992.62
+
+: __STEP_COMPLETE__
+exit=0

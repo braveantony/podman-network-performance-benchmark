@@ -21,7 +21,10 @@ title: 結論與建議
 
 原因是 pasta 沒有正確告訴 client 還可以送多少，超過九成的時間都在等待，不是 CPU 不夠快。詳細說明見[為什麼會有差距](causes.md#pasta-在同一台主機會卡住)。
 
-跨主機測試時，pasta 只在 server 端，沒有出現這個現象，一樣能跑到 9.9 Gbit/s。client 端用 pasta 連到別台主機的情況沒有測。
+跨主機時，要看 pasta 在哪一端：
+
+- **server 端用 pasta**：一樣能跑到 9.9 Gbit/s。
+- **client 端用 pasta 連到別台主機**：速度忽快忽慢，15 次測試在 0.4 到 9.9 Gbit/s 之間，中位數約 5.9。原因還沒有查。
 
 ### rootless 對外提供大量 UDP 時，不要用 bridge 或 pasta 加 -p
 

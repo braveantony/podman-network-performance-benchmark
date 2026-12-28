@@ -1,0 +1,24 @@
+# evidence: p10-pasta/80-side-effects.sh host=local user=user run=20261228T040638Z attempt=1 converted=2026-12-28T04:09:09Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p10-pasta/evidence/20261228T040638Z
+# server 暫停收資料時的 CPU、恢復後的速度、內容是否正確
+L=~/.cache/pnb/passt-lab
+for v in base poll window window-poll; do bench/pasta-risk.sh stall $L/$v </dev/null; done
+== stall base
+server 不收資料時，pasta 的 CPU：1.0%
+收到 1073741824 bytes，恢復後 0.15 Gbit/s
+PASS: 內容相同
+== stall poll
+server 不收資料時，pasta 的 CPU：0.8%
+收到 1073741824 bytes，恢復後 0.21 Gbit/s
+PASS: 內容相同
+== stall window
+server 不收資料時，pasta 的 CPU：0.8%
+收到 1073741824 bytes，恢復後 17.45 Gbit/s
+PASS: 內容相同
+== stall window-poll
+server 不收資料時，pasta 的 CPU：1.0%
+收到 1073741824 bytes，恢復後 17.30 Gbit/s
+PASS: 內容相同
+
+: __STEP_COMPLETE__
+exit=0

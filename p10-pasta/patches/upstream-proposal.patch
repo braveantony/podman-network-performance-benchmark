@@ -1,0 +1,55 @@
+diff --git a/tcp.c b/tcp.c
+index 0b44cf8..839194d 100644
+--- a/tcp.c
++++ b/tcp.c
+@@ -344,6 +344,11 @@ enum {
+ 
+ /* MSS rounding: see SET_MSS() */
+ #define MSS_DEFAULT			536
++/* Advertised window too small for a full segment: keep polling for updates */
++#define WND_SMALL(conn)							\
++	(!(conn)->wnd_to_tap ||						\
++	 ((uint32_t)(conn)->wnd_to_tap << (conn)->ws_to_tap) <		\
++	 (uint32_t)MSS_GET(conn))
+ #define WINDOW_DEFAULT			14600		/* RFC 6928 */
+ 
+ #define RTO_INIT			1		/* s, RFC 6298 */
+@@ -1236,10 +1241,7 @@ int tcp_update_seqack_wnd(const struct ctx *c, struct tcp_tap_conn *conn,
+ 		}
+ 	}
+ 
+-	if ((conn->flags & LOCAL) || tcp_rtt_dst_low(conn))
+-		new_wnd_to_tap = tinfo->tcpi_snd_wnd;
+-	else
+-		new_wnd_to_tap = tcp_wnd_from_sndbuf(s, conn, tinfo);
++	new_wnd_to_tap = tcp_wnd_from_sndbuf(s, conn, tinfo);
+ 
+ 	new_wnd_to_tap = MIN(new_wnd_to_tap, MAX_WINDOW);
+ 	if (!(conn->events & ESTABLISHED))
+@@ -1254,7 +1256,7 @@ int tcp_update_seqack_wnd(const struct ctx *c, struct tcp_tap_conn *conn,
+ 	 *   https://sourceforge.net/p/cppcheck/discussion/general/thread/f5b1a00646/
+ 	 */
+ 	/* cppcheck-suppress [knownConditionTrueFalse, unmatchedSuppression] */
+-	if (!conn->wnd_to_tap)
++	if (WND_SMALL(conn))
+ 		conn_flag(c, conn, ACK_TO_TAP_DUE, now);
+ 
+ out:
+@@ -1335,7 +1337,7 @@ int tcp_prepare_flags(const struct ctx *c, struct tcp_tap_conn *conn,
+ 	int s = conn->sock;
+ 
+ 	if (SEQ_GE(conn->seq_ack_to_tap, conn->seq_from_tap) &&
+-	    !flags && conn->wnd_to_tap) {
++	    !flags && !WND_SMALL(conn)) {
+ 		conn_flag(c, conn, ~ACK_TO_TAP_DUE, now);
+ 		return 0;
+ 	}
+@@ -1389,7 +1391,7 @@ int tcp_prepare_flags(const struct ctx *c, struct tcp_tap_conn *conn,
+ 
+ 	if (th->ack) {
+ 		if (SEQ_GE(conn->seq_ack_to_tap, conn->seq_from_tap) &&
+-		    conn->wnd_to_tap)
++		    !WND_SMALL(conn))
+ 			conn_flag(c, conn, ~ACK_TO_TAP_DUE, now);
+ 		else
+ 			conn_flag(c, conn, ACK_TO_TAP_DUE, now);
