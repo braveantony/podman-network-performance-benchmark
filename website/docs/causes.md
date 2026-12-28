@@ -10,16 +10,23 @@ title: 為什麼會有差距
 
 ## pasta 在同一台主機會卡住
 
-資料的路線是 client → pasta → server。pasta 是中間負責轉送的程式。它會告訴 client「目前還可以送多少」，這個數字叫做**額度**。
+資料的路線是 client → pasta → server。pasta 是中間負責轉送的程式。先認識四個 TCP 的正式名詞：
 
-**瓶頸不是 CPU，是 pasta 沒有把額度講清楚。** 傳輸時 pasta 的 CPU 最多只用了約 5%，超過九成的時間沒有資料在傳。
+- **window**（接收視窗）：接收的一方告訴對方「我現在還願意收多少 bytes」。這裡是 pasta 告訴 client。
+- **window update**：window 變大後，通知對方新的數字。
+- **MSS**：一個封包最多能裝多少資料。
+- **send buffer**（傳送緩衝區）：資料送出去之前暫放的地方。
+
+window 和 MSS 的定義在 TCP 標準 [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293)。
+
+**瓶頸不是 CPU，是 pasta 沒有正確處理 window。** 傳輸時 pasta 的 CPU 最多只用了約 5%，超過九成的時間沒有資料在傳。
 
 ### 什麼時候會發生
 
 server 收資料的速度比 client 送的慢，就可能發生。資料會開始堆積，接著出現兩個問題：
 
-1. **忘了通知**：額度縮到不足一個封包，之後又變大，pasta 卻沒有再告訴 client。client 等約 200 毫秒，計時器到了才自己去問。平常使用時，這是主要原因。
-2. **資料被丟掉**：pasta 給的額度只看 server 還收得下多少，沒有算自己的緩衝區放不放得下。放不下的資料被丟掉，client 要等 200 到 400 毫秒才會重傳。把 pasta 固定在一顆 CPU 時，這個問題特別嚴重。
+1. **沒有送 window update**：window 縮到小於一個 MSS，之後又變大，pasta 卻沒有通知 client。client 等約 200 毫秒，計時器（persist timer）到了才主動送資料，並從回覆得知新的 window。平常使用時，這是主要原因。
+2. **window 超過 send buffer**：pasta 告訴 client 的 window 只看 server 還收得下多少，沒有算自己的 send buffer 放不放得下。放不下的資料被丟掉，client 要等 200 到 400 毫秒才會重傳，這段等待叫做 RTO（retransmission timeout）。把 pasta 固定在一顆 CPU 時，這個問題特別嚴重。
 
 停頓一直重複，每次至少約 0.2 秒，所以速度掉到原本的百分之一左右。
 
@@ -27,30 +34,30 @@ server 收資料的速度比 client 送的慢，就可能發生。資料會開�
 
 **直接量等待的時間**：超過 20 毫秒沒有送出資料，就算一次停頓。不論 pasta 有沒有固定 CPU，98% 以上的時間都在停頓。
 
-- 不固定 CPU：兩次測試共停頓 45 次，其中 38 次是忘了通知。
-- 固定在一顆 CPU：兩次測試共停頓 36 次，其中 32 次是資料被丟掉，或丟掉之後再次逾時。
+- 不固定 CPU：兩次測試共停頓 45 次，其中 38 次是沒有送 window update。
+- 固定在一顆 CPU：兩次測試共停頓 36 次，其中 32 次是 window 超過 send buffer，資料被丟掉，或丟掉之後再次逾時。
 
-**看停頓當下的額度**：例如有一次，client 以為只能再送 1,408 bytes，不到一個封包的 61,440 bytes。同一時刻，實際上還可以送約 5,370,000 bytes，而且沒有任何資料在路上。
+**看停頓當下的 window**：例如有一次，client 知道的 window 是 1,408 bytes，小於 MSS 的 61,440 bytes。同一時刻，pasta 自己連線的 window 約 5,370,000 bytes，而且沒有任何資料在路上。
 
 **一次只改一個地方**：修改 pasta 的程式，再比較速度。每種跑 10 次。
 
 不固定 CPU，和平常使用相同：
 
 - 不修改：0.21 到 0.47 Gbit/s
-- 只修正資料被丟掉：0.19 到 0.63 Gbit/s
-- 只修正忘了通知：17 到 23 Gbit/s，偶爾還有重傳
+- 只修正 window 超過 send buffer：0.19 到 0.63 Gbit/s
+- 只修正沒有送 window update：17 到 23 Gbit/s，偶爾還有重傳
 - 兩個都修正：22 到 23 Gbit/s
 
 固定在一顆 CPU：
 
 - 不修改：0.13 到 0.21 Gbit/s
-- 只修正資料被丟掉：0.44 到 1.05 Gbit/s
-- 只修正忘了通知：0.06 到 0.15 Gbit/s
+- 只修正 window 超過 send buffer：0.44 到 1.05 Gbit/s
+- 只修正沒有送 window update：0.06 到 0.15 Gbit/s
 - 兩個都修正：12.8 到 13.4 Gbit/s
 
 不再停頓之後，pasta 的 CPU 才用滿，這時才是 CPU 在限制速度。
 
-**兩個問題都要修**：讓 server 先暫停 8 秒再開始收資料。只修正忘了通知時，恢復後只有 0.2 Gbit/s，要連丟資料也修正才有 17。但平常傳輸時，只修正丟資料又沒有用，所以兩個都要修。這項每種只測一次。收到的 1 GiB 資料內容都正確，暫停期間 pasta 的 CPU 都約 1%。
+**兩個問題都要修**：讓 server 先暫停 8 秒再開始收資料。只修正沒有送 window update 時，恢復後只有 0.2 Gbit/s，要連 window 超過 send buffer 也修正才有 17。但平常傳輸時，只修正後者又沒有用，所以兩個都要修。這項每種只測一次。收到的 1 GiB 資料內容都正確，暫停期間 pasta 的 CPU 都約 1%。
 
 **把路徑拆開來測**：只經過 client 端的 pasta 有 35 到 45 Gbit/s，只經過 server 端的 pasta 約 22。兩段接起來只剩不到 0.6。
 

@@ -23,9 +23,16 @@ title: 自己動手確認原因
 
 每台主機的數字都不同，要比較的是同一台主機上前後的差別。
 
-## pasta 有空位卻沒有通知
+## pasta 沒有送 window update
 
 **要確認的事**：傳輸時大部分時間都停著，因為 client 不知道已經可以繼續送。
+
+會用到的 TCP 正式名詞：
+
+- **window**：接收的一方告訴對方「我現在還願意收多少 bytes」。這裡是 pasta 告訴 client。
+- **window update**：window 變大後，通知對方新的數字。
+- **MSS**：一個封包最多能裝多少資料。
+- **send buffer**：資料送出去之前暫放的地方，下一節會用到。
 
 1. 開一個 server，等別人傳資料過來：
 
@@ -65,7 +72,7 @@ title: 自己動手確認原因
    podman exec client tshark -r /tmp/a.pcap -Y 'frame.time_delta > 0.15'
    ```
 
-**怎麼看**：每行第一欄是封包編號，第二欄是時間（秒）。我們看到的時間是 0.21、0.42、0.63，大約每 0.2 秒才動一次。`[TCP Window Full]` 是 Wireshark 標的，意思是額度用完了。
+**怎麼看**：每行第一欄是封包編號，第二欄是時間（秒）。我們看到的時間是 0.21、0.42、0.63，大約每 0.2 秒才動一次。`[TCP Window Full]` 是 Wireshark 標的，意思是 client 已經把對方給的 window 用完了。
 
 7. 挑一行，看它前後各一個封包。我們挑的是第 620 個，請換成你看到的編號：
 
@@ -82,10 +89,10 @@ title: 自己動手確認原因
 621  0.628209  5201 → 36968 [ACK] Win=4423680
 ```
 
-- **第 619 個**：pasta 說只能再收 31,872 bytes，不到一個完整封包的 61,440。
+- **第 619 個**：`Win=31872` 就是 window，pasta 說只能再收 31,872 bytes，小於 MSS 的 61,440。
 - **停了 0.2 秒**，沒有任何封包。
 - **第 620 個**：client 等不下去，把這 31,872 bytes 送出去。
-- **第 621 個**：pasta 馬上說可以再收 4,423,680 bytes。client 主動送了，才知道有這麼多空位。
+- **第 621 個**：pasta 回覆的 window 變成 4,423,680 bytes。client 主動送了，才知道 window 已經變大，中間沒有收到 window update。
 
 想用圖形介面看，可以把封包檔複製出來，用 [Wireshark](https://www.wireshark.org) 打開，在上方輸入 `frame.time_delta > 0.15`。檔案裡有你的主機 IP，不要公開。
 
@@ -101,7 +108,7 @@ podman rm -f -t 0 server client
 
 [我們的完整紀錄](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/p11-verify/evidence/20261228T074438Z/10-pasta-window.txt)
 
-## pasta 丟掉資料
+## pasta 的 window 超過 send buffer
 
 **要確認的事**：全部程式擠在同一顆 CPU 時，停頓的原因變成資料沒送到，要重送。
 
@@ -131,7 +138,7 @@ podman rm -f -t 0 server client
 podman rm -f -t 0 server client
 ```
 
-**看不到的部分**：封包只能證明資料沒送到、要重送，看不到 pasta 內部為什麼丟掉。「緩衝區放不下」是看程式碼，加上只改那個地方就改善，才確認的。
+**看不到的部分**：封包只能證明資料沒送到、要重送，看不到 pasta 內部為什麼丟掉。「send buffer 放不下」是看程式碼，加上只改那個地方就改善，才確認的。
 
 [我們的完整紀錄](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/p11-verify/evidence/20261228T074438Z/20-pasta-drop.txt)
 
@@ -139,9 +146,9 @@ podman rm -f -t 0 server client
 
 pasta 的開發者在 2025 年 12 月處理過同類的問題，寫在修改紀錄裡：
 
-- [額度小於一個封包時，通知和額度為 0 時一樣重要](https://passt.top/passt/commit/?id=cf1925fb7b777d1b4dae4816f30af1fa5c6ebfa5)：否則傳送方可能完全停止傳送。
-- [太晚通知會明顯影響速度](https://passt.top/passt/commit/?id=28f413d0332c923f1a4a7a05359d90116cbcb4a3)。
-- [額度要限制在緩衝區剩下的空間](https://passt.top/passt/commit/?id=920a479de40b58a81178e5d6e96c0eed30b992d5)：說明裡寫的是非本機的連線。
+- [window 小於 MSS 時，window update 和 window 為 0 時一樣重要](https://passt.top/passt/commit/?id=cf1925fb7b777d1b4dae4816f30af1fa5c6ebfa5)：否則傳送方可能完全停止傳送。
+- [太晚送 window update 會明顯影響速度](https://passt.top/passt/commit/?id=28f413d0332c923f1a4a7a05359d90116cbcb4a3)。
+- [window 要限制在 send buffer 剩下的空間](https://passt.top/passt/commit/?id=920a479de40b58a81178e5d6e96c0eed30b992d5)：說明裡寫的是非本機的連線。
 
 從目前的程式碼看，同一台主機的連線走另一條路，沒有套用這些處理。
 

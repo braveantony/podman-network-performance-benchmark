@@ -38,24 +38,29 @@ podman run --rm --network pasta $IMAGE iperf3 -c host.containers.internal -t 10
 
 傳輸過程中，`pasta` 約 98% 的時間沒有在傳資料。原因有兩個，都在傳送端的 `pasta`。
 
-先說明一個名詞：window 是接收方告訴傳送方「現在還能再送多少」的額度。這裡由 `pasta` 告訴 container。
+先說明 TCP 的正式名詞：
 
-### 原因一：額度變大了，卻沒有通知
+- **window**（接收視窗）：接收的一方告訴對方「我現在還願意收多少 bytes」。這裡是 `pasta` 告訴 container。
+- **window update**：window 變大後，通知對方新的數字。
+- **MSS**：一個封包最多能裝多少資料。
+- **send buffer**（傳送緩衝區）：資料送出去之前暫放的地方。
 
-- `pasta` 只有在額度是 0 時，才會持續檢查額度有沒有變大（保留 `ACK_TO_TAP_DUE`）。
-- 額度很小但不是 0（小於一個封包的資料量上限，也就是 MSS），而且資料都已確認收到時，就不會再檢查。
-- 之後對方的額度變大，container 卻不知道，只能等自己約 200 毫秒的計時器到期再詢問。
+### 原因一：window 變大了，卻沒有送 window update
+
+- `pasta` 只有在 window 是 0 時，才會持續檢查 window 有沒有變大（保留 `ACK_TO_TAP_DUE`）。
+- window 小於 MSS 但不是 0，而且資料都已確認收到時，就不會再檢查。
+- 之後 window 變大，container 卻不知道，只能等自己約 200 毫秒的 persist timer 到期，再主動送資料。
 
 計時器到期時，實際讀到的數值：
 
-- container 知道的額度：1,408 bytes（MSS 是 61,440）
-- `pasta` 自己的 socket 可用的額度（`tcpi_snd_wnd`）：5,368,832 bytes，而且沒有等待確認的資料
+- container 知道的 window：1,408 bytes（MSS 是 61,440）
+- `pasta` 自己的 socket 的 window（`tcpi_snd_wnd`）：5,368,832 bytes，而且沒有等待確認的資料
 
-### 原因二：給的額度超過放得下的量，資料被丟掉
+### 原因二：window 超過 send buffer，資料被丟掉
 
-- 連到同一台主機（`LOCAL`）或延遲很低的目的地時，`pasta` 直接把 `tcpi_snd_wnd` 當作額度，沒有看自己的傳送緩衝區還剩多少空間。
+- 連到同一台主機（`LOCAL`）或延遲很低的目的地時，`pasta` 直接把 `tcpi_snd_wnd` 當作 window，沒有看自己的 send buffer 還剩多少空間。
 - 空間不夠時，`sendmsg()` 只能送出一部分，剩下的被丟掉。
-- container 要等重傳計時器到期才會重送：先等 200 毫秒，常常接著再等 400 毫秒。
+- container 要等 RTO（retransmission timeout）到期才會重送：先等 200 毫秒，常常接著再等 400 毫秒。
 
 ## 自己動手確認
 
@@ -63,7 +68,7 @@ podman run --rm --network pasta $IMAGE iperf3 -c host.containers.internal -t 10
 
 其他網路的原因，見[自己動手確認原因](https://braveantony.github.io/podman-network-performance-benchmark/verify)。
 
-### pasta 有空位卻沒有通知
+### pasta 沒有送 window update
 
 **要確認的事**：傳輸時大部分時間都停著，因為 client 不知道已經可以繼續送。
 
@@ -105,7 +110,7 @@ podman run --rm --network pasta $IMAGE iperf3 -c host.containers.internal -t 10
    podman exec client tshark -r /tmp/a.pcap -Y 'frame.time_delta > 0.15'
    ```
 
-**怎麼看**：每行第一欄是封包編號，第二欄是時間（秒）。我們看到的時間是 0.21、0.42、0.63，大約每 0.2 秒才動一次。`[TCP Window Full]` 是 Wireshark 標的，意思是額度用完了。
+**怎麼看**：每行第一欄是封包編號，第二欄是時間（秒）。我們看到的時間是 0.21、0.42、0.63，大約每 0.2 秒才動一次。`[TCP Window Full]` 是 Wireshark 標的，意思是 client 已經把對方給的 window 用完了。
 
 7. 挑一行，看它前後各一個封包。我們挑的是第 620 個，請換成你看到的編號：
 
@@ -122,10 +127,10 @@ podman run --rm --network pasta $IMAGE iperf3 -c host.containers.internal -t 10
 621  0.628209  5201 → 36968 [ACK] Win=4423680
 ```
 
-- **第 619 個**：pasta 說只能再收 31,872 bytes，不到一個完整封包的 61,440。
+- **第 619 個**：`Win=31872` 就是 window，pasta 說只能再收 31,872 bytes，小於 MSS 的 61,440。
 - **停了 0.2 秒**，沒有任何封包。
 - **第 620 個**：client 等不下去，把這 31,872 bytes 送出去。
-- **第 621 個**：pasta 馬上說可以再收 4,423,680 bytes。client 主動送了，才知道有這麼多空位。
+- **第 621 個**：pasta 回覆的 window 變成 4,423,680 bytes。client 主動送了，才知道 window 已經變大，中間沒有收到 window update。
 
 想用圖形介面看，可以把封包檔複製出來，用 [Wireshark](https://www.wireshark.org) 打開，在上方輸入 `frame.time_delta > 0.15`。檔案裡有你的主機 IP，不要公開。
 
@@ -141,7 +146,7 @@ podman rm -f -t 0 server client
 
 [我們的完整紀錄](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/p11-verify/evidence/20261228T074438Z/10-pasta-window.txt)
 
-### pasta 丟掉資料
+### pasta 的 window 超過 send buffer
 
 **要確認的事**：全部程式擠在同一顆 CPU 時，停頓的原因變成資料沒送到，要重送。
 
@@ -171,7 +176,7 @@ podman rm -f -t 0 server client
 podman rm -f -t 0 server client
 ```
 
-**看不到的部分**：封包只能證明資料沒送到、要重送，看不到 pasta 內部為什麼丟掉。「緩衝區放不下」是看程式碼，加上只改那個地方就改善，才確認的。
+**看不到的部分**：封包只能證明資料沒送到、要重送，看不到 pasta 內部為什麼丟掉。「send buffer 放不下」是看程式碼，加上只改那個地方就改善，才確認的。
 
 [我們的完整紀錄](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/p11-verify/evidence/20261228T074438Z/20-pasta-drop.txt)
 
@@ -179,9 +184,9 @@ podman rm -f -t 0 server client
 
 pasta 的開發者在 2025 年 12 月處理過同類的問題，寫在修改紀錄裡：
 
-- [額度小於一個封包時，通知和額度為 0 時一樣重要](https://passt.top/passt/commit/?id=cf1925fb7b777d1b4dae4816f30af1fa5c6ebfa5)：否則傳送方可能完全停止傳送。
-- [太晚通知會明顯影響速度](https://passt.top/passt/commit/?id=28f413d0332c923f1a4a7a05359d90116cbcb4a3)。
-- [額度要限制在緩衝區剩下的空間](https://passt.top/passt/commit/?id=920a479de40b58a81178e5d6e96c0eed30b992d5)：說明裡寫的是非本機的連線。
+- [window 小於 MSS 時，window update 和 window 為 0 時一樣重要](https://passt.top/passt/commit/?id=cf1925fb7b777d1b4dae4816f30af1fa5c6ebfa5)：否則傳送方可能完全停止傳送。
+- [太晚送 window update 會明顯影響速度](https://passt.top/passt/commit/?id=28f413d0332c923f1a4a7a05359d90116cbcb4a3)。
+- [window 要限制在 send buffer 剩下的空間](https://passt.top/passt/commit/?id=920a479de40b58a81178e5d6e96c0eed30b992d5)：說明裡寫的是非本機的連線。
 
 從目前的程式碼看，同一台主機的連線走另一條路，沒有套用這些處理。
 
@@ -222,8 +227,8 @@ pasta 的開發者在 2025 年 12 月處理過同類的問題，寫在修改紀�
 
 完整修改在 [patches/upstream-proposal.patch](patches/upstream-proposal.patch)，只動到 `tcp.c`：
 
-- **修正原因一**：把「額度是 0 才持續檢查」改成「額度小於一個 MSS 就持續檢查」。
-- **修正原因二**：一律依照傳送緩衝區的剩餘空間計算額度（`tcp_wnd_from_sndbuf()`），拿掉 `LOCAL` 和低延遲連線的特例。
+- **修正原因一**：把「window 是 0 才持續檢查」改成「window 小於一個 MSS 就持續檢查」。
+- **修正原因二**：一律依照 send buffer 的剩餘空間計算 window（`tcp_wnd_from_sndbuf()`），拿掉 `LOCAL` 和低延遲連線的特例。
 
 ## 已經確認的部分
 
@@ -234,8 +239,8 @@ pasta 的開發者在 2025 年 12 月處理過同類的問題，寫在修改紀�
 
 - 沒有執行 passt 自己的測試，也沒有測試 passt 或 vhost-user。
 - `LOCAL` 和低延遲連線的特例應該有它的用意。拿掉之後，對低延遲的遠端目的地有多少影響，沒有測量。
-- 額度小於一個 MSS 時，`tcp_timer_ctl()` 會優先處理 `ACK_TO_TAP_DUE`，再處理 `ACK_FROM_TAP_DUE`，和原本額度是 0 時一樣。所以送往 container 的重傳可能變慢。
-- 額度一直很小時，每隔 RTT（封包來回一趟的時間）的一半就會檢查一次。這點和上一點，都沒有在大量連線或雙向同時大量傳輸時測試。
+- window 小於一個 MSS 時，`tcp_timer_ctl()` 會優先處理 `ACK_TO_TAP_DUE`，再處理 `ACK_FROM_TAP_DUE`，和原本 window 是 0 時一樣。所以送往 container 的重傳可能變慢。
+- window 一直很小時，每隔 RTT（封包來回一趟的時間）的一半就會檢查一次。這點和上一點，都沒有在大量連線或雙向同時大量傳輸時測試。
 - 連到別台主機時，修改後每秒來回次數少約 2%（15 次的中位數），沒有確認是不是正常波動。
 
 ## 可能有關的另一個問題
