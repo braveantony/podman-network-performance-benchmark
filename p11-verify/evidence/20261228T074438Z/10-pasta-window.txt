@@ -1,0 +1,62 @@
+# evidence: p11-verify/10-pasta-window.sh host=local user=user run=20261228T074438Z attempt=1 converted=2026-12-28T07:44:47Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p11-verify/evidence/20261228T074438Z
+# pasta 原因一：有空位沒通知
+podman run -d --name server --network pasta -p 5201:5201 docker.io/nicolaka/netshoot iperf3 -s
+ae1929dfaccbe28bb9256b22d1af0b4483301f90d72db1e753e18687b29e6549
+podman run -d --name client --network pasta --cap-add NET_RAW docker.io/nicolaka/netshoot sleep infinity
+376e07fa75b3e9eeaf3b03ec4703973c5cb2adb9ea90fe185d398bfe824f81ab
+podman exec -d client tcpdump -i any -s 120 -w /tmp/a.pcap port 5201
+9a0ee0513eb8d625aee449b3923dcae722a7eaefe7903f100f90ef823fbffee6
+sleep 1
+podman exec client iperf3 -c host.containers.internal -t 5
+Connecting to host host.containers.internal, port 5201
+[  5] local 198.18.6.22 port 36968 connected to 169.254.1.2 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  48.1 MBytes   403 Mbits/sec    0   10.5 MBytes
+[  5]   1.00-2.00   sec  35.6 MBytes   299 Mbits/sec    0   10.5 MBytes
+[  5]   2.00-3.00   sec  42.6 MBytes   358 Mbits/sec    0   10.5 MBytes
+[  5]   3.00-4.00   sec  41.4 MBytes   347 Mbits/sec    0   10.5 MBytes
+[  5]   4.00-5.00   sec  37.2 MBytes   313 Mbits/sec    0   10.5 MBytes
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec   205 MBytes   344 Mbits/sec    0            sender
+[  5]   0.00-5.00   sec   201 MBytes   337 Mbits/sec                  receiver
+
+iperf Done.
+podman exec client pkill tcpdump
+sleep 1
+podman exec client tshark -r /tmp/a.pcap -Y 'frame.time_delta > 0.15'
+  242   0.212095  198.18.6.22 → 169.254.1.2  TCP 15420 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=10547238 Ack=1 Win=65536 Len=15360
+  379   0.420076  198.18.6.22 → 169.254.1.2  TCP 19644 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=18112550 Ack=1 Win=65536 Len=19584
+  620   0.628077  198.18.6.22 → 169.254.1.2  TCP 31932 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=31731750 Ack=1 Win=65536 Len=31872
+  759   0.836078  198.18.6.22 → 169.254.1.2  TCP 24892 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=39395366 Ack=1 Win=65536 Len=24832
+  895   1.044072  198.18.6.22 → 169.254.1.2  TCP 5820 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=47009830 Ack=1 Win=65536 Len=5760
+ 1035   1.252092  198.18.6.22 → 169.254.1.2  TCP 23868 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=54771750 Ack=1 Win=65536 Len=23808
+ 1173   1.460074  198.18.6.22 → 169.254.1.2  TCP 11196 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=62443558 Ack=1 Win=65536 Len=11136
+ 1309   1.668080  198.18.6.22 → 169.254.1.2  TCP 32316 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=69890086 Ack=1 Win=65536 Len=32256
+ 1439   1.876074  198.18.6.22 → 169.254.1.2  TCP 46908 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=77017126 Ack=1 Win=65536 Len=46848
+ 1561   2.084081  198.18.6.22 → 169.254.1.2  TCP 47548 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=83697702 Ack=1 Win=65536 Len=47488
+ 1697   2.292075  198.18.6.22 → 169.254.1.2  TCP 6588 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=91197478 Ack=1 Win=65536 Len=6528
+ 1821   2.500073  198.18.6.22 → 169.254.1.2  TCP 4028 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=98005030 Ack=1 Win=65536 Len=3968
+ 2026   2.708071  198.18.6.22 → 169.254.1.2  TCP 41916 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=109260838 Ack=1 Win=65536 Len=41856
+ 2188   2.916071  198.18.6.22 → 169.254.1.2  TCP 7868 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=118272038 Ack=1 Win=65536 Len=7808
+ 2391   3.124077  198.18.6.22 → 169.254.1.2  TCP 15676 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=129851430 Ack=1 Win=65536 Len=15616
+ 2537   3.332091  198.18.6.22 → 169.254.1.2  TCP 4412 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=138117158 Ack=1 Win=65536 Len=4352
+ 2675   3.540080  198.18.6.22 → 169.254.1.2  TCP 6076 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=145903654 Ack=1 Win=65536 Len=6016
+ 2854   3.748075  198.18.6.22 → 169.254.1.2  TCP 15164 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=155988006 Ack=1 Win=65536 Len=15104
+ 3000   3.956078  198.18.6.22 → 169.254.1.2  TCP 29500 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=164122662 Ack=1 Win=65536 Len=29440
+# 取第 3 次停頓，看前後各一個封包
+n=$(podman exec client tshark -r /tmp/a.pcap -Y 'frame.time_delta > 0.15' -T fields -e frame.number | sed -n 3p)
+podman exec client tshark -r /tmp/a.pcap -Y "frame.number >= $((n-1)) && frame.number <= $((n+1))"
+  619   0.424503  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 36968 [ACK] Seq=1 Ack=31731750 Win=31872 Len=0
+  620   0.628077  198.18.6.22 → 169.254.1.2  TCP 31932 [TCP Window Full] 36968 → 5201 [PSH, ACK] Seq=31731750 Ack=1 Win=65536 Len=31872
+  621   0.628209  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 36968 [ACK] Seq=1 Ack=31763622 Win=4423680 Len=0
+podman exec client nstat -az TcpExtTCPTimeouts
+#kernel
+TcpExtTCPTimeouts               0                  0.0
+podman rm -f -t 0 server client
+server
+client
+
+: __STEP_COMPLETE__
+exit=0

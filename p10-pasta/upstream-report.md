@@ -47,8 +47,42 @@ in the instance on the sending side:
    is then short, the rest is dropped, and the container waits for its
    retransmission timeout (200 ms, often followed by another 400 ms).
 
-Results, Gbit/s, 10 runs of 3 s each, a39d958 (measured with iperf3 3.16 from
-my own image, not the one above):
+How to check this without my scripts
+------------------------------------
+
+    IMAGE=docker.io/nicolaka/netshoot
+    podman run -d --name server --network pasta -p 5201:5201 $IMAGE iperf3 -s
+    podman run -d --name client --network pasta --cap-add NET_RAW $IMAGE sleep infinity
+    podman exec -d client tcpdump -i any -s 120 -w /tmp/a.pcap port 5201
+    podman exec client iperf3 -c host.containers.internal -t 5
+    podman exec client pkill tcpdump
+    podman exec client tshark -r /tmp/a.pcap -Y 'frame.time_delta > 0.15'
+    podman exec client nstat -az TcpExtTCPTimeouts
+
+This lists every packet sent after more than 150 ms of silence. For cause 1.,
+they are marked [TCP Window Full], one about every 200 ms, and there are no
+timeouts. One of them, with the packets before and after (addresses removed):
+
+    619  0.424503  5201 -> 36968 [ACK] Win=31872
+    620  0.628077  [TCP Window Full] 36968 -> 5201 Len=31872
+    621  0.628209  5201 -> 36968 [ACK] Win=4423680
+
+For cause 2., start both containers with "taskset -c 0 podman run ...": most
+are now marked [TCP Retransmission], and I see 16 timeouts in 5 s. The capture
+shows that data has to be sent again, not why pasta dropped it: that part
+comes from the code and from the comparison below.
+
+Cause 1. looks like the case described in cf1925fb7b77 ("tcp: Don't limit
+window to less-than-MSS values, use zero instead"), and cause 2. like the one
+in 920a479de40b ("tcp: Limit advertised window to available, not total sending
+buffer size"). As far as I can see, neither applies to LOCAL or low RTT
+connections, as those don't use tcp_wnd_from_sndbuf().
+
+Results
+-------
+
+Gbit/s, 10 runs of 3 s each, a39d958 (measured with iperf3 3.16 from
+my own image, not networkstatic/iperf3):
 
                               pasta not pinned    both pastas on one CPU
     unmodified                0.21 - 0.47         0.13 - 0.21
@@ -57,7 +91,7 @@ my own image, not the one above):
     both fixed                22.1 - 22.9         12.8 - 13.4
 
 On 4f22a85, not pinned: 0.29 - 0.58 unmodified (5 runs), 20.4 - 22.9 with both
-(10 runs). With the image above, 3 runs each: 0.18 - 0.45 unmodified,
+(10 runs). With networkstatic/iperf3, 3 runs each: 0.18 - 0.45 unmodified,
 22.3 - 22.9 with both.
 
 Neither is enough in every case. The table shows that 2. alone does not help

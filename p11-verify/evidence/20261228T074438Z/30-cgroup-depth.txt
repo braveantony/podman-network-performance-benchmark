@@ -1,0 +1,115 @@
+# evidence: p11-verify/30-cgroup-depth.sh host=local user=user run=20261228T074438Z attempt=1 converted=2026-12-28T07:45:47Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p11-verify/evidence/20261228T074438Z
+# cgroup 層數：只改層數，比較一問一答的速度
+sudo taskset -c 1 podman run -d --name demo --network none docker.io/nicolaka/netshoot fortio tcp-echo
+9ec672c8c3cdc85dce8c0fcd4c699048a00cd385ebbfb0889f76fba69c877a3e
+sudo podman inspect -f '{{.State.CgroupPath}}' demo
+/machine.slice/libpod-9ec672c8c3cdc85dce8c0fcd4c699048a00cd385ebbfb0889f76fba69c877a3e.scope
+sleep 1
+sudo taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 123986 calls (plus 1 warmup) 0.024 ms avg, 41328.1 qps
+sudo podman rm -f -t 0 demo
+demo
+sudo taskset -c 1 podman run -d --name demo --network none --cgroup-parent demo-a-b-c.slice docker.io/nicolaka/netshoot fortio tcp-echo
+990e8eb2bef5f62ac25eeb44711cc238238c14769fd9acaa7b8d207f3d19b5bb
+sudo podman inspect -f '{{.State.CgroupPath}}' demo
+/demo.slice/demo-a.slice/demo-a-b.slice/demo-a-b-c.slice/libpod-990e8eb2bef5f62ac25eeb44711cc238238c14769fd9acaa7b8d207f3d19b5bb.scope
+sleep 1
+sudo taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 118938 calls (plus 1 warmup) 0.025 ms avg, 39645.3 qps
+sudo podman rm -f -t 0 demo
+demo
+sudo taskset -c 1 podman run -d --name demo --network none --cgroup-parent demo-a-b-c-d-e-f-g.slice docker.io/nicolaka/netshoot fortio tcp-echo
+e4edddb3fe3d9e3c2e3484e24281047f95269f7a3995e975974eda21ed441da4
+sudo podman inspect -f '{{.State.CgroupPath}}' demo
+/demo.slice/demo-a.slice/demo-a-b.slice/demo-a-b-c.slice/demo-a-b-c-d.slice/demo-a-b-c-d-e.slice/demo-a-b-c-d-e-f.slice/demo-a-b-c-d-e-f-g.slice/libpod-e4edddb3fe3d9e3c2e3484e24281047f95269f7a3995e975974eda21ed441da4.scope
+sleep 1
+sudo taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 113930 calls (plus 1 warmup) 0.026 ms avg, 37975.9 qps
+sudo podman rm -f -t 0 demo
+demo
+taskset -c 1 podman run -d --name demo --network none docker.io/nicolaka/netshoot fortio tcp-echo
+3639f9f092fad84baac6fd0cea5c17f41c96fdf486e6206222643d1669513fc9
+podman inspect -f '{{.State.CgroupPath}}' demo
+/user.slice/user-1000.slice/user@1000.service/user.slice/libpod-3639f9f092fad84baac6fd0cea5c17f41c96fdf486e6206222643d1669513fc9.scope
+sleep 1
+taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 118692 calls (plus 1 warmup) 0.025 ms avg, 39563.1 qps
+podman rm -f -t 0 demo
+demo
+sudo taskset -c 1 podman run -d --name demo --network none docker.io/nicolaka/netshoot fortio tcp-echo
+1a2785a44f019dc88412c3cd60ab7b63bc28018750dcb7a0c36ad51d19c8c3a1
+sudo podman inspect -f '{{.State.CgroupPath}}' demo
+/machine.slice/libpod-1a2785a44f019dc88412c3cd60ab7b63bc28018750dcb7a0c36ad51d19c8c3a1.scope
+sleep 1
+sudo taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 123776 calls (plus 1 warmup) 0.024 ms avg, 41257.7 qps
+sudo podman rm -f -t 0 demo
+demo
+sudo taskset -c 1 podman run -d --name demo --network none --cgroup-parent demo-a-b-c.slice docker.io/nicolaka/netshoot fortio tcp-echo
+9b7d314ab31f48b301f68841f3d850a76e00dd6460180ab1b1b11927ac0acf4e
+sudo podman inspect -f '{{.State.CgroupPath}}' demo
+/demo.slice/demo-a.slice/demo-a-b.slice/demo-a-b-c.slice/libpod-9b7d314ab31f48b301f68841f3d850a76e00dd6460180ab1b1b11927ac0acf4e.scope
+sleep 1
+sudo taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 121458 calls (plus 1 warmup) 0.025 ms avg, 40485.2 qps
+sudo podman rm -f -t 0 demo
+demo
+sudo taskset -c 1 podman run -d --name demo --network none --cgroup-parent demo-a-b-c-d-e-f-g.slice docker.io/nicolaka/netshoot fortio tcp-echo
+59387cd4d33ffa03c4c7863bc7bccbaa68e913bb0a30e2675b8fc1314406a1b9
+sudo podman inspect -f '{{.State.CgroupPath}}' demo
+/demo.slice/demo-a.slice/demo-a-b.slice/demo-a-b-c.slice/demo-a-b-c-d.slice/demo-a-b-c-d-e.slice/demo-a-b-c-d-e-f.slice/demo-a-b-c-d-e-f-g.slice/libpod-59387cd4d33ffa03c4c7863bc7bccbaa68e913bb0a30e2675b8fc1314406a1b9.scope
+sleep 1
+sudo taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 114468 calls (plus 1 warmup) 0.026 ms avg, 38155.4 qps
+sudo podman rm -f -t 0 demo
+demo
+taskset -c 1 podman run -d --name demo --network none docker.io/nicolaka/netshoot fortio tcp-echo
+39ae0bf24a84e96a82d06b661ceb95683db6a2a3e314a6cc77e42cc0a8725a48
+podman inspect -f '{{.State.CgroupPath}}' demo
+/user.slice/user-1000.slice/user@1000.service/user.slice/libpod-39ae0bf24a84e96a82d06b661ceb95683db6a2a3e314a6cc77e42cc0a8725a48.scope
+sleep 1
+taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 118864 calls (plus 1 warmup) 0.025 ms avg, 39620.7 qps
+podman rm -f -t 0 demo
+demo
+sudo taskset -c 1 podman run -d --name demo --network none docker.io/nicolaka/netshoot fortio tcp-echo
+764a7416cced8ff870571d4413df9e263b68c0a4c60a2f700b2a396f551f47bc
+sudo podman inspect -f '{{.State.CgroupPath}}' demo
+/machine.slice/libpod-764a7416cced8ff870571d4413df9e263b68c0a4c60a2f700b2a396f551f47bc.scope
+sleep 1
+sudo taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 123624 calls (plus 1 warmup) 0.024 ms avg, 41206.8 qps
+sudo podman rm -f -t 0 demo
+demo
+sudo taskset -c 1 podman run -d --name demo --network none --cgroup-parent demo-a-b-c.slice docker.io/nicolaka/netshoot fortio tcp-echo
+620aa2f8ba831b21a334078622426d685c3e91a1d71f4dd956af567daac61140
+sudo podman inspect -f '{{.State.CgroupPath}}' demo
+/demo.slice/demo-a.slice/demo-a-b.slice/demo-a-b-c.slice/libpod-620aa2f8ba831b21a334078622426d685c3e91a1d71f4dd956af567daac61140.scope
+sleep 1
+sudo taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 118720 calls (plus 1 warmup) 0.025 ms avg, 39572.6 qps
+sudo podman rm -f -t 0 demo
+demo
+sudo taskset -c 1 podman run -d --name demo --network none --cgroup-parent demo-a-b-c-d-e-f-g.slice docker.io/nicolaka/netshoot fortio tcp-echo
+8301d1aff7d88043c7c281e57002112592c41f0995b42e005e04d4c5f4bd7b12
+sudo podman inspect -f '{{.State.CgroupPath}}' demo
+/demo.slice/demo-a.slice/demo-a-b.slice/demo-a-b-c.slice/demo-a-b-c-d.slice/demo-a-b-c-d-e.slice/demo-a-b-c-d-e-f.slice/demo-a-b-c-d-e-f-g.slice/libpod-8301d1aff7d88043c7c281e57002112592c41f0995b42e005e04d4c5f4bd7b12.scope
+sleep 1
+sudo taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 114665 calls (plus 1 warmup) 0.026 ms avg, 38221.0 qps
+sudo podman rm -f -t 0 demo
+demo
+taskset -c 1 podman run -d --name demo --network none docker.io/nicolaka/netshoot fortio tcp-echo
+faedf513857ff14e61c26f424846626422089d7ea7dc5596182a627166fd5d41
+podman inspect -f '{{.State.CgroupPath}}' demo
+/user.slice/user-1000.slice/user@1000.service/user.slice/libpod-faedf513857ff14e61c26f424846626422089d7ea7dc5596182a627166fd5d41.scope
+sleep 1
+taskset -c 1 podman exec demo fortio load -qps 0 -c 1 -t 3s tcp://127.0.0.1:8078 2>&1 | tail -1
+All done 120593 calls (plus 1 warmup) 0.025 ms avg, 40196.8 qps
+podman rm -f -t 0 demo
+demo
+sudo systemctl stop demo.slice
+
+: __STEP_COMPLETE__
+exit=0

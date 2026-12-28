@@ -1,0 +1,51 @@
+# evidence: p10-pasta/95-public-proof.sh host=local user=user run=20261228T073505Z attempt=1 converted=2026-12-28T07:35:33Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p10-pasta/evidence/20261228T073505Z
+# 只用公開工具（Wireshark、Linux 核心計數器）看停頓：未修改、固定 CPU、修正後
+echo "== 目前安裝的 pasta"; bench/pasta-proof.sh </dev/null
+== 目前安裝的 pasta
+f37c03786ae32f389519c8fc9a2a3e86f90cee1d07057c1237f5ab091873f762
+[  4]   0.00-5.00   sec   189 MBytes   317 Mbits/sec                  receiver
+--- Linux 核心計數器（client container）
+TcpRetransSegs                  0                  0.0
+TcpExtTCPTimeouts               0                  0.0
+--- Wireshark：超過 0.15 秒沒有任何封包的停頓
+停頓 19 次，共 3.91 秒；整段擷取 3.97 秒
+  A 逾時後才送新資料：19 次
+例子（A 逾時後才送新資料）：
+           0.0087 秒 container→pasta seq=9846822 len=61440 ack=1 對方可再收=65536 -
+           0.0087 秒 container→pasta seq=9908262 len=61440 ack=1 對方可再收=65536 -
+           0.0088 秒 pasta→container seq=1 len=0 ack=9969702 對方可再收=30976 -
+  停頓後→ 0.2176 秒 container→pasta seq=9969702 len=30976 ack=1 對方可再收=65536 [TCP Window Full]
+           0.2178 秒 pasta→container seq=1 len=0 ack=10000678 對方可再收=3730688 -
+           0.2178 秒 container→pasta seq=10000678 len=30464 ack=1 對方可再收=65536 -
+           0.2178 秒 container→pasta seq=10031142 len=61440 ack=1 對方可再收=65536 -
+echo "== 目前安裝的 pasta，兩個都固定在 CPU 0"; PIN=0 bench/pasta-proof.sh </dev/null
+== 目前安裝的 pasta，兩個都固定在 CPU 0
+f0c83e121bfdbd64ac6ef10c4f43581f7f54a19b50933b37137f0700d922849d
+[  4]   0.00-5.00   sec   103 MBytes   173 Mbits/sec                  receiver
+--- Linux 核心計數器（client container）
+TcpRetransSegs                  319                0.0
+TcpExtTCPTimeouts               16                 0.0
+--- Wireshark：超過 0.15 秒沒有任何封包的停頓
+停頓 13 次，共 3.87 秒；整段擷取 3.91 秒
+  B 逾時後重送：13 次
+例子（B 逾時後重送）：
+           0.0048 秒 container→pasta seq=7897126 len=61440 ack=1 對方可再收=65536 -
+           0.0048 秒 container→pasta seq=7958566 len=61440 ack=1 對方可再收=65536 -
+           0.0048 秒 container→pasta seq=8020006 len=61440 ack=1 對方可再收=65536 -
+  停頓後→ 0.2077 秒 container→pasta seq=5621726 len=22600 ack=1 對方可再收=65536 [TCP Retransmission]
+           0.2078 秒 pasta→container seq=1 len=0 ack=5644326 對方可再收=2593792 -
+           0.2078 秒 container→pasta seq=8081446 len=61440 ack=1 對方可再收=65536 -
+           0.2079 秒 container→pasta seq=8142886 len=61440 ack=1 對方可再收=65536 -
+echo "== 修正後的 pasta"; PASTA_DIR=~/.cache/pnb/passt-lab/upstream-clean bench/pasta-proof.sh </dev/null
+== 修正後的 pasta
+bba8454865aa470ed36b1f58d60b51acbe398c0b92c3db801fe4f7bdcb4a9637
+[  4]   0.00-5.00   sec  12.8 GBytes  22.0 Gbits/sec                  receiver
+--- Linux 核心計數器（client container）
+TcpRetransSegs                  0                  0.0
+TcpExtTCPTimeouts               0                  0.0
+--- Wireshark：超過 0.15 秒沒有任何封包的停頓
+停頓 0 次，共 0.00 秒；整段擷取 4.99 秒
+
+: __STEP_COMPLETE__
+exit=0

@@ -1,0 +1,74 @@
+# evidence: p11-verify/50-mtu.sh host=local user=user run=20261228T074438Z attempt=1 converted=2026-12-28T07:46:26Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p11-verify/evidence/20261228T074438Z
+# MTU：每次寫 1 KB，比較平均每個封包多大
+podman network create --opt mtu=1500 demo1500
+demo1500
+podman run -d --name server --network demo1500 docker.io/nicolaka/netshoot iperf3 -s
+49bb2a826da6dbc9097987b7d7b4db30cf303c259a7119913c3c2c70557c35c2
+podman run -d --name client --network demo1500 docker.io/nicolaka/netshoot sleep infinity
+9538492a679058661354fccf00851119c59a60972ae716ba2eafecc9f5293147
+sleep 1
+podman exec client iperf3 -c server -t 5 -l 1K
+Connecting to host server, port 5201
+[  5] local 10.89.0.3 port 54502 connected to 10.89.0.2 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec   225 MBytes  1.88 Gbits/sec    8   91.9 KBytes
+[  5]   1.00-2.00   sec   222 MBytes  1.86 Gbits/sec    4   91.9 KBytes
+[  5]   2.00-3.00   sec   226 MBytes  1.90 Gbits/sec    5   91.9 KBytes
+[  5]   3.00-4.00   sec   227 MBytes  1.90 Gbits/sec    5   91.9 KBytes
+[  5]   4.00-5.00   sec   227 MBytes  1.90 Gbits/sec    4   91.9 KBytes
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  1.10 GBytes  1.89 Gbits/sec   26            sender
+[  5]   0.00-5.00   sec  1.10 GBytes  1.89 Gbits/sec                  receiver
+
+iperf Done.
+podman exec client ip -s link show eth0
+2: eth0@if5: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether b6:40:ac:81:ae:34 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    RX:  bytes packets errors dropped  missed   mcast
+      45452697  688652      0       0       0       0
+    TX:  bytes packets errors dropped carrier collsns
+    1257825606 1152621      0       0       0       0
+podman rm -f -t 0 server client
+client
+server
+podman network rm demo1500
+demo1500
+podman network create --opt mtu=9000 demo9000
+demo9000
+podman run -d --name server --network demo9000 docker.io/nicolaka/netshoot iperf3 -s
+abbc445d763630a20125df8ea19820736d401aacd5adf9fdb4f9cc7c18617640
+podman run -d --name client --network demo9000 docker.io/nicolaka/netshoot sleep infinity
+d32cd426944b3d0acc51ae02ae71ec2028e6a5ae9a048b2addd071fcc8179e62
+sleep 1
+podman exec client iperf3 -c server -t 5 -l 1K
+Connecting to host server, port 5201
+[  5] local 10.89.0.3 port 54518 connected to 10.89.0.2 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec   545 MBytes  4.58 Gbits/sec    0    454 KBytes
+[  5]   1.00-2.00   sec   549 MBytes  4.60 Gbits/sec    0    454 KBytes
+[  5]   2.00-3.00   sec   545 MBytes  4.57 Gbits/sec    1    454 KBytes
+[  5]   3.00-4.00   sec   546 MBytes  4.57 Gbits/sec    0    454 KBytes
+[  5]   4.00-5.00   sec   546 MBytes  4.58 Gbits/sec    0    454 KBytes
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  2.67 GBytes  4.58 Gbits/sec    1            sender
+[  5]   0.00-5.00   sec  2.67 GBytes  4.58 Gbits/sec                  receiver
+
+iperf Done.
+podman exec client ip -s link show eth0
+2: eth0@if5: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9000 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether 9e:fd:4d:1f:a2:12 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    RX:  bytes packets errors dropped  missed   mcast
+      29785686  451286      0       0       0       0
+    TX:  bytes packets errors dropped carrier collsns
+    2906450933  638408      0       0       0       0
+podman rm -f -t 0 server client
+client
+server
+podman network rm demo9000
+demo9000
+
+: __STEP_COMPLETE__
+exit=0

@@ -6,6 +6,7 @@ module.exports = {
       {type: 'doc', id: 'results-local', label: '同一台主機'},
       {type: 'doc', id: 'results-cross', label: '兩台主機之間'},
       {type: 'doc', id: 'causes', label: '為什麼會有差距'},
+      {type: 'doc', id: 'verify', label: '自己動手確認原因'},
     ]},
     {type: 'category', label: '認識這個測試', collapsed: false, items: [
       {type: 'doc', id: 'networks', label: '比較哪些網路'},

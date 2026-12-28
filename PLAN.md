@@ -264,6 +264,7 @@
   - **預測成立**：只有 client 端的 `pasta`，在 server 的 CPU 上加一個空轉程式，原版 0.16–0.33，修正後 23.6–24.4，不經過 `pasta` 24.9–25.6。
   - **上游 `4f22a85`（2026-12-23）一樣**：0.12–0.19，加上修正後 12.9–13.1。
   - **避開的方法**：同一個 bridge；或 `pasta:-T,<port>` 走 splice，9.3–66 Gbit/s，每次高低交替，原因沒有查。`--mtu 1500` 沒有用。
+  - **公開工具驗證**（`p11-verify/evidence/20261228T074438Z/`）：網站列的每個原因都改成可以直接貼上的指令，只用公開 image `docker.io/nicolaka/netshoot`，步驟寫在 `website/docs/verify.md`。`p10-pasta/evidence/20261228T073505Z/` 用的腳本 `pasta-proof.sh` 會隱藏指令、整理輸出，不適合當證明，已刪除，存證保留。
   - **沒有查的**：`TCP_CRR` 的 `Connection reset by peer`；client 端用 `pasta` 連到別台主機時為什麼忽快忽慢。
 
 所有在 VM 上執行的步驟都寫成腳本並錄影，產出 `.cast` 和 `.txt`。P0、P1 用 `host-setup/record.sh`，P2 開始用 `tools/rec-publish.sh`。

@@ -1,0 +1,50 @@
+# evidence: p11-verify/60-rootlessport.sh host=local user=user run=20261228T074438Z attempt=1 converted=2026-12-28T07:46:39Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p11-verify/evidence/20261228T074438Z
+# rootless 對外服務：看誰在接連線，以及它用掉多少 CPU 時間
+podman run -d --name server --network podman -p 5201:5201 docker.io/nicolaka/netshoot iperf3 -s
+3fcc808b706495086cfe36e240348ba68ea768a8b8678631da208fa5a897147c
+sleep 1
+ss -tlnp 'sport = :5201'
+State                   Recv-Q                  Send-Q                                   Local Address:Port                                   Peer Address:Port                 Process
+LISTEN                  0                       4096                                                 *:5201                                              *:*                     users:(("rootlessport",pid=694205,fd=11))
+ps -C rootlessport -o pid,time,comm
+    PID     TIME COMMAND
+ 694205 00:00:00 rootlessport
+podman run --rm --network host docker.io/nicolaka/netshoot iperf3 -c 127.0.0.1 -t 10
+Connecting to host 127.0.0.1, port 5201
+[  5] local 127.0.0.1 port 54548 connected to 127.0.0.1 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  6.41 GBytes  55.0 Gbits/sec    0   2.50 MBytes
+[  5]   1.00-2.00   sec  6.03 GBytes  51.8 Gbits/sec    0   2.62 MBytes
+[  5]   2.00-3.00   sec  5.72 GBytes  49.1 Gbits/sec    0   2.62 MBytes
+[  5]   3.00-4.00   sec  6.02 GBytes  51.7 Gbits/sec    0   2.62 MBytes
+[  5]   4.00-5.00   sec  5.54 GBytes  47.6 Gbits/sec    0   3.93 MBytes
+[  5]   5.00-6.00   sec  5.91 GBytes  50.7 Gbits/sec    0   3.93 MBytes
+[  5]   6.00-7.00   sec  5.97 GBytes  51.3 Gbits/sec    0   3.93 MBytes
+[  5]   7.00-8.00   sec  5.99 GBytes  51.5 Gbits/sec    0   3.93 MBytes
+[  5]   8.00-9.00   sec  5.74 GBytes  49.3 Gbits/sec    0   3.93 MBytes
+[  5]   9.00-10.00  sec  6.02 GBytes  51.7 Gbits/sec    0   3.93 MBytes
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-10.00  sec  60.0 GBytes  51.5 Gbits/sec    0            sender
+[  5]   0.00-10.00  sec  60.0 GBytes  51.5 Gbits/sec                  receiver
+
+iperf Done.
+ps -C rootlessport -o pid,time,comm
+    PID     TIME COMMAND
+ 694205 00:00:09 rootlessport
+podman rm -f -t 0 server
+server
+sudo podman run -d --name server --network podman -p 5201:5201 docker.io/nicolaka/netshoot iperf3 -s
+62bfee4642d252b5e57bf484a6506fcf24dcb783a16b7a9665a42982f112a194
+sleep 1
+sudo ss -tlnp 'sport = :5201'
+State                  Recv-Q                  Send-Q                                   Local Address:Port                                   Peer Address:Port                 Process
+ps -C rootlessport -o pid,time,comm || echo "沒有 rootlessport"
+    PID     TIME COMMAND
+沒有 rootlessport
+sudo podman rm -f -t 0 server
+server
+
+: __STEP_COMPLETE__
+exit=0

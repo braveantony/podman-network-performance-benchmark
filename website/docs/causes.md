@@ -6,6 +6,8 @@ title: 為什麼會有差距
 
 主要的原因用對照實驗檢查：只改一個條件，看結果有沒有跟著變。只靠推測、或沒有查清楚的部分會註明。
 
+想自己檢查，可以照[自己動手確認原因](verify.md)一步一步做，只用公開的工具。
+
 ## pasta 在同一台主機會卡住
 
 資料的路線是 client → pasta → server。pasta 是中間負責轉送的程式。它會告訴 client「目前還可以送多少」，這個數字叫做**額度**。
@@ -96,7 +98,7 @@ host 網路的流量要經過主機的防火牆規則和連線追蹤，約占一
 
 rootless 對外開放連接埠時，由 `rootlessport` 這個程式接下連線，再把資料複製給 server。rootful 則由 kernel 直接轉送。多一個程式複製資料，就多花 CPU，建立連線時也要多建一條。
 
-封包路徑有[實際觀察](findings.md#rootless-對外開放連接埠時流量不經過-bridge)確認。成本來自複製資料這一點是依路徑推測，沒有另外做對照實驗。
+封包路徑有[實際觀察](findings.md#rootless-對外開放連接埠時流量不經過-bridge)確認。傳 10 秒資料時，`rootlessport` 用掉 9 秒的 CPU 時間（[執行紀錄](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/p11-verify/evidence/20261228T074438Z/60-rootlessport.txt)）。
 
 ## 還沒查出原因的事
 

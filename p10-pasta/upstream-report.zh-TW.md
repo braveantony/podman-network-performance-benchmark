@@ -57,9 +57,137 @@ podman run --rm --network pasta $IMAGE iperf3 -c host.containers.internal -t 10
 - 空間不夠時，`sendmsg()` 只能送出一部分，剩下的被丟掉。
 - container 要等重傳計時器到期才會重送：先等 200 毫秒，常常接著再等 400 毫秒。
 
+## 自己動手確認
+
+不用相信我們，也不用我們的腳本。下面每一行都是常見工具的指令，`docker.io/nicolaka/netshoot` 是別人做的公開網路工具包。
+
+其他網路的原因，見[自己動手確認原因](https://braveantony.github.io/podman-network-performance-benchmark/verify)。
+
+### pasta 有空位卻沒有通知
+
+**要確認的事**：傳輸時大部分時間都停著，因為 client 不知道已經可以繼續送。
+
+1. 開一個 server，等別人傳資料過來：
+
+   ```bash
+   podman run -d --name server --network pasta -p 5201:5201 \
+     docker.io/nicolaka/netshoot iperf3 -s
+   ```
+
+2. 開一個 client。`NET_RAW` 是抓封包需要的權限：
+
+   ```bash
+   podman run -d --name client --network pasta --cap-add NET_RAW \
+     docker.io/nicolaka/netshoot sleep infinity
+   ```
+
+3. 開始抓封包，像監視器一樣錄下進出的資料：
+
+   ```bash
+   podman exec -d client tcpdump -i any -s 120 -w /tmp/a.pcap port 5201
+   ```
+
+4. 傳 5 秒資料，看速度：
+
+   ```bash
+   podman exec client iperf3 -c host.containers.internal -t 5
+   ```
+
+5. 停止抓封包：
+
+   ```bash
+   podman exec client pkill tcpdump
+   ```
+
+6. 請 Wireshark 的指令版 `tshark`，列出「前面停了超過 0.15 秒」的封包：
+
+   ```bash
+   podman exec client tshark -r /tmp/a.pcap -Y 'frame.time_delta > 0.15'
+   ```
+
+**怎麼看**：每行第一欄是封包編號，第二欄是時間（秒）。我們看到的時間是 0.21、0.42、0.63，大約每 0.2 秒才動一次。`[TCP Window Full]` 是 Wireshark 標的，意思是額度用完了。
+
+7. 挑一行，看它前後各一個封包。我們挑的是第 620 個，請換成你看到的編號：
+
+   ```bash
+   podman exec client tshark -r /tmp/a.pcap \
+     -Y 'frame.number >= 619 && frame.number <= 621'
+   ```
+
+我們的輸出，省略了 IP 和部分欄位：
+
+```text
+619  0.424503  5201 → 36968 [ACK] Win=31872
+620  0.628077  [TCP Window Full] 36968 → 5201 Len=31872
+621  0.628209  5201 → 36968 [ACK] Win=4423680
+```
+
+- **第 619 個**：pasta 說只能再收 31,872 bytes，不到一個完整封包的 61,440。
+- **停了 0.2 秒**，沒有任何封包。
+- **第 620 個**：client 等不下去，把這 31,872 bytes 送出去。
+- **第 621 個**：pasta 馬上說可以再收 4,423,680 bytes。client 主動送了，才知道有這麼多空位。
+
+想用圖形介面看，可以把封包檔複製出來，用 [Wireshark](https://www.wireshark.org) 打開，在上方輸入 `frame.time_delta > 0.15`。檔案裡有你的主機 IP，不要公開。
+
+```bash
+podman cp client:/tmp/a.pcap .
+```
+
+做完後刪除：
+
+```bash
+podman rm -f -t 0 server client
+```
+
+[我們的完整紀錄](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/p11-verify/evidence/20261228T074438Z/10-pasta-window.txt)
+
+### pasta 丟掉資料
+
+**要確認的事**：全部程式擠在同一顆 CPU 時，停頓的原因變成資料沒送到，要重送。
+
+1. 用同一顆 CPU 開 server 和 client。`taskset -c 0` 的意思是只用第 0 顆 CPU：
+
+   ```bash
+   taskset -c 0 podman run -d --name server \
+     --network pasta -p 5201:5201 \
+     docker.io/nicolaka/netshoot iperf3 -s
+   taskset -c 0 podman run -d --name client \
+     --network pasta --cap-add NET_RAW \
+     docker.io/nicolaka/netshoot sleep infinity
+   ```
+
+2. 重做上一節的第 3 到第 6 步。
+3. 看 Linux 核心記錄了幾次「等太久，重送」：
+
+   ```bash
+   podman exec client nstat -az TcpExtTCPTimeouts
+   ```
+
+**怎麼看**：第 6 步大多變成 `[TCP Retransmission]`，意思是重送。我們的核心計數是 16 次，上一節是 0 次。
+
+做完後刪除：
+
+```bash
+podman rm -f -t 0 server client
+```
+
+**看不到的部分**：封包只能證明資料沒送到、要重送，看不到 pasta 內部為什麼丟掉。「緩衝區放不下」是看程式碼，加上只改那個地方就改善，才確認的。
+
+[我們的完整紀錄](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/p11-verify/evidence/20261228T074438Z/20-pasta-drop.txt)
+
+#### pasta 開發者自己的說明
+
+pasta 的開發者在 2025 年 12 月處理過同類的問題，寫在修改紀錄裡：
+
+- [額度小於一個封包時，通知和額度為 0 時一樣重要](https://passt.top/passt/commit/?id=cf1925fb7b777d1b4dae4816f30af1fa5c6ebfa5)：否則傳送方可能完全停止傳送。
+- [太晚通知會明顯影響速度](https://passt.top/passt/commit/?id=28f413d0332c923f1a4a7a05359d90116cbcb4a3)。
+- [額度要限制在緩衝區剩下的空間](https://passt.top/passt/commit/?id=920a479de40b58a81178e5d6e96c0eed30b992d5)：說明裡寫的是非本機的連線。
+
+從目前的程式碼看，同一台主機的連線走另一條路，沒有套用這些處理。
+
 ## 測試結果
 
-單位是 Gbit/s。a39d958 版，每種情況測 10 次，每次 3 秒，用的是這個專案自己建的 image（iperf3 3.16），不是上面的公開 image。
+單位是 Gbit/s。a39d958 版，每種情況測 10 次，每次 3 秒，用的是這個專案自己建的 image（iperf3 3.16），不是 `networkstatic/iperf3`。
 
 `pasta` 不固定 CPU：
 
@@ -80,7 +208,7 @@ podman run --rm --network pasta $IMAGE iperf3 -c host.containers.internal -t 10
 - 沒有修改：0.29–0.58（5 次）
 - 兩個都修正：20.4–22.9（10 次）
 
-4f22a85 版，改用上面的公開 image，不固定 CPU，各 3 次：
+4f22a85 版，改用 `networkstatic/iperf3`，不固定 CPU，各 3 次：
 
 - 沒有修改：0.18–0.45
 - 兩個都修正：22.3–22.9

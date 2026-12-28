@@ -1,0 +1,59 @@
+# evidence: p11-verify/20-pasta-drop.sh host=local user=user run=20261228T074438Z attempt=1 converted=2026-12-28T07:44:55Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p11-verify/evidence/20261228T074438Z
+# pasta 原因二：資料被丟掉，全部程式擠在同一顆 CPU
+taskset -c 0 podman run -d --name server --network pasta -p 5201:5201 docker.io/nicolaka/netshoot iperf3 -s
+e6bf883752fd2d47eb5bd844f0dedfa782650f128a7d98c12c39356c99e0b562
+taskset -c 0 podman run -d --name client --network pasta --cap-add NET_RAW docker.io/nicolaka/netshoot sleep infinity
+e2d5dd5b29b4c0b03baaacef028f81e23ebcebad796807b9153bece540a7bda0
+podman exec -d client tcpdump -i any -s 120 -w /tmp/a.pcap port 5201
+5bf76e007a7142da18d4d9f88913d7ef0d5e969cabced3bea5d96207a786c423
+sleep 1
+podman exec client iperf3 -c host.containers.internal -t 5
+Connecting to host host.containers.internal, port 5201
+[  5] local 198.18.6.22 port 36064 connected to 169.254.1.2 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  14.4 MBytes   121 Mbits/sec   90   1.05 MBytes
+[  5]   1.00-2.00   sec  27.1 MBytes   227 Mbits/sec   49   1.17 MBytes
+[  5]   2.00-3.00   sec  9.50 MBytes  79.7 Mbits/sec   46    600 KBytes
+[  5]   3.00-4.00   sec  19.8 MBytes   166 Mbits/sec   46    660 KBytes
+[  5]   4.00-5.00   sec  25.1 MBytes   211 Mbits/sec   39   1.05 MBytes
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  95.9 MBytes   161 Mbits/sec  270            sender
+[  5]   0.00-5.00   sec  91.9 MBytes   154 Mbits/sec                  receiver
+
+iperf Done.
+podman exec client pkill tcpdump
+sleep 1
+podman exec client tshark -r /tmp/a.pcap -Y 'frame.time_delta > 0.15'
+  159   0.210824  198.18.6.22 → 169.254.1.2  TCP 18034 [TCP Retransmission] 36064 → 5201 [PSH, ACK] Seq=3537392 Ack=1 Win=65536 Len=17974
+  231   0.618826  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 36064 → 5201 [PSH, ACK] Seq=5705766 Ack=1 Win=65536 Len=61440
+  343   0.826827  198.18.6.22 → 169.254.1.2  TCP 11326 [TCP Retransmission] 36064 → 5201 [ACK] Seq=10425380 Ack=1 Win=65536 Len=11266
+  398   1.234813  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 36064 → 5201 [ACK] Seq=12095526 Ack=1 Win=65536 Len=61440
+  580   1.442812  198.18.6.22 → 169.254.1.2  TCP 43670 [TCP Retransmission] 36064 → 5201 [ACK] Seq=21206476 Ack=1 Win=65536 Len=43610
+  620   1.850809  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 36064 → 5201 [ACK] Seq=22356006 Ack=1 Win=65536 Len=61440
+  939   2.066817  198.18.6.22 → 169.254.1.2  TCP 16164 [TCP Retransmission] 36064 → 5201 [ACK] Seq=39481662 Ack=1 Win=65536 Len=16104
+  977   2.474816  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 36064 → 5201 [ACK] Seq=40419366 Ack=1 Win=65536 Len=61440
+ 1142   2.682825  198.18.6.22 → 169.254.1.2  TCP 6488 [TCP Retransmission] 36064 → 5201 [ACK] Seq=48645898 Ack=1 Win=65536 Len=6428
+ 1177   3.090812  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 36064 → 5201 [ACK] Seq=49573926 Ack=1 Win=65536 Len=61440
+ 1311   3.298831  198.18.6.22 → 169.254.1.2  TCP 14574 [TCP Retransmission] 36064 → 5201 [ACK] Seq=56072052 Ack=1 Win=65536 Len=14514
+ 1342   3.706806  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 36064 → 5201 [ACK] Seq=56885286 Ack=1 Win=65536 Len=61440
+ 1593   3.914827  198.18.6.22 → 169.254.1.2  TCP 57389 [TCP Retransmission] 36064 → 5201 [ACK] Seq=70098997 Ack=1 Win=65536 Len=57329
+ 1625   4.322811  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 36064 → 5201 [ACK] Seq=70893606 Ack=1 Win=65536 Len=61440
+ 1834   4.530810  198.18.6.22 → 169.254.1.2  TCP 18617 [TCP Retransmission] 36064 → 5201 [ACK] Seq=81504169 Ack=1 Win=65536 Len=18557
+ 1870   4.938805  198.18.6.22 → 169.254.1.2  TCP 61500 [TCP Retransmission] 36064 → 5201 [ACK] Seq=82505766 Ack=1 Win=65536 Len=61440
+# 取第 3 次停頓，看前後各一個封包
+n=$(podman exec client tshark -r /tmp/a.pcap -Y 'frame.time_delta > 0.15' -T fields -e frame.number | sed -n 3p)
+podman exec client tshark -r /tmp/a.pcap -Y "frame.number >= $((n-1)) && frame.number <= $((n+1))"
+  342   0.620262  198.18.6.22 → 169.254.1.2  TCP 61500 36064 → 5201 [ACK] Seq=12034086 Ack=1 Win=65536 Len=61440
+  343   0.826827  198.18.6.22 → 169.254.1.2  TCP 11326 [TCP Retransmission] 36064 → 5201 [ACK] Seq=10425380 Ack=1 Win=65536 Len=11266
+  344   0.826934  169.254.1.2 → 198.18.6.22  TCP 66 5201 → 36064 [ACK] Seq=1 Ack=10436646 Win=2519936 Len=0
+podman exec client nstat -az TcpExtTCPTimeouts
+#kernel
+TcpExtTCPTimeouts               16                 0.0
+podman rm -f -t 0 server client
+client
+server
+
+: __STEP_COMPLETE__
+exit=0
