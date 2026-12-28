@@ -10,6 +10,7 @@ module.exports = {
     ]},
     {type: 'category', label: '認識這個測試', collapsed: false, items: [
       {type: 'doc', id: 'networks', label: '比較哪些網路'},
+      {type: 'doc', id: 'tcp', label: 'TCP 怎麼控制速度'},
       {type: 'doc', id: 'method', label: '怎麼確保數字可信'},
     ]},
     {type: 'category', label: '測試規格', collapsed: false, items: [

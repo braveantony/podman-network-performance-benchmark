@@ -75,6 +75,25 @@
 .sf-ok { --tone: var(--proc); }
 .sf-no { --tone: var(--b); }
 
+/* TCP 傳輸圖 */
+.tf { padding: 1em 1.4em 1.4em; border-radius: 1.1em; background: var(--a-bg); }
+.tf-row { display: grid; grid-template-columns: 2.4em 1fr 9em 1fr; gap: 0 .9em; align-items: center; }
+.tf-peer { display: flex; align-items: center; justify-content: center; gap: .6em; font-size: 1.1em; }
+.np-figure .tf li { padding: .9em 0; border-top: 1px solid var(--edge); }
+.tf-title { display: flex; align-items: center; gap: .9em; margin-bottom: .5em; font-size: 1.08em; }
+.tf-card { padding: .7em .9em; border-radius: .6em; background: var(--zone); box-shadow: inset 0 0 0 1px var(--edge); text-wrap: pretty; }
+.tf-arrows { display: grid; gap: .5em; }
+.np-figure .tf-arrow { display: block; width: 100%; height: auto; }
+.tf-line, .tf-cross { fill: none; stroke: var(--tone); stroke-width: 4; stroke-linecap: round; }
+.tf-head { fill: var(--tone); }
+.tf-data { --tone: var(--a); }
+.tf-reply { --tone: var(--proc); }
+.tf-lost { --tone: var(--b); }
+.tf-buffer { display: block; margin-top: .6em; }
+.tf-gauge { display: block; height: 1.1em; border-radius: .3em; overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--line); }
+.tf-gauge > span { display: block; height: 100%; background: var(--a); }
+.tf-gauge-text { display: flex; justify-content: space-between; margin-top: .25em; color: var(--muted); }
+
 /* 窄畫面：改成由上往下 */
 @container (max-width: 600px) {
   .np-row, .np-spaces, .np-stations { flex-direction: column; }
@@ -101,6 +120,13 @@
   .sf-outcomes { flex: none; }
   .np-figure .sf-outcomes { padding-left: 0; }
   .sf-outcomes::before, .sf-outcomes li::before { display: none; }
+  .tf { padding: .8em; }
+  .tf-row { grid-template-columns: 1fr 3.6em 1fr; gap: 0 .5em; }
+  .tf-row > span:first-child { display: none; }
+  .tf-peers { grid-template-columns: 1fr 3.6em 1fr; }
+  .tf-peer { flex-direction: column; gap: 0; }
+  .tf-card { padding: .6em; }
+  .tf-gauge-text { flex-direction: column; }
 }
 
 /* 放大檢視 */

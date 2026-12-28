@@ -27,7 +27,7 @@ title: 自己動手確認原因
 
 **要確認的事**：傳輸時大部分時間都停著，因為 client 不知道已經可以繼續送。
 
-會用到的 TCP 正式名詞：
+會用到的 TCP 正式名詞，運作方式見[TCP 怎麼控制速度](tcp.mdx)：
 
 - **window**：接收的一方告訴對方「我現在還願意收多少 bytes」。這裡是 pasta 告訴 client。
 - **window update**：window 變大後，通知對方新的數字。

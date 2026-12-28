@@ -1,0 +1,95 @@
+---
+title: TCP 怎麼控制速度
+---
+
+import TcpFlow from '@site/src/components/TcpFlow';
+
+# TCP 怎麼控制速度
+
+看懂 [pasta 為什麼會卡住](causes.md)，要先知道 TCP 的五件事。順序很重要，後一件建立在前一件上。
+
+下圖假設 server 的 receive buffer 是 100 KB。時間由上往下，左邊是送資料的 client，右邊是收資料的 server：
+
+<TcpFlow
+  label="TCP 用 ACK、window 和重送控制傳輸的過程"
+  steps={[
+    {name: 'ACK', client: '送出 90 KB 資料', arrows: ['data', 'reply'], server: '收到了，回覆 ACK'},
+    {name: 'receive buffer', server: '程式還沒讀，資料先放在 receive buffer', buffer: 90},
+    {name: 'window', client: '最多再送 10 KB，用完就要停下來等', arrows: ['reply'], server: 'ACK 裡附上 window：10 KB'},
+    {name: 'window update', client: '知道 window 變大，繼續送', arrows: ['reply'], server: '程式把資料讀走了，送出 window update：100 KB', buffer: 0},
+    {name: 'RTO', client: '沒有等到 ACK，RTO 到期後重送', arrows: ['lost', 'data'], server: '第一次沒收到，重送後才收到'},
+  ]}
+/>
+
+**名詞**
+
+- **ACK**：回覆對方「到第幾號為止的資料，我都收到了」。
+- **receive buffer**（接收緩衝區）：資料收到後、程式讀走前，暫放的地方。
+- **window**（接收視窗）：告訴對方「我現在還願意收多少 bytes」。
+- **window update**：window 變大後，通知對方新的數字。
+- **RTO**（retransmission timeout）：等 ACK 的時間上限，超過就重送。
+
+**流程**
+
+- 藍色箭頭是資料，綠色箭頭是 server 的回覆，橘色的叉是資料沒有送到。
+- 第 1 步和第 3 步是同一個回覆：ACK 和 window 放在同一個封包裡。圖上分開畫，方便說明。
+- 長條是 receive buffer，有顏色的部分是已經用掉的空間。
+
+## 每份資料都要回報收到
+
+client 把資料切成一個個封包送出，每個 byte 都有編號。server 收到後回一個 **ACK**：「到第 1000 號為止我都收到了。」
+
+還沒收到 ACK 的資料，client 要留著，因為可能得重送。
+
+## 收到的資料先放在 buffer
+
+資料到了 server，先放進系統的 **receive buffer**，程式再慢慢讀走。程式讀得慢，buffer 就會越來越滿。
+
+## window 決定還能送多少
+
+為了不讓 buffer 塞爆，server 每次回 ACK 都附上 **window**。client 送出去、還沒收到 ACK 的資料，不能超過這個數字。
+
+以圖中的 100 KB buffer 為例：
+
+- 全空時：window 是 100 KB
+- 用了 90 KB：window 是 10 KB
+- 全滿時：window 是 0，client 必須停下來
+
+這叫做 **flow control**（流量控制）。
+
+window 很小時，client 通常也會先等，因為一直送很小的封包很沒有效率。
+
+## window 變大要通知
+
+程式讀走資料後，buffer 又有空間了。這時 client 正停著等，所以 server 要主動送 **window update**。
+
+萬一這個通知不見了，兩邊會一直互等。所以 client 有一個備用的計時器，叫做 **persist timer**：等一段時間後，主動送一點資料去問。在我們的測試裡，大約是 0.2 秒。
+
+它是保險，正常傳輸不應該一直靠它。
+
+## 沒收到 ACK 就重送
+
+資料送出後一直沒有 ACK，client 等到 **RTO** 到期就會重送。Linux 的 RTO 最少約 0.2 秒。重送後還是沒有 ACK，下一次等待的時間會加倍。
+
+## 和 pasta 的關係
+
+不用 pasta 時，client 直接和 server 講 TCP。用了 pasta，中間會變成兩段連線：
+
+1. client 到 pasta
+2. pasta 到 server
+
+在第一段，pasta 扮演接收的一方，所以 window 和 window update 都要由它處理好。它在兩個地方沒做好：
+
+- **沒有送 window update**：window 變大了，pasta 沒有通知，client 只能等 persist timer。pasta 在 window 剛好是 0 時會繼續檢查並通知，漏掉的是「很小，但不是 0」的情況。
+- **window 超過 send buffer**：window 應該反映自己放得下多少，pasta 卻直接轉告 server 的 window。它自己的 send buffer（送出前暫放資料的地方）放不下，資料就被丟掉，client 要等 RTO 到期才重送。
+
+每次等 0.2 秒，平常感覺不到。但大量傳輸時一直重複，速度就掉到約百分之一。
+
+想自己看到這些停頓，可以照[自己動手確認原因](verify.md)做。
+
+## 標準文件
+
+- window、window update 和 persist timer：[RFC 9293](https://www.rfc-editor.org/rfc/rfc9293) 的 `Managing the Window` 一節
+- RTO：[RFC 6298](https://www.rfc-editor.org/rfc/rfc6298)
+
+這一頁省略了 congestion window，它是避免塞爆網路的另一個限制，理解這裡的問題用不到。
