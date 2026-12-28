@@ -1,0 +1,4 @@
+{"version":3,"term":{"cols":200,"rows":50},"timestamp":1798427282,"command":"bash -v -e -u -o pipefail -s < '/tmp/tmp.nH0HxXHJuT'","title":"p10-pasta/10-build.sh @ local as user (20261228T030802Z #1)","env":{"SHELL":"/bin/bash"}}
+[0.001, "o", "EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p10-pasta/evidence/20261228T030802Z\r\nbench/pasta-build.sh\r\n"]
+[0.001, "o", "bash: line 2: bench/pasta-build.sh: Permission denied\r\n"]
+[0.000, "x", "126"]

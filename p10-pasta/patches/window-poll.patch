@@ -1,0 +1,49 @@
+diff --git a/tcp.c b/tcp.c
+index 5dca2b1..bdc2461 100644
+--- a/tcp.c
++++ b/tcp.c
+@@ -343,6 +343,8 @@ enum {
+ #endif
+ 
+ /* MSS rounding: see SET_MSS() */
++#define WND_SMALL(conn)							\
++	(((uint32_t)(conn)->wnd_to_tap << (conn)->ws_to_tap) < (uint32_t)MSS_GET(conn))
+ #define MSS_DEFAULT			536
+ #define WINDOW_DEFAULT			14600		/* RFC 6928 */
+ 
+@@ -1220,7 +1222,7 @@ int tcp_update_seqack_wnd(const struct ctx *c, struct tcp_tap_conn *conn,
+ 		}
+ 	}
+ 
+-	if ((conn->flags & LOCAL) || tcp_rtt_dst_low(conn))
++	if (0)
+ 		new_wnd_to_tap = tinfo->tcpi_snd_wnd;
+ 	else
+ 		new_wnd_to_tap = tcp_wnd_from_sndbuf(s, conn, tinfo);
+@@ -1238,7 +1240,7 @@ int tcp_update_seqack_wnd(const struct ctx *c, struct tcp_tap_conn *conn,
+ 	 *   https://sourceforge.net/p/cppcheck/discussion/general/thread/f5b1a00646/
+ 	 */
+ 	/* cppcheck-suppress [knownConditionTrueFalse, unmatchedSuppression] */
+-	if (!conn->wnd_to_tap)
++	if (WND_SMALL(conn))
+ 		conn_flag(c, conn, ACK_TO_TAP_DUE, now);
+ 
+ out:
+@@ -1319,7 +1321,7 @@ int tcp_prepare_flags(const struct ctx *c, struct tcp_tap_conn *conn,
+ 	int s = conn->sock;
+ 
+ 	if (SEQ_GE(conn->seq_ack_to_tap, conn->seq_from_tap) &&
+-	    !flags && conn->wnd_to_tap) {
++	    !flags && !WND_SMALL(conn)) {
+ 		conn_flag(c, conn, ~ACK_TO_TAP_DUE, now);
+ 		return 0;
+ 	}
+@@ -1373,7 +1375,7 @@ int tcp_prepare_flags(const struct ctx *c, struct tcp_tap_conn *conn,
+ 
+ 	if (th->ack) {
+ 		if (SEQ_GE(conn->seq_ack_to_tap, conn->seq_from_tap) &&
+-		    conn->wnd_to_tap)
++		    !WND_SMALL(conn))
+ 			conn_flag(c, conn, ~ACK_TO_TAP_DUE, now);
+ 		else
+ 			conn_flag(c, conn, ACK_TO_TAP_DUE, now);

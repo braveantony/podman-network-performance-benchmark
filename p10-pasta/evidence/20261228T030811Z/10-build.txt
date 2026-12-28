@@ -1,0 +1,4 @@
+# evidence: p10-pasta/10-build.sh host=local user=me run=20261228T030811Z attempt=1 converted=2026-12-28T03:08:11Z
+sudo: unknown user me
+sudo: error initializing audit plugin sudoers_audit
+exit=1

@@ -1,0 +1,13 @@
+diff --git a/tcp.c b/tcp.c
+index 5dca2b1..7a43994 100644
+--- a/tcp.c
++++ b/tcp.c
+@@ -1220,7 +1220,7 @@ int tcp_update_seqack_wnd(const struct ctx *c, struct tcp_tap_conn *conn,
+ 		}
+ 	}
+ 
+-	if ((conn->flags & LOCAL) || tcp_rtt_dst_low(conn))
++	if (0)
+ 		new_wnd_to_tap = tinfo->tcpi_snd_wnd;
+ 	else
+ 		new_wnd_to_tap = tcp_wnd_from_sndbuf(s, conn, tinfo);

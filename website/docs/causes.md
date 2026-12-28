@@ -8,22 +8,59 @@ title: 為什麼會有差距
 
 ## pasta 在同一台主機會卡住
 
-資料的路線是 client → pasta → server。pasta 是中間負責轉送的程式。
+資料的路線是 client → pasta → server。pasta 是中間負責轉送的程式。它會告訴 client「目前還可以送多少」，這個數字叫做**額度**。
 
-1. pasta 會告訴 client 還可以送多少。它只看 server 還收得下多少，沒有算自己送往 server 的緩衝區。
-2. client 照著送，pasta 的緩衝區先滿了，放不進去的資料被丟掉。
-3. client 沒收到回應，要等一段時間才會重傳。10 秒內量到 16 次送不完，client 重傳了 502 次。
+**瓶頸不是 CPU，是 pasta 沒有把額度講清楚。** 傳輸時 pasta 的 CPU 只用了 1% 到 5%，超過九成的時間沒有資料在傳。
 
-**怎麼檢查的**：只加大 pasta 送往 server 的緩衝區，資料送不完的次數從 16 降到 1，速度從 0.16 升到 1.30 Gbit/s。
+### 什麼時候會發生
 
-**還不確定的**：
+server 收資料的速度比 client 送的慢，就可能發生。資料會開始堆積，接著出現兩個問題：
 
-- 加大之後仍然不快，剩下的原因沒有查。緩衝區是重要原因之一，不是全部。
-- 第 1 步和第 2 步的「丟掉」是看 pasta 的原始碼判斷的，沒有直接觀察到。
-- 縮小 client 的緩衝區，速度也升到 0.76 Gbit/s，但送不完的次數反而變多。可見送不完的次數不能單獨解釋速度。
-- 每種設定只追蹤了一次，也沒有修改 pasta 的程式重測。
+1. **忘了通知**：額度縮到不足一個封包，之後又變大，pasta 卻沒有再告訴 client。client 等約 200 毫秒，計時器到了才自己去問。平常使用時，這是主要原因。
+2. **資料被丟掉**：pasta 給的額度只看 server 還收得下多少，沒有算自己的緩衝區放不放得下。放不下的資料被丟掉，client 要等 200 到 400 毫秒才會重傳。把 pasta 固定在一顆 CPU 時，這個問題特別嚴重。
 
-[執行紀錄](https://github.com/braveantony/podman-network-performance-benchmark/blob/main/p6-rootcause/evidence/20261223T175227Z/10-pasta-stall.txt)
+停頓一直重複，每次至少約 0.2 秒，所以速度掉到原本的百分之一左右。
+
+### 怎麼確認的
+
+**直接量等待的時間**：超過 20 毫秒沒有送出資料，就算一次停頓。不論 pasta 有沒有固定 CPU，98% 以上的時間都在停頓。
+
+- 不固定 CPU：兩次測試共停頓 45 次，其中 38 次是忘了通知。
+- 固定在一顆 CPU：兩次測試共停頓 36 次，其中 32 次是資料被丟掉，或丟掉之後再次逾時。
+
+**看停頓當下的額度**：例如有一次，client 以為只能再送 1,408 bytes，不到一個封包的 61,440 bytes。同一時刻，實際上還可以送約 5,370,000 bytes，而且沒有任何資料在路上。
+
+**一次只改一個地方**：修改 pasta 的程式，再比較速度。每種跑 10 次。
+
+不固定 CPU，和平常使用相同：
+
+- 不修改：0.21 到 0.47 Gbit/s
+- 只修正資料被丟掉：0.19 到 0.63 Gbit/s
+- 只修正忘了通知：17 到 23 Gbit/s，偶爾還有重傳
+- 兩個都修正：22 到 23 Gbit/s
+
+固定在一顆 CPU：
+
+- 不修改：0.13 到 0.21 Gbit/s
+- 只修正資料被丟掉：0.44 到 1.05 Gbit/s
+- 只修正忘了通知：0.06 到 0.15 Gbit/s
+- 兩個都修正：12.8 到 13.4 Gbit/s
+
+兩個都修正後，pasta 的 CPU 才真正用滿，這時才是 CPU 在限制速度。
+
+**把路徑拆開來測**：只經過 client 端的 pasta 有 35 到 45 Gbit/s，只經過 server 端的 pasta 約 22。兩段接起來只剩不到 0.6。
+
+**先預測再驗證**：如果原因是「收得比送得慢」，那麼只用一個 pasta，讓 server 變慢，也應該會卡住。結果速度從 33 到 45 掉到 0.16 到 0.33 Gbit/s。同樣是變慢的 server，不經過 pasta 有 25，用修正後的 pasta 有 24。
+
+### 怎麼避開
+
+- **把 container 放在同一個 bridge**：這是最簡單的方法，資料不會經過 pasta。
+- **一定要用 pasta 時，讓它走捷徑**：client 啟動時加上 `--network pasta:-T,<連接埠>`，程式改連 `127.0.0.1`。測到的速度是 9 到 66 Gbit/s，每次高低交替，原因沒有查。加上這個選項後，container 也能連到主機在 `127.0.0.1` 上的那個連接埠。
+- **沒有用的方法**：把 pasta 的 MTU 改成 1500，速度沒有變快。
+
+這個問題在 pasta 2026_12_04 版和上游 2026-12-23 的程式碼都測得到。上面的修正只用來找原因，沒有經過完整測試，不要直接拿來用。
+
+[執行紀錄一](https://github.com/braveantony/podman-network-performance-benchmark/tree/main/p10-pasta/evidence/20261228T030811Z)、[執行紀錄二](https://github.com/braveantony/podman-network-performance-benchmark/tree/main/p10-pasta/evidence/20261228T032011Z)、[修改的內容](https://github.com/braveantony/podman-network-performance-benchmark/tree/main/p10-pasta/patches)
 
 ## rootless 一問一答慢 5%
 

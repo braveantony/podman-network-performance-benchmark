@@ -1,0 +1,16 @@
+diff --git a/tcp.c b/tcp.c
+index 5dca2b1..8a567e1 100644
+--- a/tcp.c
++++ b/tcp.c
+@@ -2162,8 +2162,9 @@ out:
+ 		 */
+ 		if (conn->seq_dup_ack_approx != (conn->seq_from_tap & 0xff)) {
+ 			conn->seq_dup_ack_approx = conn->seq_from_tap & 0xff;
+-			if (tcp_send_flag(c, conn, ACK | DUP_ACK, now))
+-				return -1;
++			for (int k = 0; k < 3; k++)
++				if (tcp_send_flag(c, conn, ACK | DUP_ACK, now))
++					return -1;
+ 		}
+ 		return p->count - idx;
+ 	}

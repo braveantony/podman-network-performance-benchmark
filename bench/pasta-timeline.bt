@@ -1,0 +1,17 @@
+// P10：client 端 pasta 送資料，和 client 的 TCP 計時器。時間單位 us。
+// 只看 iperf3 這條連線：client 連的是 169.254.1.2:5201，pasta 再連到主機的 5201。
+// 觸發計時器時，同時記下「client 以為的額度」和「pasta 那端實際的額度與緩衝區」。
+BEGIN { @t0 = nsecs; }
+kprobe:tcp_sendmsg /comm == "passt.avx2" && ((struct sock *)arg0)->__sk_common.skc_dport == 0x5114/ {
+  @want[tid] = arg2; if (arg2 > 1000) { @psk = arg0; }
+}
+kretprobe:tcp_sendmsg /@want[tid]/ {
+  printf("%d SEND want=%d ret=%d\n", (nsecs - @t0) / 1000, @want[tid], (int32)retval); delete(@want[tid]);
+}
+kprobe:tcp_send_probe0, kprobe:tcp_retransmit_timer
+/((struct sock *)arg0)->__sk_common.skc_dport == 0x5114 && ((struct sock *)arg0)->__sk_common.skc_daddr == 0x0201fea9 && @psk/ {
+  $c = (struct tcp_sock *)arg0; $p = (struct tcp_sock *)@psk; $ps = (struct sock *)@psk;
+  printf("%d TIMER %s client_wnd=%u client_out=%u mss=%u real_wnd=%u real_unacked=%u queued=%d sndbuf=%d\n", (nsecs - @t0) / 1000, func,
+    $c->snd_wnd, $c->packets_out, $c->mss_cache, $p->snd_wnd, $p->write_seq - $p->snd_una, $ps->sk_wmem_queued, $ps->sk_sndbuf);
+}
+END { clear(@want); clear(@psk); clear(@t0); }

@@ -30,7 +30,7 @@ podman run --rm --network bridge -p 8080:8080 \
 ## 結論先看
 
 - **一般用途用 bridge 就好**：速度夠快，也保有網路隔離。
-- **同一台主機的 container 不要透過 pasta 互傳大量資料**：其他網路有 15 Gbit/s 以上，pasta 不到 0.5。
+- **同一台主機的 container 不要透過 pasta 互傳大量資料**：其他網路有 15 Gbit/s 以上，pasta 約 0.2 到 0.5，大部分時間都在等待。
 - **rootless 在同一台主機只慢一點**：一問一答慢約 5%，大量傳輸看不出明確差別。
 - **rootless 對外服務的代價比較大**：用 bridge 加 `-p` 時，建立連線少約 40%，也比較花 CPU。這項只測了一次開機。
 

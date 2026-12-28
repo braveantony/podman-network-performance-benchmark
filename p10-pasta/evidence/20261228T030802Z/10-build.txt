@@ -1,0 +1,5 @@
+# evidence: p10-pasta/10-build.sh host=local user=user run=20261228T030802Z attempt=1 converted=2026-12-28T03:08:02Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p10-pasta/evidence/20261228T030802Z
+bench/pasta-build.sh
+bash: line 2: bench/pasta-build.sh: Permission denied
+exit=126

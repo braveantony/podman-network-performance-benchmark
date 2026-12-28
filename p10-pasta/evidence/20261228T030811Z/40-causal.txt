@@ -1,0 +1,90 @@
+# evidence: p10-pasta/40-causal.sh host=local user=user run=20261228T030811Z attempt=1 converted=2026-12-28T03:15:18Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p10-pasta/evidence/20261228T030811Z
+# 一次只改一個地方，兩輪順序相反
+export SEC=3 REPS=5
+L=~/.cache/pnb/passt-lab
+for v in base window poll window-poll dupack; do PASTA_DIR=$L/$v bench/pasta-lab.sh full </dev/null; done
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/base/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   0.20 Gbit/s 重傳   196 pasta CPU   1%  每秒：[0.21, 0.32, 0.08]
+第 2 次   0.15 Gbit/s 重傳   190 pasta CPU   1%  每秒：[0.22, 0.09, 0.18]
+第 3 次   0.17 Gbit/s 重傳   166 pasta CPU   1%  每秒：[0.18, 0.23, 0.14]
+第 4 次   0.16 Gbit/s 重傳   326 pasta CPU   1%  每秒：[0.25, 0.07, 0.18]
+第 5 次   0.21 Gbit/s 重傳   153 pasta CPU   1%  每秒：[0.19, 0.25, 0.21]
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/window/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   1.05 Gbit/s 重傳     0 pasta CPU   7%  每秒：[1.39, 0.85, 0.95]
+第 2 次   0.82 Gbit/s 重傳     0 pasta CPU   6%  每秒：[0.5, 1.12, 0.86]
+第 3 次   0.44 Gbit/s 重傳     0 pasta CPU   3%  每秒：[0.46, 0.47, 0.43]
+第 4 次   0.47 Gbit/s 重傳     0 pasta CPU   3%  每秒：[0.53, 0.48, 0.42]
+第 5 次   0.97 Gbit/s 重傳     0 pasta CPU   6%  每秒：[1.11, 1.01, 0.82]
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/poll/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   0.14 Gbit/s 重傳   181 pasta CPU   0%  每秒：[0.18, 0.16, 0.11]
+第 2 次   0.13 Gbit/s 重傳   315 pasta CPU   1%  每秒：[0.22, 0.1, 0.09]
+第 3 次   0.13 Gbit/s 重傳   298 pasta CPU   1%  每秒：[0.19, 0.07, 0.16]
+第 4 次   0.13 Gbit/s 重傳   246 pasta CPU   1%  每秒：[0.15, 0.16, 0.12]
+第 5 次   0.12 Gbit/s 重傳   147 pasta CPU   1%  每秒：[0.16, 0.16, 0.08]
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/window-poll/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次  12.95 Gbit/s 重傳     0 pasta CPU  99%  每秒：[12.94, 13.03, 12.98]
+第 2 次  12.84 Gbit/s 重傳     0 pasta CPU 100%  每秒：[12.75, 12.95, 12.88]
+第 3 次  12.92 Gbit/s 重傳     0 pasta CPU 100%  每秒：[12.94, 12.94, 12.92]
+第 4 次  13.18 Gbit/s 重傳     0 pasta CPU 100%  每秒：[13.08, 13.17, 13.37]
+第 5 次  13.03 Gbit/s 重傳     0 pasta CPU 100%  每秒：[12.88, 13.16, 13.15]
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/dupack/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   0.18 Gbit/s 重傳   224 pasta CPU   1%  每秒：[0.24, 0.21, 0.13]
+第 2 次   0.26 Gbit/s 重傳   269 pasta CPU   1%  每秒：[0.32, 0.22, 0.26]
+第 3 次   0.19 Gbit/s 重傳   184 pasta CPU   1%  每秒：[0.29, 0.11, 0.19]
+第 4 次   0.17 Gbit/s 重傳   253 pasta CPU   1%  每秒：[0.28, 0.13, 0.14]
+第 5 次   0.15 Gbit/s 重傳   294 pasta CPU   1%  每秒：[0.25, 0.11, 0.13]
+for v in window-poll poll window base; do PASTA_DIR=$L/$v bench/pasta-lab.sh full </dev/null; done
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/window-poll/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次  12.95 Gbit/s 重傳     0 pasta CPU  99%  每秒：[13.01, 13.05, 12.87]
+第 2 次  13.38 Gbit/s 重傳     0 pasta CPU 100%  每秒：[13.36, 13.56, 13.32]
+第 3 次  12.98 Gbit/s 重傳     0 pasta CPU 100%  每秒：[12.96, 12.96, 13.08]
+第 4 次  13.11 Gbit/s 重傳     0 pasta CPU  99%  每秒：[12.75, 13.27, 13.39]
+第 5 次  13.15 Gbit/s 重傳     0 pasta CPU 100%  每秒：[13.15, 13.08, 13.29]
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/poll/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   0.11 Gbit/s 重傳   159 pasta CPU   0%  每秒：[0.11, 0.18, 0.07]
+第 2 次   0.07 Gbit/s 重傳   201 pasta CPU   0%  每秒：[0.21, 0.03, 0.0]
+第 3 次   0.15 Gbit/s 重傳   197 pasta CPU   1%  每秒：[0.17, 0.17, 0.15]
+第 4 次   0.06 Gbit/s 重傳   195 pasta CPU   0%  每秒：[0.17, 0.03, 0.0]
+第 5 次   0.12 Gbit/s 重傳   170 pasta CPU   1%  每秒：[0.12, 0.19, 0.07]
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/window/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   0.79 Gbit/s 重傳     0 pasta CPU   6%  每秒：[0.78, 0.91, 0.7]
+第 2 次   0.48 Gbit/s 重傳     0 pasta CPU   3%  每秒：[0.42, 0.55, 0.51]
+第 3 次   0.92 Gbit/s 重傳     0 pasta CPU   6%  每秒：[1.0, 1.01, 0.79]
+第 4 次   0.88 Gbit/s 重傳     0 pasta CPU   6%  每秒：[0.87, 0.99, 0.82]
+第 5 次   0.78 Gbit/s 重傳     0 pasta CPU   6%  每秒：[0.79, 0.86, 0.73]
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/base/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   0.14 Gbit/s 重傳   200 pasta CPU   0%  每秒：[0.13, 0.21, 0.12]
+第 2 次   0.19 Gbit/s 重傳   127 pasta CPU   1%  每秒：[0.12, 0.29, 0.18]
+第 3 次   0.13 Gbit/s 重傳   188 pasta CPU   1%  每秒：[0.14, 0.16, 0.13]
+第 4 次   0.16 Gbit/s 重傳   188 pasta CPU   1%  每秒：[0.17, 0.2, 0.13]
+第 5 次   0.16 Gbit/s 重傳   174 pasta CPU   1%  每秒：[0.13, 0.14, 0.23]
+for v in base window-poll; do PIN=0 PASTA_DIR=$L/$v bench/pasta-lab.sh full </dev/null; done
+== full pin=0 pasta= 1 /home/user/.cache/pnb/passt-lab/base/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   0.26 Gbit/s 重傳     0 pasta CPU   2%  每秒：[0.35, 0.24, 0.24]
+第 2 次   0.35 Gbit/s 重傳     0 pasta CPU   3%  每秒：[0.27, 0.45, 0.35]
+第 3 次   0.40 Gbit/s 重傳     0 pasta CPU   3%  每秒：[0.43, 0.37, 0.42]
+第 4 次   0.35 Gbit/s 重傳     0 pasta CPU   3%  每秒：[0.44, 0.32, 0.32]
+第 5 次   0.41 Gbit/s 重傳     0 pasta CPU   3%  每秒：[0.52, 0.41, 0.34]
+== full pin=0 pasta= 1 /home/user/.cache/pnb/passt-lab/window-poll/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次  19.43 Gbit/s 重傳     1 pasta CPU 155%  每秒：[20.76, 16.58, 21.03]
+第 2 次  22.24 Gbit/s 重傳     0 pasta CPU 170%  每秒：[21.99, 22.62, 22.19]
+第 3 次  21.74 Gbit/s 重傳     0 pasta CPU 166%  每秒：[20.2, 22.18, 22.91]
+第 4 次  22.62 Gbit/s 重傳     0 pasta CPU 170%  每秒：[22.74, 22.53, 22.66]
+第 5 次  22.61 Gbit/s 重傳     0 pasta CPU 172%  每秒：[22.58, 22.7, 22.6]
+for v in upstream upstream-fix; do PASTA_DIR=$L/$v bench/pasta-lab.sh full </dev/null; done
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/upstream/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   0.12 Gbit/s 重傳   293 pasta CPU   0%  每秒：[0.15, 0.06, 0.18]
+第 2 次   0.15 Gbit/s 重傳   171 pasta CPU   1%  每秒：[0.14, 0.16, 0.2]
+第 3 次   0.12 Gbit/s 重傳   322 pasta CPU   1%  每秒：[0.16, 0.06, 0.16]
+第 4 次   0.19 Gbit/s 重傳   254 pasta CPU   1%  每秒：[0.14, 0.21, 0.24]
+第 5 次   0.15 Gbit/s 重傳   132 pasta CPU   1%  每秒：[0.15, 0.09, 0.23]
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/upstream-fix/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次  13.04 Gbit/s 重傳     0 pasta CPU  99%  每秒：[12.91, 12.92, 13.38]
+第 2 次  13.03 Gbit/s 重傳     0 pasta CPU 100%  每秒：[12.58, 13.49, 13.09]
+第 3 次  13.12 Gbit/s 重傳     0 pasta CPU 100%  每秒：[13.15, 13.18, 13.11]
+第 4 次  12.93 Gbit/s 重傳     0 pasta CPU 100%  每秒：[12.92, 12.92, 13.02]
+第 5 次  13.00 Gbit/s 重傳     0 pasta CPU 100%  每秒：[13.15, 12.69, 13.24]
+
+: __STEP_COMPLETE__
+exit=0

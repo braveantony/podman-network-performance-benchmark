@@ -1,0 +1,15 @@
+# evidence: p10-pasta/10-build.sh host=local user=user run=20261228T030811Z attempt=2 converted=2026-12-28T03:08:53Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p10-pasta/evidence/20261228T030811Z
+bench/pasta-build.sh
+window-poll：a39d958 加上 window-poll.patch
+poll：a39d958 加上 poll.patch
+base：a39d958
+window：a39d958 加上 window.patch
+dupack：a39d958 加上 dupack.patch
+upstream-fix：4f22a85 加上 window-poll.patch
+upstream：4f22a85
+sha256sum /usr/local/bin/passt.avx2
+81464585ddf0ab518f97e5d38b33822c7df899148b94011733d09e71354d266d  /usr/local/bin/passt.avx2
+
+: __STEP_COMPLETE__
+exit=0

@@ -1,0 +1,36 @@
+# evidence: p10-pasta/30-timeline.sh host=local user=user run=20261228T030811Z attempt=1 converted=2026-12-28T03:11:37Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p10-pasta/evidence/20261228T030811Z
+# 直接量出等待的時間和原因
+t=$(mktemp -d)
+tl() { TRACE=$t/x SEC=5 bench/pasta-lab.sh full "$@" </dev/null; python3 -I analysis/pasta-gaps.py $t/x; }
+tl
+== full pin=1 pasta= 2 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   0.22 Gbit/s 重傳   352 pasta CPU   2%  每秒：[0.14, 0.31, 0.25, 0.24, 0.19]
+傳輸 5.41 秒，停頓 24 次，共 5.32 秒，佔 98%
+  等重傳逾時（RTO）：24 次，5.32 秒，平均 222 ms
+PIN=0 tl
+== full pin=0 pasta= 2 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   0.44 Gbit/s 重傳    72 pasta CPU   5%  每秒：[0.61, 0.51, 0.51, 0.32, 0.31]
+傳輸 5.00 秒，停頓 24 次，共 4.88 秒，佔 98%
+  等額度通知（PROBE0）：20 次，4.10 秒，平均 205 ms
+  等重傳逾時（RTO）：3 次，0.61 秒，平均 204 ms
+  其他：1 次，0.17 秒，平均 175 ms
+tl -l 1K
+== full pin=1 pasta= 2 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：-l 1K
+第 1 次   0.46 Gbit/s 重傳   133 pasta CPU   6%  每秒：[0.55, 0.45, 0.1, 0.73, 0.49]
+傳輸 5.00 秒，停頓 21 次，共 4.68 秒，佔 93%
+  等額度通知（PROBE0）：16 次，3.28 秒，平均 205 ms
+  等重傳逾時（RTO）：4 次，1.23 秒，平均 307 ms
+  其他：1 次，0.17 秒，平均 168 ms
+echo "只修正丟資料的版本："
+只修正丟資料的版本：
+PASTA_DIR=~/.cache/pnb/passt-lab/window tl
+== full pin=1 pasta= 1 /home/user/.cache/pnb/passt-lab/window/passt.avx2 1 /usr/local/bin/passt.avx2  wmem=4096 16384 4194304 參數：無
+第 1 次   0.71 Gbit/s 重傳     0 pasta CPU   7%  每秒：[0.67, 0.75, 0.56, 0.82, 0.77]
+傳輸 5.01 秒，停頓 23 次，共 4.70 秒，佔 94%
+  等額度通知（PROBE0）：21 次，4.30 秒，平均 205 ms
+  其他：2 次，0.40 秒，平均 199 ms
+rm -r $t
+
+: __STEP_COMPLETE__
+exit=0
