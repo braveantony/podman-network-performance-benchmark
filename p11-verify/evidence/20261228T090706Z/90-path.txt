@@ -1,0 +1,10 @@
+# evidence: p11-verify/90-path.sh host=local user=user run=20261228T090706Z attempt=1 converted=2026-12-28T09:07:07Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p11-verify/evidence/20261228T090706Z
+# 看 client 到 server 經過哪些 pasta 程式和連線
+podman run -d --name server --network pasta -p 5201:5201 docker.io/nicolaka/netshoot iperf3 -s
+22c2e12ec8d5a45da2ecbf3943dc018566e2dc158393463ec0269717fb96dfc6
+podman run -d --name client --network pasta docker.io/nicolaka/netshoot sleep infinity
+c8491803fb80ee812ac17daa591117bdaf1c6a42fbd12299875b09e59961d022
+sleep 1
+pgrep -a pasta
+exit=1

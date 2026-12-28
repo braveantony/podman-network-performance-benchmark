@@ -10,11 +10,11 @@ title: 為什麼會有差距
 
 ## pasta 在同一台主機會卡住
 
-資料的路線是 client → pasta → server。pasta 是中間負責轉送的程式。不熟悉 TCP 的話，先看[TCP 怎麼控制速度](tcp.mdx)。
+資料的路線是 client → client 的 pasta → server 的 pasta → server。每個 container 各有一個 pasta，負責轉送資料。**問題出在 client 的 pasta，這一節沒有特別說明的 pasta 都是指它。** 經過哪些程式和裝置，以及 TCP 的運作方式，見[TCP 怎麼控制速度](tcp.mdx)。
 
 會用到的 TCP 正式名詞：
 
-- **window**（接收視窗）：接收的一方告訴對方「我現在還願意收多少 bytes」。這裡是 pasta 告訴 client。
+- **window**（接收視窗）：接收的一方告訴對方「我現在還願意收多少 bytes」。這裡是 client 的 pasta 告訴 client。
 - **window update**：window 變大後，通知對方新的數字。
 - **MSS**：一個封包最多能裝多少資料。
 - **send buffer**（傳送緩衝區）：資料送出去之前暫放的地方。

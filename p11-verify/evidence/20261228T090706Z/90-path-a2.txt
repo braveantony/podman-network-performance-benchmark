@@ -1,0 +1,34 @@
+# evidence: p11-verify/90-path.sh host=local user=user run=20261228T090706Z attempt=2 converted=2026-12-28T09:07:17Z
+EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p11-verify/evidence/20261228T090706Z
+# 看 client 到 server 經過哪些 pasta 程式和連線
+podman run -d --name server --network pasta -p 5201:5201 docker.io/nicolaka/netshoot iperf3 -s
+1f3d5f969bc875962d555bf5130b97f765a1ea6fd109f5af75de91d9a6ce290d
+podman run -d --name client --network pasta docker.io/nicolaka/netshoot sleep infinity
+d57c2b340ddcafdef3285117a18349ba738dba1227efba2b9daa147a438bd8e2
+sleep 1
+pgrep -af map-guest-addr
+702768 /usr/local/bin/pasta --config-net -t 5201-5201:5201-5201 --dns-forward 169.254.1.1 -u none -T none -U none --no-map-gw --quiet --map-guest-addr 169.254.1.2 --netns /run/user/1000/netns/netns-b4f7255a-0f07-7bc1-c284-0ab14189778b
+702799 /usr/local/bin/pasta --config-net --dns-forward 169.254.1.1 -t none -u none -T none -U none --no-map-gw --quiet --map-guest-addr 169.254.1.2 --netns /run/user/1000/netns/netns-cbc488e0-78be-1e89-fac1-8a53f621ebcd
+podman exec -d client iperf3 -c host.containers.internal -t 10
+1e55da2ea0338a845197ca2766f45737746816e699462c6e6c7f51de405ce196
+sleep 2
+podman exec client ss -tnp
+State Recv-Q Send-Q  Local Address:Port  Peer Address:PortProcess
+ESTAB 0      3686400   198.18.6.22:59580  169.254.1.2:5201 users:(("iperf3",pid=2,fd=5))
+ESTAB 0      0         198.18.6.22:59578  169.254.1.2:5201 users:(("iperf3",pid=2,fd=4))
+ss -tnp 'sport = :5201 or dport = :5201'
+State           Recv-Q            Send-Q                              Local Address:Port                                Peer Address:Port            Process
+ESTAB           0                 0                                     198.18.6.22:51584                                198.18.6.22:5201             users:(("passt.avx2",pid=702799,fd=3))
+ESTAB           0                 0                                     198.18.6.22:51574                                198.18.6.22:5201             users:(("passt.avx2",pid=702799,fd=19))
+ESTAB           0                 0                            [::ffff:198.18.6.22]:5201                        [::ffff:198.18.6.22]:51574            users:(("passt.avx2",pid=702768,fd=3))
+ESTAB           1309765           0                            [::ffff:198.18.6.22]:5201                        [::ffff:198.18.6.22]:51584            users:(("passt.avx2",pid=702768,fd=220))
+podman exec server ss -tnp
+State Recv-Q Send-Q        Local Address:Port         Peer Address:Port Process
+ESTAB 0      0      [::ffff:198.18.6.22]:5201 [::ffff:169.254.1.2]:51574 users:(("iperf3",pid=1,fd=4))
+ESTAB 0      0      [::ffff:198.18.6.22]:5201 [::ffff:169.254.1.2]:51584 users:(("iperf3",pid=1,fd=5))
+podman rm -f -t 0 server client
+server
+client
+
+: __STEP_COMPLETE__
+exit=0

@@ -1,0 +1,8 @@
+{"version":3,"term":{"cols":200,"rows":50},"timestamp":1798448826,"command":"bash -v -e -u -o pipefail -s < '/tmp/tmp.bBxZT5q0YD'","title":"p11-verify/90-path.sh @ local as user (20261228T090706Z #1)","env":{"SHELL":"/bin/bash"}}
+[0.002, "o", "EVIDENCE_DIR=/home/user/podman-network-performance-benchmark/evidence-raw/p11-verify/evidence/20261228T090706Z\r\n# 看 client 到 server 經過哪些 pasta 程式和連線\r\npodman run -d --name server --network pasta -p 5201:5201 docker.io/nicolaka/netshoot iperf3 -s\r\n"]
+[0.092, "o", "22c2e12ec8d5a45da2ecbf3943dc018566e2dc158393463ec0269717fb96dfc6\r\n"]
+[0.002, "o", "podman run -d --name client --network pasta docker.io/nicolaka/netshoot sleep infinity\r\n"]
+[0.094, "o", "c8491803fb80ee812ac17daa591117bdaf1c6a42fbd12299875b09e59961d022\r\n"]
+[0.002, "o", "sleep 1\r\n"]
+[1.001, "o", "pgrep -a pasta\r\n"]
+[0.013, "x", "1"]
