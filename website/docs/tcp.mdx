@@ -86,7 +86,7 @@ pasta 的兩個問題，就出在這裡：
 
 流程裡的 server，在這裡是 pasta：client 送出的資料由 pasta 接收，也由 pasta 回覆 ACK 和 window。
 
-有一個方法可以自己核對：**Seq 加 Len，會等於收到後回覆的 Ack。**
+有一個方法可以自己核對：**資料全部收到時，Seq 加 Len 會等於對方回覆的 Ack。**
 
 為了好讀，下面把 IP 換成名稱，並省略用不到的欄位。每段後面都附原始紀錄。
 
@@ -147,7 +147,9 @@ pasta 的兩個問題，就出在這裡：
 
 ### 封包裡看不到的步驟
 
-流程第 2 步的 receive buffer 在電腦的記憶體裡，不會出現在封包上。能看到的是它的結果：空間變少，`Win` 就跟著變小。
+流程第 2 步的 receive buffer 在記憶體裡，不會出現在封包上。
+
+這裡也和五個步驟有一點不同：pasta 回覆的 `Win`，不是它自己 receive buffer 剩下的空間。它是依照另一端連線的狀況算出來的，也就是 server 那邊還能收多少，或 pasta 的 send buffer 還剩多少。
 
 ## 每份資料都要回報收到
 
@@ -195,7 +197,7 @@ window 很小時，client 通常也會先等，因為一直送很小的封包很
 在第一段，pasta 扮演接收的一方，所以 window 和 window update 都要由它處理好。它在兩個地方沒做好：
 
 - **沒有送 window update**：window 變大了，pasta 沒有通知，client 只能等 persist timer。pasta 在 window 剛好是 0 時會繼續檢查並通知，漏掉的是「很小，但不是 0」的情況。
-- **window 超過 send buffer**：window 應該反映自己放得下多少，pasta 卻直接轉告 server 的 window。它自己的 send buffer（送出前暫放資料的地方）放不下，資料就被丟掉，client 要等 RTO 到期才重送。
+- **window 超過 send buffer**：window 應該反映自己放得下多少，pasta 卻直接轉告 server 的 window。它自己的 send buffer（送出前暫放資料的地方）放不下，資料就被丟掉。pasta 會送重複的 ACK 請 client 重送，但很多時候 client 還是等到 RTO 到期才重送。
 
 每次等 0.2 秒，平常感覺不到。但大量傳輸時一直重複，速度就掉到約百分之一。
 

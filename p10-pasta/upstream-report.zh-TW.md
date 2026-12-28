@@ -4,9 +4,9 @@
 
 ## 問題
 
-container 用 `pasta` 連到同一台主機上的服務，大量傳輸時，只要接收端比傳送端慢，速度就會掉到 0.2–0.6 Gbit/s。
+container 用 `pasta` 連到同一台主機上的服務，大量傳輸時，只要接收端比傳送端慢，速度就會掉到 0.1–0.6 Gbit/s。
 
-套用下面的修改後，同樣的測試可以到 20–23 Gbit/s。這份修改是用來說明原因，不是請對方直接採用。
+套用下面的修改後，同樣的測試可以到 20–23 Gbit/s，兩個 `pasta` 固定在同一顆 CPU 時是 12.8–13.4。這份修改是用來說明原因，不是請對方直接採用。
 
 測試環境：
 
@@ -20,6 +20,7 @@ container 用 `pasta` 連到同一台主機上的服務，大量傳輸時，只�
 IMAGE=docker.io/networkstatic/iperf3
 podman run -d --name server --network pasta -p 5201:5201 $IMAGE iperf3 -s
 podman run --rm --network pasta $IMAGE iperf3 -c host.containers.internal -t 10
+podman rm -f -t 0 server
 ```
 
 - `docker.io/networkstatic/iperf3`：公開的 iperf3 image，任何人都能下載。
@@ -60,7 +61,7 @@ podman run --rm --network pasta $IMAGE iperf3 -c host.containers.internal -t 10
 
 - 連到同一台主機（`LOCAL`）或延遲很低的目的地時，`pasta` 直接把 `tcpi_snd_wnd` 當作 window，沒有看自己的 send buffer 還剩多少空間。
 - 空間不夠時，`sendmsg()` 只能送出一部分，剩下的被丟掉。
-- container 要等 RTO（retransmission timeout）到期才會重送：先等 200 毫秒，常常接著再等 400 毫秒。
+- `pasta` 會送重複的 ACK 請 container 重送，但很多時候 container 還是要等到 RTO（retransmission timeout）到期：先等 200 毫秒，常常接著再等 400 毫秒。
 
 ## 自己動手確認
 
@@ -185,10 +186,10 @@ podman rm -f -t 0 server client
 pasta 的開發者在 2025 年 12 月處理過同類的問題，寫在修改紀錄裡：
 
 - [window 小於 MSS 時，window update 和 window 為 0 時一樣重要](https://passt.top/passt/commit/?id=cf1925fb7b777d1b4dae4816f30af1fa5c6ebfa5)：否則傳送方可能完全停止傳送。
-- [太晚送 window update 會明顯影響速度](https://passt.top/passt/commit/?id=28f413d0332c923f1a4a7a05359d90116cbcb4a3)。
+- [window 為 0 時不能停止檢查，否則 window update 會太晚送，明顯影響速度](https://passt.top/passt/commit/?id=28f413d0332c923f1a4a7a05359d90116cbcb4a3)。
 - [window 要限制在 send buffer 剩下的空間](https://passt.top/passt/commit/?id=920a479de40b58a81178e5d6e96c0eed30b992d5)：說明裡寫的是非本機的連線。
 
-從目前的程式碼看，同一台主機的連線走另一條路，沒有套用這些處理。
+從目前的程式碼看，第一項和第三項只用在另一條路上，同一台主機的連線沒有套用。第二項有套用，但只處理 window 是 0 的情況。
 
 ### 對照實際的執行結果
 
@@ -200,7 +201,7 @@ pasta 的開發者在 2025 年 12 月處理過同類的問題，寫在修改紀�
 4. **window update**：空間變多了，通知 client 繼續送。
 5. **RTO**：一直等不到 ACK，時間到了就重送。
 
-附圖的說明見[TCP 怎麼控制速度](https://braveantony.github.io/podman-network-performance-benchmark/tcp)。
+這五個步驟的說明和圖，見[TCP 怎麼控制速度](https://braveantony.github.io/podman-network-performance-benchmark/tcp)。
 
 #### 先看懂欄位
 
@@ -213,7 +214,7 @@ pasta 的開發者在 2025 年 12 月處理過同類的問題，寫在修改紀�
 
 五個步驟裡的「對方」，在這裡是 pasta：client 送出的資料由 pasta 接收，也由 pasta 回覆 ACK 和 window。
 
-有一個方法可以自己核對：**Seq 加 Len，會等於收到後回覆的 Ack。**
+有一個方法可以自己核對：**資料全部收到時，Seq 加 Len 會等於對方回覆的 Ack。**
 
 為了好讀，下面把 IP 換成名稱，並省略用不到的欄位。每段後面都附原始紀錄。
 
@@ -274,7 +275,9 @@ pasta 的開發者在 2025 年 12 月處理過同類的問題，寫在修改紀�
 
 #### 封包裡看不到的步驟
 
-第 2 步的 receive buffer 在電腦的記憶體裡，不會出現在封包上。能看到的是它的結果：空間變少，`Win` 就跟著變小。
+第 2 步的 receive buffer 在記憶體裡，不會出現在封包上。
+
+這裡也和五個步驟有一點不同：pasta 回覆的 `Win`，不是它自己 receive buffer 剩下的空間。它是依照另一端連線的狀況算出來的，也就是 server 那邊還能收多少，或 pasta 的 send buffer 還剩多少。
 
 ## 測試結果
 
@@ -325,7 +328,7 @@ pasta 的開發者在 2025 年 12 月處理過同類的問題，寫在修改紀�
 
 - 沒有執行 passt 自己的測試，也沒有測試 passt 或 vhost-user。
 - `LOCAL` 和低延遲連線的特例應該有它的用意。拿掉之後，對低延遲的遠端目的地有多少影響，沒有測量。
-- window 小於一個 MSS 時，`tcp_timer_ctl()` 會優先處理 `ACK_TO_TAP_DUE`，再處理 `ACK_FROM_TAP_DUE`，和原本 window 是 0 時一樣。所以送往 container 的重傳可能變慢。
+- window 小於一個 MSS 時，`tcp_timer_ctl()` 會優先處理 `ACK_TO_TAP_DUE`，再處理 `ACK_FROM_TAP_DUE`，和原本 window 是 0 時一樣。所以在這段期間，送往 container 的逾時重傳不會觸發。
 - window 一直很小時，每隔 RTT（封包來回一趟的時間）的一半就會檢查一次。這點和上一點，都沒有在大量連線或雙向同時大量傳輸時測試。
 - 連到別台主機時，修改後每秒來回次數少約 2%（15 次的中位數），沒有確認是不是正常波動。
 

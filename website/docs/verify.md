@@ -149,10 +149,10 @@ podman rm -f -t 0 server client
 pasta 的開發者在 2025 年 12 月處理過同類的問題，寫在修改紀錄裡：
 
 - [window 小於 MSS 時，window update 和 window 為 0 時一樣重要](https://passt.top/passt/commit/?id=cf1925fb7b777d1b4dae4816f30af1fa5c6ebfa5)：否則傳送方可能完全停止傳送。
-- [太晚送 window update 會明顯影響速度](https://passt.top/passt/commit/?id=28f413d0332c923f1a4a7a05359d90116cbcb4a3)。
+- [window 為 0 時不能停止檢查，否則 window update 會太晚送，明顯影響速度](https://passt.top/passt/commit/?id=28f413d0332c923f1a4a7a05359d90116cbcb4a3)。
 - [window 要限制在 send buffer 剩下的空間](https://passt.top/passt/commit/?id=920a479de40b58a81178e5d6e96c0eed30b992d5)：說明裡寫的是非本機的連線。
 
-從目前的程式碼看，同一台主機的連線走另一條路，沒有套用這些處理。
+從目前的程式碼看，第一項和第三項只用在另一條路上，同一台主機的連線沒有套用。第二項有套用，但只處理 window 是 0 的情況。
 
 ## rootless 一問一答比較慢
 

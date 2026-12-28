@@ -28,7 +28,7 @@ window 和 MSS 的定義在 TCP 標準 [RFC 9293](https://www.rfc-editor.org/rfc
 server 收資料的速度比 client 送的慢，就可能發生。資料會開始堆積，接著出現兩個問題：
 
 1. **沒有送 window update**：window 縮到小於一個 MSS，之後又變大，pasta 卻沒有通知 client。client 等約 200 毫秒，計時器（persist timer）到了才主動送資料，並從回覆得知新的 window。平常使用時，這是主要原因。
-2. **window 超過 send buffer**：pasta 告訴 client 的 window 只看 server 還收得下多少，沒有算自己的 send buffer 放不放得下。放不下的資料被丟掉，client 要等 200 到 400 毫秒才會重傳，這段等待叫做 RTO（retransmission timeout）。把 pasta 固定在一顆 CPU 時，這個問題特別嚴重。
+2. **window 超過 send buffer**：pasta 告訴 client 的 window 只看 server 還收得下多少，沒有算自己的 send buffer 放不放得下。放不下的資料被丟掉，很多時候 client 要等 200 到 400 毫秒才會重傳，這段等待叫做 RTO（retransmission timeout）。把 pasta 固定在一顆 CPU 時，這個問題特別嚴重。
 
 停頓一直重複，每次至少約 0.2 秒，所以速度掉到原本的百分之一左右。
 
